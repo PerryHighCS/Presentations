@@ -11,7 +11,7 @@ The library lives in `Decks/shared/worksheet/` and is published at `/shared/work
 | File | What it holds |
 |---|---|
 | `worksheet.css` | Theme variables, page shell, structure, one block per component, print rules |
-| `worksheet.js` | Storage, field saving, the print menu, and one registered component per question type |
+| `worksheet.js` | Storage, field saving, the print dialog, and one registered component per question type |
 
 A starter page is at `.agent/templates/worksheet-template.html`. How to lay out and check a
 printed page (hand-split columns, writing lines, page counts) is in `printable-worksheets.md`.
@@ -33,7 +33,7 @@ printed page (hand-split columns, writing lines, page counts) is in `printable-w
 - `worksheet-id` names the saved answers. Keep it unique and never change it once students
   have used the page, or their saved work disappears. Without it, the page path is used.
 - Give each printable part `data-print="Label"` (and `data-print-id` when the part is not a
-  `section.ws`) so it shows up in the print menu, and `data-print-pages="N"` so
+  `section.ws`) so it shows up in the print dialog, and `data-print-pages="N"` so
   `print_check.py` knows how many pages to expect.
 
 ## Course themes
@@ -49,9 +49,10 @@ needs a different layout, that is a new option in the library.
 | `--ws-band`, `--ws-band-text` | Section and day header bands |
 | `--ws-text`, `--ws-muted`, `--ws-bg`, `--ws-soft`, `--ws-border`, `--ws-rule` | Body text, hints, page, panels, borders, writing lines |
 | `--ws-font`, `--ws-mono` | Body and code fonts (load any web font you name; `check-fonts` runs on these pages) |
+| `--ws-print-scale` | Print size, default 1.5 (about the 17px screen size). Text, writing lines, and boxes scale together. Set 1 on a page that must stay compact (about 8.5pt body text), such as the CSP review packet, and check `data-print-pages` after changing it |
 
 Keep every text color at 7:1 contrast on its background: `--ws-text` and `--ws-muted` on white, `--ws-band-text` on `--ws-band`, `--ws-accent` on `--ws-soft` (the top bar link), and white on `--ws-accent` (the Print button). Check a new theme with `python3 .agent/tools/contrast_check.py <page>`. Existing themes:
-`Decks/CSP/worksheet-theme.css`.
+`Decks/CSP/worksheet-theme.css` and `Decks/AR1/worksheet-theme.css`.
 
 ## Saving and storage
 
@@ -152,7 +153,10 @@ the speaker notes). Example: `Decks/AR1/Fluid Power/4 - Pressure_Into_Motion_Wor
 ### Formula
 
 `<p class="formula">Force: F = P &times; A</p>`. A formula set apart in a tinted bar with an
-accent rule, for the equations students will use in the exercises.
+accent rule, for the equations students will use in the exercises. For several formulas, use
+`<div class="formula formula-set">` with one `<div><span class="formula-name">Force</span>F = P &times; A</div>`
+per formula: a full-width bar with each formula in its own cell, its name above it, and a rule
+between cells.
 
 ### Labeled diagram
 
@@ -176,7 +180,9 @@ slot an `aria-label` that says where it points.
 A header row, a label for each row, and a ruled writing box in every cell (`data-lines` lines,
 1 to 8), saved as `key-<row>-<col>` counting from 0. `data-corner` fills the top-left cell. Use
 it to compare two things, or with `Work|Answer with units` columns to lay out a calculation
-step by step (give work cells 2 lines).
+step by step (give work cells 2 lines). The row labels take 30% of the width; add `fit-labels` to the class
+when they are short (`3 in² piston`), so the column shrinks to fit them and the writing cells
+get the room.
 
 ### Pixel grid (JS: `pixel-grid`)
 

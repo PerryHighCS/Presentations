@@ -22,6 +22,12 @@ in `worksheet-components.md`; start a new page from `.agent/templates/worksheet-
   key (such as the name boxes) stay in sync.
 - Keep page-only pieces (an ASCII table, a diagram) in a `<style>` after the two stylesheet
   links. If a second page needs the same piece, move it into the library as a component.
+- Pages print on Letter with hole-punch margins for two-sided printing: 1in on the binding
+  edge and 0.5in on the outside, swapping sides on even pages (`@page :left` and `:right`), so
+  every page has a 7in-wide content area. A part meant to start a new sheet must begin on an
+  odd page; add a `.ws-blank` before it when the part ahead of it ends on an odd page.
+- Pages print at `--ws-print-scale: 1.5` by default (about the screen size). A packet that must
+  stay compact, such as the CSP review, sets `:root { --ws-print-scale: 1; }` in its `<style>`.
 
 ## What each section holds
 
@@ -115,18 +121,27 @@ one), that part is cut off in print. Keep such tables a few points short of the 
 `.mem` (`margin-right`) and the tracker table (`width: calc(100% - 2pt)`) do. `print_check`
 measures collapsed borders and reports this as OVERFLOW.
 
-## Print selector
+## Print dialog
 
-The `#print-what` menu in the top bar chooses what Print sends to paper: "Everything", or any
-one part. The library adds a "Label only" choice for each element with `data-print="Label"`,
-so a new day needs no script change. The choice is applied on `beforeprint`, so the browser's
-own Print command follows it too.
+The Print button in the top bar (`<button id="print-btn">Print&hellip;</button>`) opens a dialog
+that the library builds, so a page needs no menu markup:
 
-"Everything" also prints a blank page after the one-page tracker, from a
-`<div class="ws-blank" aria-hidden="true">` placed before the first worksheet. When the
-packet is printed double-sided, this puts each day's two-page worksheet on its own sheet of
-paper. Every other choice skips the blank page. If the tracker ever grows to two pages, remove
-the blank page.
+- **What to print:** a dropdown with "Everything" or one part. Each element with `data-print="Label"` becomes a
+  choice, with its page count from `data-print-pages`, so a new part needs no script change.
+- **Paper:** two-sided (the default; the 1in hole-punch margin switches sides on even pages) or
+  one-sided (the 1in margin stays on the left of every page).
+- **Answers:** with the page's answers (the default), or a blank worksheet for handing out.
+  Blank clears text fields, choices, and shaded grid squares for the printout only and puts
+  them back afterward; nothing saved changes. A new component that shows answers some other
+  way must be added to `hideAnswers()` in `worksheet.js`.
+
+The choice is applied on `beforeprint`, so the browser's own Print command follows the last
+choice too.
+
+A `<div class="ws-blank" aria-hidden="true">` prints a blank page, only with "Everything" on
+two-sided paper, so the part after it starts on its own sheet. The review packet has one after
+its one-page tracker; the AR1 Pressure Into Motion worksheet has one after its five-page note
+catcher. If the part before a blank page changes to an even number of pages, remove the blank.
 
 ## Checking the printout
 
@@ -134,9 +149,10 @@ the blank page.
 python3 .agent/tools/print_check.py "Decks/CSP/First Semester Review/review-tracker.html" --out /tmp/print
 ```
 
-It prints every selector choice to a Letter PDF and reports the page count against each part's
-`data-print-pages` (the tracker is 1 page and each worksheet 2: Sections A to E, then F;
-"Everything" is their sum plus one per `.ws-blank`) and anything past the right edge.
+It prints every print-dialog choice to a Letter PDF (Everything two-sided and one-sided, and
+each part) and reports the page count against each part's `data-print-pages` (the tracker is 1
+page and each worksheet 2: Sections A to E, then F; "Everything" is their sum, plus one per
+`.ws-blank` when two-sided) and anything past the right edge.
 `--out` saves each page as a PNG; add `--dpi 200` to see fine detail such as ruled lines. Look
 at the pages after every change: the check counts pages, but it cannot tell whether they read
 well.

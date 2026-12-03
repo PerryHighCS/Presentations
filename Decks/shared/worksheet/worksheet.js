@@ -11,8 +11,8 @@
      3. Binds every field: inputs and textareas with data-save="key",
         and radio buttons by their name. Fields that share a key stay in
         step (two Name boxes).
-     4. Wires the top bar: the print menu (#print-what), Print
-        (#print-btn), and Clear (#clear-btn).
+     4. Wires the top bar: Print (#print-btn), which opens the print
+        dialog, and Clear (#clear-btn).
 
    Saved answers are one flat object of string values, stored as an
    opaque JSON string. The default adapter keeps it in localStorage under
@@ -104,39 +104,177 @@
     });
   }
 
-  /* ─── Print menu ─────────────────────────────────────────────────
-     Every element with data-print="Label" is a printable part; the menu
-     gets "Everything" plus "Label only" for each. Applied on beforeprint,
-     so the browser's own Print command follows it too. A .ws-blank prints
-     only with Everything. */
-  function bindPrint() {
-    var pick = document.getElementById('print-what');
-    var parts = Array.prototype.slice.call(document.querySelectorAll('[data-print]'));
-    if (pick) {
-      pick.innerHTML = '';
-      var all = document.createElement('option');
-      all.value = 'all';
-      all.textContent = 'Everything';
-      pick.appendChild(all);
-      parts.forEach(function (part, i) {
-        var opt = document.createElement('option');
-        opt.value = part.getAttribute('data-print-id') || part.getAttribute('data-ws') || ('part-' + i);
-        part.setAttribute('data-print-id', opt.value);
-        opt.textContent = part.getAttribute('data-print') + ' only';
-        pick.appendChild(opt);
-      });
+  /* ─── Print dialog ───────────────────────────────────────────────
+     Print (#print-btn) opens a dialog built here: what to print
+     ("Everything" or one part; every element with data-print="Label" is a
+     part, with its page count from data-print-pages) and the paper (two-
+     sided: the 1in hole-punch margin switches sides on even pages; one-
+     sided: it stays on the left), and whether the page's answers print or
+     the worksheet prints blank. The choice is applied on beforeprint, so
+     the browser's own Print command follows it too. A .ws-blank (a blank
+     page that keeps a part on its own sheet) prints only with Everything,
+     two-sided. Worksheet.printChoices() and Worksheet.setPrint() let a
+     checker drive the same choices. */
+  var printChoice = { what: 'all', sides: 'two', answers: 'with' };
+  var hiddenAnswers = [];
+  var printParts = [];
+  var marginStyle = null;
+  var ONE_SIDED_MARGINS = '@media print { @page { margin: 0.4in 0.5in 0.4in 1in; } ' +
+    '@page :left { margin-left: 1in; margin-right: 0.5in; } @page :right { margin-left: 1in; margin-right: 0.5in; } }';
+
+  function applyMargins() {
+    if (!marginStyle) {
+      marginStyle = document.createElement('style');
+      marginStyle.id = 'ws-print-margins';
+      document.head.appendChild(marginStyle);
     }
+    marginStyle.textContent = printChoice.sides === 'one' ? ONE_SIDED_MARGINS : '';
+  }
+
+  function pagesOf(part) { return parseInt(part.getAttribute('data-print-pages'), 10) || 0; }
+
+  function everythingPages(sides) {
+    var known = printParts.every(pagesOf);
+    if (!known) return 0;
+    var n = printParts.reduce(function (sum, part) { return sum + pagesOf(part); }, 0);
+    return sides === 'two' ? n + document.querySelectorAll('.ws-blank').length : n;
+  }
+
+  function pageCount(n) { return n ? ' (' + n + (n === 1 ? ' page)' : ' pages)') : ''; }
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function radio(name, value, label, hint, checked) {
+    var row = el('label', { 'class': 'ws-print-option' });
+    var input = el('input', { type: 'radio', name: name, value: value });
+    input.checked = checked;
+    var text = el('span');
+    text.appendChild(el('span', { 'class': 'ws-print-label' }, label));
+    if (hint) text.appendChild(el('span', { 'class': 'ws-print-hint' }, hint));
+    row.appendChild(input);
+    row.appendChild(text);
+    return row;
+  }
+
+  function buildPrintDialog() {
+    var dialog = el('dialog', { 'class': 'ws-print-dialog', 'aria-labelledby': 'ws-print-title' });
+    var form = el('form', { method: 'dialog' });
+    form.appendChild(el('h2', { id: 'ws-print-title' }, 'Print'));
+
+    // What to print: a dropdown, so a page with many parts (the review packet)
+    // keeps the dialog short.
+    var whatRow = el('label', { 'class': 'ws-print-what' });
+    whatRow.appendChild(el('span', { 'class': 'ws-print-legend' }, 'What to print'));
+    var what = el('select', { name: 'ws-print-what' });
+    var all = el('option', { value: 'all' }, 'Everything');
+    what.appendChild(all);
+    printParts.forEach(function (part) {
+      what.appendChild(el('option', { value: part.getAttribute('data-print-id') }, part.getAttribute('data-print') + pageCount(pagesOf(part))));
+    });
+    what.value = printChoice.what;
+    whatRow.appendChild(what);
+    if (printParts.length > 1) form.appendChild(whatRow);
+
+    var paper = el('fieldset');
+    paper.appendChild(el('legend', {}, 'Paper'));
+    paper.appendChild(radio('ws-print-sides', 'two', 'Two-sided', 'The wide hole-punch margin switches sides on the back.', printChoice.sides === 'two'));
+    paper.appendChild(radio('ws-print-sides', 'one', 'One-sided', 'The wide hole-punch margin is always on the left.', printChoice.sides === 'one'));
+    form.appendChild(paper);
+
+    var answers = el('fieldset');
+    answers.appendChild(el('legend', {}, 'Answers'));
+    answers.appendChild(radio('ws-print-answers', 'with', 'With my answers', 'Prints what is typed or marked on this page.', printChoice.answers === 'with'));
+    answers.appendChild(radio('ws-print-answers', 'blank', 'Blank worksheet', 'Prints empty for handing out. Answers stay saved.', printChoice.answers === 'blank'));
+    form.appendChild(answers);
+    form.appendChild(el('p', { 'class': 'ws-print-hint' }, 'In the browser’s print window, leave Margins set to Default.'));
+
+    var actions = el('div', { 'class': 'ws-print-actions' });
+    actions.appendChild(el('button', { type: 'submit', value: 'cancel' }, 'Cancel'));
+    actions.appendChild(el('button', { type: 'submit', value: 'print', 'class': 'primary' }, 'Print'));
+    form.appendChild(actions);
+    dialog.appendChild(form);
+
+    function refresh() {
+      all.textContent = 'Everything' + pageCount(everythingPages(printChoice.sides));
+    }
+    form.addEventListener('change', function (e) {
+      if (e.target.name === 'ws-print-what') printChoice.what = e.target.value;
+      if (e.target.name === 'ws-print-sides') printChoice.sides = e.target.value;
+      if (e.target.name === 'ws-print-answers') printChoice.answers = e.target.value;
+      applyMargins();
+      refresh();
+    });
+    dialog.addEventListener('close', function () {
+      // Let the dialog close before the browser takes its print snapshot.
+      if (dialog.returnValue === 'print') setTimeout(function () { window.print(); }, 50);
+    });
+    refresh();
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  // Blank printing: clear what is on the page for the printout only, then put
+  // it back. Nothing saved changes.
+  var answersHidden = false;
+  function hideAnswers() {
+    if (answersHidden) return;   // beforeprint can fire more than once per print
+    answersHidden = true;
+    hiddenAnswers = [];
+    document.querySelectorAll('main input[type="text"], main textarea').forEach(function (f) {
+      var value = f.value;
+      if (value) { hiddenAnswers.push(function () { f.value = value; }); f.value = ''; }
+    });
+    document.querySelectorAll('main input[type="radio"], main input[type="checkbox"]').forEach(function (f) {
+      if (f.checked) { hiddenAnswers.push(function () { f.checked = true; }); f.checked = false; }
+    });
+    document.querySelectorAll('main .pixel-grid button.k').forEach(function (b) {
+      hiddenAnswers.push(function () { b.classList.add('k'); });
+      b.classList.remove('k');
+    });
+  }
+
+  function restoreAnswers() {
+    hiddenAnswers.forEach(function (put) { put(); });
+    hiddenAnswers = [];
+    answersHidden = false;
+  }
+
+  function bindPrint() {
+    printParts = Array.prototype.slice.call(document.querySelectorAll('[data-print]'));
+    printParts.forEach(function (part, i) {
+      if (!part.getAttribute('data-print-id')) part.setAttribute('data-print-id', part.getAttribute('data-ws') || ('part-' + i));
+    });
+    // Older pages had a print menu in the top bar; the dialog replaces it.
+    var oldPick = document.getElementById('print-what');
+    if (oldPick) (oldPick.closest('label') || oldPick).remove();
+    applyMargins();
+
     window.addEventListener('beforeprint', function () {
-      var what = pick ? pick.value : 'all';
-      if (what === 'all') return;
-      document.querySelectorAll('.ws-blank').forEach(function (b) { b.classList.add('print-skip'); });
-      parts.forEach(function (part) { part.classList.toggle('print-skip', part.getAttribute('data-print-id') !== what); });
+      var what = printChoice.what;
+      if (what !== 'all' || printChoice.sides === 'one') {
+        document.querySelectorAll('.ws-blank').forEach(function (b) { b.classList.add('print-skip'); });
+      }
+      if (printChoice.answers === 'blank') hideAnswers();
+      if (what !== 'all') {
+        printParts.forEach(function (part) { part.classList.toggle('print-skip', part.getAttribute('data-print-id') !== what); });
+      }
     });
     window.addEventListener('afterprint', function () {
-      document.querySelectorAll('.print-skip').forEach(function (el) { el.classList.remove('print-skip'); });
+      restoreAnswers();
+      document.querySelectorAll('.print-skip').forEach(function (e) { e.classList.remove('print-skip'); });
     });
+
     var printBtn = document.getElementById('print-btn');
-    if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+    if (printBtn) {
+      var dialog = buildPrintDialog();
+      printBtn.textContent = 'Print…';
+      printBtn.addEventListener('click', function () { dialog.showModal(); });
+    }
     var clearBtn = document.getElementById('clear-btn');
     if (clearBtn) clearBtn.addEventListener('click', function () {
       if (!confirm('Clear every answer on this page?')) return;
@@ -170,7 +308,19 @@
     exportState: function () { return JSON.stringify(state); },
     importState: function (blob) { state = parse(blob); persist(); location.reload(); },
     get: ws.get,
-    set: ws.set
+    set: ws.set,
+    // For checkers: the print choices, and a way to pick one without the dialog.
+    printChoices: function () {
+      return [{ id: 'all', label: 'Everything' }].concat(printParts.map(function (part) {
+        return { id: part.getAttribute('data-print-id'), label: part.getAttribute('data-print') };
+      }));
+    },
+    setPrint: function (choice) {
+      if (choice.what) printChoice.what = choice.what;
+      if (choice.sides) printChoice.sides = choice.sides;
+      if (choice.answers) printChoice.answers = choice.answers;
+      applyMargins();
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
