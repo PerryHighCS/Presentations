@@ -206,6 +206,8 @@ devcontainer; a throwaway virtualenv elsewhere) and usage.
   fragments revealed. Look at the screenshot of every slide you change.
 - `audit.py <deck> [<slide>...]` reports overflow past the canvas, overlapping
   text, and text below the size floors in Key Architecture Notes.
+- `contrast_check.py <page>` measures every text color on a document page (tracker or
+  worksheet) against its background, on screen and in print, and fails anything under 7:1.
 - `print_check.py <page>` prints a document page (tracker or worksheet) to Letter PDF for
   each print-selector choice and reports page counts and anything past the right edge; `--out`
   saves PNGs to look at.

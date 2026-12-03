@@ -140,3 +140,12 @@ It prints every selector choice to a Letter PDF and reports the page count again
 `--out` saves each page as a PNG; add `--dpi 200` to see fine detail such as ruled lines. Look
 at the pages after every change: the check counts pages, but it cannot tell whether they read
 well.
+
+Check contrast too, after any color or theme change:
+
+```sh
+python3 .agent/tools/contrast_check.py "Decks/CSP/First Semester Review/review-tracker.html"
+```
+
+It measures every text color against the background it sits on, on screen and in print, and
+fails anything under 7:1.

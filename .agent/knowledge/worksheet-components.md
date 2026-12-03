@@ -50,7 +50,7 @@ needs a different layout, that is a new option in the library.
 | `--ws-text`, `--ws-muted`, `--ws-bg`, `--ws-soft`, `--ws-border`, `--ws-rule` | Body text, hints, page, panels, borders, writing lines |
 | `--ws-font`, `--ws-mono` | Body and code fonts (load any web font you name; `check-fonts` runs on these pages) |
 
-Keep text at 7:1 contrast on `--ws-bg` and `--ws-band`. Existing themes:
+Keep every text color at 7:1 contrast on its background: `--ws-text` and `--ws-muted` on white, `--ws-band-text` on `--ws-band`, `--ws-accent` on `--ws-soft` (the top bar link), and white on `--ws-accent` (the Print button). Check a new theme with `python3 .agent/tools/contrast_check.py <page>`. Existing themes:
 `Decks/CSP/worksheet-theme.css`.
 
 ## Saving and storage
