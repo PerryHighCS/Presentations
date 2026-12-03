@@ -148,4 +148,5 @@ python3 .agent/tools/contrast_check.py "Decks/CSP/First Semester Review/review-t
 ```
 
 It measures every text color against the background it sits on, on screen and in print, and
-fails anything under 7:1.
+fails anything under 7:1. CI runs it on every document page, and the dev server warns in its
+terminal about on-screen contrast as soon as you open a page.

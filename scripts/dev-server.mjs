@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 import { buildIndexPages, defaultTitleForFile, isDocumentFile, permalinkHashForFile } from './site-indexes.mjs';
 import { absolutizeActivityUrls } from './activity-urls.mjs';
-import { markdownSourceFor, renderDocumentFile } from './markdown-pages.mjs';
+import { isDocumentHtml, markdownSourceFor, renderDocumentFile } from './markdown-pages.mjs';
+import { contrastClientScript, contrastProbePath, createDevChecks, devWarningPath } from './dev-checks.mjs';
 import { loadManifest, redirectHtml, toRedirectTarget } from './permalink-utils.mjs';
 import { completedProjectsForFile, loadProjects } from './project-utils.mjs';
 import {
@@ -60,6 +61,12 @@ const liveReloadClientScript = `<script>
   });
 })();
 </script>`;
+
+// Document pages (worksheets, trackers, rendered Markdown) also get the
+// contrast probe; see scripts/dev-checks.mjs.
+function injectContrastProbe(html) {
+  return html.includes('</body>') ? html.replace('</body>', `${contrastClientScript}\n</body>`) : `${html}\n${contrastClientScript}`;
+}
 
 function injectLiveReload(html) {
   const bodyCloseTag = '</body>';
@@ -186,6 +193,7 @@ async function main() {
   const manifestRules = await loadManifestRules(rootDir, { mode: 'dev' });
   const isExcluded = createExclusionChecker(rootDir, manifestRules);
   const liveReloadClients = new Set();
+  const devChecks = createDevChecks(rootDir);
   const directoryWatchers = new Map();
 
   let watcherRefreshPromise = null;
@@ -279,6 +287,23 @@ async function main() {
 
       req.on('close', () => {
         liveReloadClients.delete(res);
+      });
+      return;
+    }
+
+    if (pathname === contrastProbePath) {
+      res.writeHead(200, { 'cache-control': 'no-store', 'content-type': 'text/javascript; charset=utf-8' });
+      res.end(await fsPromises.readFile(path.join(rootDir, 'scripts', 'contrast-probe.js')));
+      return;
+    }
+
+    if (pathname === devWarningPath && req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        devChecks.contrastReport(body);
+        res.writeHead(204);
+        res.end();
       });
       return;
     }
@@ -424,7 +449,7 @@ async function main() {
             'cache-control': 'no-store',
             'content-type': 'text/html; charset=utf-8',
           });
-          res.end(injectLiveReload(page));
+          res.end(injectLiveReload(injectContrastProbe(page)));
         } catch (error) {
           res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
           res.end(`Could not render ${markdownRepoRelative}: ${error.message}`);
@@ -449,7 +474,9 @@ async function main() {
           'cache-control': 'no-store',
           'content-type': 'text/html; charset=utf-8',
         });
-        res.end(injectLiveReload(content));
+        const isDocument = isDocumentHtml(content);
+        res.end(injectLiveReload(isDocument ? injectContrastProbe(content) : content));
+        devChecks.pageServed(finalSourcePath, { isDocument });
         return;
       }
 

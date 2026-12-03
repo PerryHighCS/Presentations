@@ -172,7 +172,7 @@ export const DOCUMENT_STYLE = `
     --bg: #ffffff;
     --text: #1b2330;
     --muted: #4a5568;
-    --accent: #0b5cad;
+    --accent: #09509a;  /* 7:1 or better on --bg, --soft, and --code-bg */
     --border: #d5dbe3;
     --soft: #f3f6fa;
     --code-bg: #f1f3f6;
@@ -265,9 +265,7 @@ export const DOCUMENT_STYLE = `
     padding: 5px 8px;
     cursor: pointer;
     user-select: none;
-    opacity: 0.85;
   }
-  .code-block:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
   .code-copy:hover { border-color: var(--accent); }
   .code-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .table-wrap { overflow-x: auto; }

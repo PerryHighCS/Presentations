@@ -64,6 +64,22 @@ jobs:
         run: node scripts/check-activity-urls.mjs
       - name: Check worksheets match their decks
         run: node scripts/check-worksheet-sync.mjs
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Playwright and Chromium
+        # Same version as .devcontainer/requirements.txt.
+        run: |
+          python -m pip install playwright==1.64.1
+          python -m playwright install --with-deps chromium
+      - name: Check document page contrast
+        # Serves the site with the dev server and measures every worksheet,
+        # tracker, and Markdown page, on screen and in print (7:1 floor).
+        run: |
+          node scripts/dev-server.mjs > /tmp/dev-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          python .agent/tools/contrast_check.py --all-docs
       - name: Build SyncDeck runtime
         run: npm run build --workspace vendor/SyncDeck-Reveal
       - name: Stage publishable site

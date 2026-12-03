@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { isDocumentHtml } from './markdown-pages.mjs';
 import { collectDeckFiles } from './permalink-utils.mjs';
 import {
   extractCompletedProjects,
@@ -20,7 +21,7 @@ function usageAndExit() {
       '  node scripts/project-status.mjs [--pending|--done] [<project> ...] [--under <path>]\n' +
       '  node scripts/project-status.mjs mark <project> <deck.html> [<deck2.html> ...]\n' +
       '  node scripts/project-status.mjs unmark <project> <deck.html> [<deck2.html> ...]\n' +
-      '  node scripts/project-status.mjs --check'
+      '  node scripts/project-status.mjs --check [<deck.html> ...]'
   );
   process.exit(1);
 }
@@ -76,10 +77,22 @@ async function runMark(projectId, targetPaths, done) {
   }
 }
 
-async function runCheck() {
+// With files, checks just those decks (the dev server); otherwise every deck (CI).
+async function runCheck(targetPaths = []) {
   const projects = await loadProjects(rootDir);
   const known = new Set(projects.map((p) => p.id));
-  const decks = await collectDeckFiles(rootDir);
+  const decks = [];
+  if (targetPaths.length) {
+    for (const target of targetPaths) {
+      const absolutePath = path.resolve(rootDir, target);
+      const rel = path.relative(rootDir, absolutePath).split(path.sep).join('/');
+      if (!rel.startsWith('Decks/') || !rel.toLowerCase().endsWith('.html')) continue;
+      if (isDocumentHtml(await fs.readFile(absolutePath, 'utf8'))) continue; // documents get no project tags
+      decks.push({ publicPath: rel.slice('Decks/'.length), absolutePath });
+    }
+  } else {
+    decks.push(...(await collectDeckFiles(rootDir)));
+  }
   const failures = [];
 
   for (const deck of decks) {
@@ -177,7 +190,7 @@ async function main() {
     return;
   }
   if (args.includes('--check')) {
-    await runCheck();
+    await runCheck(args.filter((arg) => arg !== '--check'));
     return;
   }
   await runReport(args);

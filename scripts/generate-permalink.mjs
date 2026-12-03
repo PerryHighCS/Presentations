@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { isDocumentHtml } from './markdown-pages.mjs';
 import {
   collectDeckFiles,
   computeUniqueHash,
@@ -20,7 +21,7 @@ function usageAndExit() {
     'Usage:\n' +
       '  node scripts/generate-permalink.mjs <deck.html> [<deck2.html> ...]\n' +
       '  node scripts/generate-permalink.mjs --all\n' +
-      '  node scripts/generate-permalink.mjs --check'
+      '  node scripts/generate-permalink.mjs --check [<deck.html> ...]'
   );
   process.exit(1);
 }
@@ -83,6 +84,69 @@ async function runAll() {
   }
 
   await saveManifest(rootDir, manifest);
+}
+
+// --check with files checks just those decks, reading only them and any deck
+// the manifest says already owns their hash (CI runs it with no files).
+async function runCheckFiles(targetPaths) {
+  const manifest = await loadManifest(rootDir);
+  const failures = [];
+  let checked = 0;
+
+  for (const targetPath of targetPaths) {
+    const absolutePath = path.resolve(rootDir, targetPath);
+    const rel = path.relative(rootDir, absolutePath).split(path.sep).join('/');
+    if (!rel.startsWith('Decks/') || !rel.toLowerCase().endsWith('.html') || path.posix.basename(rel) === 'index.html') continue;
+    const publicPath = rel.slice('Decks/'.length);
+    let html;
+    try {
+      html = await fs.readFile(absolutePath, 'utf8');
+    } catch {
+      failures.push(`Deck not found: ${rel}`);
+      continue;
+    }
+    if (isDocumentHtml(html)) continue; // documents get no permalink
+    checked += 1;
+
+    const hash = extractPermalinkHash(html);
+    if (!hash) {
+      failures.push(`Missing syncdeck-permalink meta tag: ${publicPath}\n    Fix: node scripts/generate-permalink.mjs ${rel}`);
+      continue;
+    }
+    const entry = manifest[hash];
+    if (!entry) {
+      failures.push(`Deck has permalink "${hash}" but no manifest entry: ${publicPath}\n    Fix: node scripts/generate-permalink.mjs --all`);
+      continue;
+    }
+    if (entry.path === publicPath) continue;
+    // The manifest gives this hash to another path: a copy, or a move.
+    let ownerHash = null;
+    try {
+      ownerHash = extractPermalinkHash(await fs.readFile(path.join(rootDir, 'Decks', entry.path), 'utf8'));
+    } catch {
+      // The other path no longer exists, so this deck was moved there from it.
+    }
+    if (ownerHash === hash) {
+      failures.push(
+        `Duplicate permalink hash "${hash}" used by: ${entry.path}, ${publicPath}\n` +
+          `    Fix: remove the copied syncdeck-permalink tag from ${publicPath}, then run node scripts/generate-permalink.mjs ${rel}`
+      );
+    } else {
+      failures.push(
+        `Manifest entry for "${hash}" points at "${entry.path}" but that deck is now at "${publicPath}"\n` +
+          `    Fix: node scripts/generate-permalink.mjs --all`
+      );
+    }
+  }
+
+  if (failures.length) {
+    console.error(`Permalink check failed with ${failures.length} issue(s):\n`);
+    for (const failure of failures) {
+      console.error(`- ${failure}`);
+    }
+    process.exit(1);
+  }
+  console.log(`Permalink check passed for ${checked} deck(s).`);
 }
 
 async function runCheck() {
@@ -157,7 +221,8 @@ async function main() {
     usageAndExit();
   }
   if (args.includes('--check')) {
-    await runCheck();
+    const files = args.filter((arg) => arg !== '--check');
+    await (files.length ? runCheckFiles(files) : runCheck());
     return;
   }
   if (args.includes('--all')) {

@@ -19,6 +19,11 @@
 // (<code> on paper, `code` in the activity) but the words may not.
 //
 // Usage: node scripts/check-worksheet-sync.mjs [Decks/<path>.html ...]
+//
+// With no files, every worksheet under Decks/ is checked (CI). With files,
+// only the checks that involve them run: a worksheet checks its own practice
+// blocks, and a deck checks every worksheet that copies it, so the dev server
+// can check just the page it serves.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -106,15 +111,35 @@ function deckQuestions(deckHtml, key) {
 }
 
 const args = process.argv.slice(2);
-const files = args.length ? args.map((a) => path.resolve(rootDir, a)) : await walk(path.join(rootDir, 'Decks'));
+const targets = args.map((a) => path.resolve(rootDir, a));
+const allFiles = await walk(path.join(rootDir, 'Decks'));
 const problems = [];
 let checked = 0;
 
-for (const file of files) {
+// Worksheet files to read, each with the decks its blocks must copy from to
+// be checked (null: every block).
+const worksheets = new Map();
+if (!targets.length) {
+  for (const file of allFiles) worksheets.set(file, null);
+} else {
+  const targetSet = new Set(targets);
+  for (const target of targets) worksheets.set(target, null);
+  for (const file of allFiles) {
+    if (worksheets.has(file)) continue;
+    const html = await fs.readFile(file, 'utf8');
+    if (!html.includes('data-practice-source')) continue;
+    const sources = practiceBlocks(html).map((block) => path.resolve(path.dirname(file), block.source));
+    const copied = sources.filter((source) => targetSet.has(source));
+    if (copied.length) worksheets.set(file, new Set(copied));
+  }
+}
+
+for (const [file, onlyDecks] of worksheets) {
   const html = await fs.readFile(file, 'utf8');
   if (!html.includes('data-practice-source')) continue;
   const rel = path.relative(rootDir, file);
   for (const block of practiceBlocks(html)) {
+    if (onlyDecks && !onlyDecks.has(path.resolve(path.dirname(file), block.source))) continue;
     const where = `${rel} (${block.source} ${block.key})`;
     const deckPath = path.resolve(path.dirname(file), block.source);
     let deckHtml;

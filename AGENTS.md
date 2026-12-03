@@ -159,8 +159,20 @@ including crashing lines, is in `.agent/knowledge/code-tracing.md`.
 - Refresh the browser after edits; no separate staging step is needed for
   normal deck work.
 - Do not kill a running dev server unless requested.
-- The dev server loads its helper modules (`scripts/activity-urls.mjs`, `scripts/markdown-pages.mjs`)
-  when it starts, so restart it after changing them.
+- The dev server loads its helper modules (`scripts/activity-urls.mjs`, `scripts/markdown-pages.mjs`,
+  `scripts/dev-checks.mjs`) when it starts, so restart it after changing them.
+- The dev server runs CI's checks on each page it serves from `Decks/` and prints failures as
+  yellow `[check]` warnings in its terminal: fonts, activity image paths, permalink and project
+  tags, `validate-deck.py` for slide decks (activity JSON, slide-number comments), and worksheets
+  against their decks (a deck is checked against every worksheet that copies it). Document pages
+  also get text contrast under 7:1, measured in the browser by `scripts/contrast-probe.js`. Each
+  page version is checked once: a dim start line names the checks, and a summary gives the time
+  taken and any that failed. Details print only when a warning is new or changes, and "fixed"
+  prints when it goes away. Watch the terminal while you author. `audit.py` (overflow, overlap,
+  size floors) is not run by the dev server; run it yourself.
+- The checks take files and default to the whole repo: `node scripts/check-worksheet-sync.mjs`,
+  `node scripts/generate-permalink.mjs --check`, and `node scripts/project-status.mjs --check`
+  check everything with no files (as CI runs them), or just the files you name.
 
 ## Documents (Markdown Pages)
 
@@ -206,8 +218,9 @@ devcontainer; a throwaway virtualenv elsewhere) and usage.
   fragments revealed. Look at the screenshot of every slide you change.
 - `audit.py <deck> [<slide>...]` reports overflow past the canvas, overlapping
   text, and text below the size floors in Key Architecture Notes.
-- `contrast_check.py <page>` measures every text color on a document page (tracker or
-  worksheet) against its background, on screen and in print, and fails anything under 7:1.
+- `contrast_check.py <page>` (or `--all-docs`) measures every text color on a document page
+  (tracker, worksheet, or rendered Markdown) against its background, on screen and in print, and
+  fails anything under 7:1. CI runs it with `--all-docs` against the dev server.
 - `print_check.py <page>` prints a document page (tracker or worksheet) to Letter PDF for
   each print-selector choice and reports page counts and anything past the right edge; `--out`
   saves PNGs to look at.

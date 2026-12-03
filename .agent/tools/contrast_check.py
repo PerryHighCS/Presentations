@@ -1,9 +1,14 @@
 """Check text contrast on a document page (a tracker, worksheet, or handout).
 
 Usage:
-  python .agent/tools/contrast_check.py <page> [--port N] [--min 7] [--all]
+  python .agent/tools/contrast_check.py <page>... [--port N] [--min 7] [--all]
+  python .agent/tools/contrast_check.py --all-docs [--port N]
 
-<page> is a repo path or a site path, served by `npm run dev`. Every visible
+<page> is a repo path or a site path, served by `npm run dev`. --all-docs
+checks every document page under Decks/: HTML pages with
+<meta name="syncdeck-doc-type" content="document">, and every Markdown file
+as the page it is published as (plan.md is served as plan.html). CI runs it
+that way. A Markdown page the server does not publish (404) is skipped. Every visible
 element with its own text is measured against the background it actually sits
 on (stacked translucent backgrounds included), on screen and in print. Each
 distinct color pair is listed once, at its lowest ratio. Pairs below --min
@@ -15,58 +20,72 @@ Slides have their own checks (audit.py); this is for fillable pages, whose
 colors come from the worksheet library and a course theme.
 """
 import argparse
+import glob
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from deck_page import deck_url  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-JS=r"""
-() => {
-  const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}; };
-  const lum = ({r,g,b}) => { const f = x => { x/=255; return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4); }; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
-  const blend = (top, bot) => ({r: top.r*top.a+bot.r*(1-top.a), g: top.g*top.a+bot.g*(1-top.a), b: top.b*top.a+bot.b*(1-top.a), a:1});
-  const bgOf = el => { const stack=[]; for (let e=el; e; e=e.parentElement) { const c=parse(getComputedStyle(e).backgroundColor); if (c && c.a>0) stack.push(c); if (c && c.a===1) break; } let bg={r:255,g:255,b:255,a:1}; for (let i=stack.length-1;i>=0;i--) bg=blend(stack[i],bg); return bg; };
-  const out = {};
-  for (const el of document.querySelectorAll('body *')) {
-    const cs = getComputedStyle(el);
-    if (cs.display==='none' || cs.visibility==='hidden') continue;
-    const own = [...el.childNodes].some(n => n.nodeType===3 && n.textContent.trim());
-    if (!own) continue;
-    const r = el.getBoundingClientRect(); if (!r.width) continue;
-    let fg = parse(cs.color); const bg = bgOf(el); fg = blend({...fg, a: fg.a*parseFloat(cs.opacity)}, bg);
-    const L1=lum(fg), L2=lum(bg); const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05);
-    const key = `${el.tagName.toLowerCase()}.${(el.className||'').toString().split(' ')[0]} ${cs.color} on rgb(${Math.round(bg.r)},${Math.round(bg.g)},${Math.round(bg.b)})`;
-    if (!out[key] || out[key].ratio > ratio) out[key] = {ratio: Math.round(ratio*100)/100, text: el.textContent.trim().slice(0,30)};
-  }
-  return Object.entries(out).sort((a,b)=>a[1].ratio-b[1].ratio);
-}
-"""
+PROBE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'scripts', 'contrast-probe.js')
+
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+DOC_META = re.compile(r'<meta\s+name=["\']syncdeck-doc-type["\']\s+content=["\']document["\']', re.I)
+
+
+def document_pages():
+    pages = []
+    for path in sorted(glob.glob(os.path.join(ROOT, 'Decks', '**', '*.html'), recursive=True)):
+        with open(path, encoding='utf-8') as f:
+            if DOC_META.search(f.read()):
+                pages.append(os.path.relpath(path, ROOT))
+    for path in sorted(glob.glob(os.path.join(ROOT, 'Decks', '**', '*.md'), recursive=True)):
+        pages.append(os.path.relpath(path[:-3] + '.html', ROOT) + '#md')
+    return pages
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('page')
+    ap.add_argument('pages', nargs='*')
+    ap.add_argument('--all-docs', action='store_true', help='check every HTML document page under Decks/')
     ap.add_argument('--port', type=int, default=4173)
     ap.add_argument('--min', type=float, default=7.0)
     ap.add_argument('--all', action='store_true', help='also list passing color pairs')
     args = ap.parse_args()
+    pages = list(args.pages) + (document_pages() if args.all_docs else [])
+    if not pages:
+        ap.error('give a page, or --all-docs')
     fails = 0
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={'width': 1100, 'height': 1000})
-        page.goto(deck_url(args.page, args.port))
-        page.wait_for_timeout(800)
-        for media in ('screen', 'print'):
-            page.emulate_media(media=media)
-            pairs = page.evaluate(JS)
-            low = [(k, v) for k, v in pairs if v['ratio'] < args.min]
-            print(f'{media}: {len(pairs)} color pair(s), {len(low)} below {args.min}:1')
-            for k, v in (pairs if args.all else low):
-                flag = 'FAIL' if v['ratio'] < args.min else '    '
-                print(f"  {flag} {v['ratio']:5}  {k}  \"{v['text']}\"")
-            fails += len(low)
+        for target in pages:
+            from_md = target.endswith('#md')
+            target = target.removesuffix('#md')
+            resp = page.goto(deck_url(target, args.port))
+            if from_md and resp and resp.status == 404:
+                print(f'{target}: not published, skipped')
+                continue
+            if not resp or not resp.ok:
+                print(f'{target}: could not load ({resp.status if resp else "no response"})')
+                fails += 1
+                continue
+            page.wait_for_timeout(500)
+            page.add_script_tag(path=PROBE)
+            print(target)
+            for media in ('screen', 'print'):
+                page.emulate_media(media=media)
+                pairs = page.evaluate('window.__contrastPairs()')
+                low = [(k, v) for k, v in pairs if v['ratio'] < args.min]
+                print(f'  {media}: {len(pairs)} color pair(s), {len(low)} below {args.min}:1')
+                for k, v in (pairs if args.all else low):
+                    flag = 'FAIL' if v['ratio'] < args.min else '    '
+                    print(f"    {flag} {v['ratio']:5}  {k}  \"{v['text']}\"")
+                fails += len(low)
+            page.emulate_media(media='screen')
         browser.close()
     print(f'{fails} problem(s)')
     sys.exit(1 if fails else 0)
