@@ -5,14 +5,13 @@ Usage:
 
 <page> is a repo path (Decks/CSP/.../review-tracker.html) or a site path,
 served by `npm run dev`. The page is printed to Letter PDF the same way
-Chrome's Print does it. If it has a `#print-what` selector (the review
-tracker does), every choice is printed separately:
+Chrome's Print does it, once for each choice in the library's print dialog:
+Everything two-sided and one-sided, and each part ([data-print]) on its own:
 
   PAGES     the page count for each choice, against the part's
             data-print-pages (or --ws-pages, default 2, when it has none).
             "Everything" should be the sum, plus one for each `.ws-blank` (a
-            blank page that keeps a part on its own sheet when printed
-            double-sided). A worksheet whose columns grow too long spills onto
+            blank page that keeps a part on its own sheet) when two-sided. A worksheet whose columns grow too long spills onto
             an extra page, which shows up here.
   OVERFLOW  an element that reaches past the right edge of the printable
             width, where the printer would cut it off.
@@ -32,8 +31,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from deck_page import deck_url  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-# Letter, 0.4in margins (the tracker's @page rule), at 96 CSS px per inch.
-PRINT_WIDTH_PX = round((8.5 - 0.8) * 96)
+# Letter with 1in and 0.5in side margins (the library's @page rules), at 96 CSS px per inch.
+PRINT_WIDTH_PX = round((8.5 - 1.5) * 96)
 
 OVERFLOW_JS = r"""
 (limit) => {
@@ -86,38 +85,46 @@ def main():
         page.goto(deck_url(args.page, args.port))
         page.wait_for_timeout(800)
 
-        choices = page.evaluate(
-            "() => { const s = document.getElementById('print-what');"
-            " return s ? [...s.options].map(o => [o.value, o.textContent.trim()]) : [['all', 'Everything']]; }"
-        )
+        # The print dialog's choices (worksheet.js): Everything or one part,
+        # on two-sided or one-sided paper. Everything is printed both ways;
+        # a part prints the same either way, so it is printed once.
+        has_dialog = page.evaluate("() => !!(window.Worksheet && Worksheet.printChoices)")
+        parts_list = page.evaluate("() => Worksheet.printChoices()") if has_dialog else [{'id': 'all', 'label': 'Everything'}]
         # Expected pages: each printable part ([data-print]) declares its own
         # with data-print-pages; parts without one fall back to --ws-pages.
-        # "Everything" is their sum plus one per .ws-blank (a blank page that
-        # keeps a part on its own sheet when printed double-sided).
+        # Everything is their sum, plus one per .ws-blank when two-sided (a
+        # blank page that keeps a part on its own sheet).
         parts = page.evaluate(
             "() => [...document.querySelectorAll('[data-print]')].map(p =>"
             " [p.getAttribute('data-print-id'), p.getAttribute('data-print-pages')])"
         )
         expected = {pid: int(n) if n else args.ws_pages for pid, n in parts}
-        if len(choices) > 1:
+        choices = []
+        if len(parts_list) > 1:
             blanks = page.evaluate("document.querySelectorAll('.ws-blank').length")
-            expected['all'] = sum(expected.values()) + blanks
+            total = sum(expected.values())
+            choices.append(('all', 'two', 'Everything, two-sided', total + blanks))
+            choices.append(('all', 'one', 'Everything, one-sided', total))
+            for c in parts_list[1:]:
+                choices.append((c['id'], 'two', f"{c['label']} only", expected.get(c['id'])))
+        else:
+            choices.append(('all', 'two', 'Everything', None))
 
-        for value, label in choices:
+        for value, sides, label, want in choices:
             page.evaluate(
-                "(v) => { const s = document.getElementById('print-what'); if (s) s.value = v;"
+                "([v, sides]) => { if (window.Worksheet && Worksheet.setPrint) Worksheet.setPrint({ what: v, sides });"
                 " window.dispatchEvent(new Event('beforeprint')); }",
-                value,
+                [value, sides],
             )
             page.emulate_media(media='print')
             overflow = page.evaluate(OVERFLOW_JS, PRINT_WIDTH_PX)
-            pdf = os.path.join(tmp, f'{value}.pdf')
+            name = value if sides == 'two' else f'{value}-one-sided'
+            pdf = os.path.join(tmp, f'{name}.pdf')
             page.pdf(path=pdf, format='Letter', print_background=True)
             page.emulate_media(media='screen')
             page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
 
             pages = pdf_pages(pdf)
-            want = expected.get(value)
             status = 'ok' if want is None or pages == want else 'FAIL'
             if status == 'FAIL':
                 problems += 1
@@ -130,7 +137,7 @@ def main():
                     print('  (pdftoppm not found; skipping PNGs)')
                 else:
                     os.makedirs(args.out, exist_ok=True)
-                    subprocess.run(['pdftoppm', '-png', '-r', str(args.dpi), pdf, os.path.join(args.out, value)], check=True)
+                    subprocess.run(['pdftoppm', '-png', '-r', str(args.dpi), pdf, os.path.join(args.out, name)], check=True)
         browser.close()
 
     if errors:

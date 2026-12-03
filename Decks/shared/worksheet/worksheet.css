@@ -56,8 +56,29 @@ body {
 .ws-bar a { color: var(--ws-accent); text-decoration: none; font-weight: 600; }
 .ws-bar a:hover { text-decoration: underline; }
 .ws-actions { display: flex; gap: 10px; align-items: center; }
-.ws-print-pick { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-.ws-print-pick select { font: inherit; padding: 4px 6px; border: 1px solid var(--ws-border); border-radius: 6px; }
+/* Print dialog, built by worksheet.js when Print is clicked. */
+.ws-print-dialog {
+  width: min(520px, calc(100vw - 32px)); padding: 20px 24px; border: 1px solid var(--ws-border);
+  border-radius: 10px; background: var(--ws-bg); color: var(--ws-text); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.ws-print-dialog::backdrop { background: rgba(27, 35, 48, 0.45); }
+.ws-print-dialog h2 { font-size: 22px; margin: 0 0 12px; }
+.ws-print-dialog fieldset { border: 0; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.ws-print-dialog legend { grid-column: 1 / -1; }
+.ws-print-dialog legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.ws-print-what { display: block; margin: 0 0 14px; }
+.ws-print-legend { display: block; font-weight: 700; margin-bottom: 6px; }
+.ws-print-what select { font: inherit; width: 100%; padding: 6px 8px; border: 1px solid var(--ws-border); border-radius: 6px; background: #fff; color: var(--ws-text); }
+.ws-print-option { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; cursor: pointer; }
+.ws-print-option input { margin-top: 5px; accent-color: var(--ws-accent); }
+.ws-print-label { display: block; }
+.ws-print-hint { display: block; font-size: 15px; color: var(--ws-muted); margin: 0; }
+.ws-print-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.ws-print-actions button {
+  font: inherit; font-weight: 600; padding: 6px 16px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--ws-border); background: #fff; color: var(--ws-text);
+}
+.ws-print-actions button.primary { background: var(--ws-accent); border-color: var(--ws-accent); color: #fff; }
 .ws-bar button {
   font: inherit; font-weight: 600;
   padding: 6px 14px; border-radius: 6px;
@@ -195,7 +216,17 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
 .ws .cloze { line-height: 2; }   /* room above each blank for handwriting */
 
 /* Formula, set apart from the sentence around it: <p class="formula">F = P × A</p> */
-.ws .formula { margin: 6px 0; padding: 4px 10px; border-left: 3px solid var(--ws-accent); background: var(--ws-soft); font-weight: 600; }
+.ws .formula {
+  width: fit-content; max-width: 100%; margin: 8px 0; padding: 6px 14px;
+  border: 1.5px solid var(--ws-accent); border-left-width: 6px; border-radius: 4px;
+  background: var(--ws-band); color: var(--ws-band-text); font-weight: 700;
+}
+/* Several formulas in one bar, each in its own cell with its name above:
+   <div class="formula formula-set"><div><span class="formula-name">Force</span>F = P × A</div>..</div> */
+.ws .formula-set { display: flex; width: auto; padding: 0; }   /* full width, cells share it evenly */
+.ws .formula-set > div { flex: 1 1 auto; padding: 5px 14px; white-space: nowrap; font-weight: 700; }
+.ws .formula-set > div + div { border-left: 1.5px solid var(--ws-accent); }
+.ws .formula-name { display: block; font-size: 14px; font-weight: 600; }
 
 /* Labeled diagram: an SVG with answer boxes placed over it by percentage, so it
    scales with the page and prints in place.
@@ -218,6 +249,8 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
 .ws .fill-table th, .ws .fill-table td { border: 1px solid var(--ws-border); padding: 4px 8px; vertical-align: top; text-align: left; }
 .ws .fill-table thead th { background: var(--ws-soft); font-size: 15px; }
 .ws .fill-table tbody th { font-weight: 600; font-size: 15px; width: 30%; }
+/* Short row labels: add fit-labels so the label column shrinks to its longest label. */
+.ws .fill-table.fit-labels tbody th { width: 1%; white-space: nowrap; }
 .ws .fill-table textarea { margin: 0; border: 0; padding: 0 2px; resize: none; }
 
 @media (max-width: 640px) {
@@ -226,13 +259,19 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
 }
 
 /* ─── 5. Print ───────────────────────────────────────────────────────
-   Letter, 0.4in margins. Each .ws starts a new page; .ws-split prints as
+   Letter, 0.4in top and bottom, 1in binding edge for hole punching. Each .ws starts a new page; .ws-split prints as
    two columns; .ws-page starts another page. */
 @media print {
-  @page { size: letter; margin: 0.4in; }
+  /* Hole-punch margins for two-sided printing: 1in on the binding edge, 0.5in on
+     the outside. Page 1 is a right-hand page, so odd pages bind on the left and
+     even pages on the right. Both leave a 7in-wide content area. Choosing
+     One-sided in the print dialog keeps the 1in margin on the left (worksheet.js). */
+  @page { size: letter; margin: 0.4in 0.5in 0.4in 1in; }
+  @page :left { margin-left: 0.5in; margin-right: 1in; }
+  @page :right { margin-left: 1in; margin-right: 0.5in; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-size: 10pt; line-height: 1.25; }
-  .ws-bar, .note, .screen-only { display: none !important; }
+  .ws-bar, .note, .screen-only, .ws-print-dialog { display: none !important; }
   main { max-width: none; padding: 0; }
   h1 { font-size: 16pt; margin-bottom: 3pt; }
   .intro { font-size: 9pt; margin-bottom: 6pt; }
@@ -256,6 +295,10 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
   .ws-rating tr, .reflect-grid { break-inside: avoid; }
 
   .ws { break-before: page; margin: 0; padding: 0; border: 0; font-size: 8.5pt; line-height: 1.2; }
+  /* Print size: --ws-print-scale, 1.5 by default (about the 17px screen size).
+     A page that must stay compact sets 1. zoom scales the text, writing lines,
+     and boxes together, and the content still fits the page width. */
+  .ws { zoom: var(--ws-print-scale, 1.5); }
   .ws:first-child { break-before: auto; }
   .ws h2 { font-size: 13pt; }
   .ws .intro { font-size: 8pt; margin-bottom: 4pt; }
@@ -307,7 +350,11 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
   .ws .label-diagram .label-slot { font-size: 9pt; padding: 1pt 2pt; border-width: 1pt; }
   .ws .fill-table th, .ws .fill-table td { padding: 2pt 4pt; }
   .ws .fill-table thead th, .ws .fill-table tbody th { font-size: 9pt; }
-  .ws .formula { margin: 3pt 0; padding: 2pt 6pt; }
+  .ws .formula { margin: 4pt 0; padding: 3pt 8pt; border-width: 1pt; border-left-width: 4pt; }
+  .ws .formula-set { padding: 0; }
+  .ws .formula-set > div { padding: 2pt 8pt; }
+  .ws .formula-set > div + div { border-left-width: 1pt; }
+  .ws .formula-name { font-size: 7.5pt; }
   .order-list input { width: 16pt; height: 12pt; }
 
   .ws pre.code { font-size: 8.5pt; line-height: 1.25; padding: 2pt 5pt; margin: 2pt 0; overflow: visible; }
