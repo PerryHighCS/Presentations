@@ -183,6 +183,10 @@ actually run?* (Not when the line is reached; when the click happens.)
 
 **Misconception slide:** "Registering a click handler runs it."
 
+**No TraceLift sheets for the review (teacher decision, 2026-12-03).** The program stays on the projector, and each pair's whiteboard holds only a Memory Trace (one column per variable) and a Console. The paper worksheet's tracing problems need their own memory table, since there is no sheet to write on.
+
+**Worksheet note (Day 3):** the deck's slide 4 sorts the six RemindME IDs into Input and Output bins. On the worksheet, list the six IDs and have students write I or O next to each one.
+
 ---
 
 ## Day 4: Decisions. "Should the arrow do anything?"
@@ -267,7 +271,7 @@ AP Pseudocode is on the final. Students met it in 4.3 (Code.org levels 11 and 12
 reference sheet) and, optionally, on 6.1's "Lists on the AP Exam" slide. It runs through the three
 programming days as a recurring segment, not a separate day:
 
-- **Same code, two languages.** Each programming day has one "On the Exam" slide that shows a
+- **App Lab beside AP Pseudocode.** Each programming day has one "On the Exam" slide that shows a
   RemindME excerpt from that day in App Lab beside the same logic in AP Pseudocode, with the
   differences revealed one fragment at a time.
 - **Pseudocode-only practice.** In each day's independent practice (phase F), at least two of the
@@ -280,7 +284,7 @@ programming days as a recurring segment, not a separate day:
 | 3 | `a ← expression`, `DISPLAY(x)`, `RANDOM(a, b)`, procedure calls with arguments | The arrow reads "gets" (4.1's reading of `=`); there is no `var`; `RANDOM` includes both ends. Events (`onEvent`) have no pseudocode form, so event questions stay in App Lab. |
 | 4 | `IF (cond) { } ELSE { }`, `=` and `≠` as comparisons, `AND`, `OR`, `NOT`, `MOD`, `PROCEDURE name(param) { }`, `RETURN` | `=` compares in pseudocode but assigns in App Lab. There is no `else if` keyword: an `ELSE` holding an `IF` does the same job, so the separate `if` versus `else if` contrast needs a pseudocode version. |
 | 5 | `aList ← [ ]`, `aList[i]`, `LENGTH(aList)`, `APPEND`, `INSERT`, `REMOVE` | **Indexes start at 1.** This is the single most likely trap. Run one list round twice, once per language, on the same magnet: label the strip 0 to 6 on one side and 1 to 7 on the other (or with sticky notes), and flip it for the pseudocode round. Random element becomes `RANDOM(1, LENGTH(aList))`. |
-| 3 and 4 (loops) | Day 3: `REPEAT n TIMES { }`. Day 4: `REPEAT UNTIL (cond) { }` | Loops are assessed. `REPEAT n TIMES` is easier to read than a JavaScript `for` loop, so lead with it. `REPEAT UNTIL` stops when the condition is true and may run zero times. No `FOR EACH` (traversals are out of scope). |
+| 3 and 4 (loops) | Day 3: `REPEAT n TIMES { }`, then a first look at `REPEAT UNTIL (cond) { }` (pseudocode only; App Lab `while` loops have not been taught). Day 4: `REPEAT UNTIL` again, after Booleans | Loops are assessed. `REPEAT n TIMES` is easier to read than a JavaScript `for` loop, so lead with it. `REPEAT UNTIL` stops when the condition is true and may run zero times. No `FOR EACH` (traversals are out of scope). |
 
 The Day 5 cumulative practice includes at least two pseudocode items: one list item that depends
 on 1-based indexing, and one conditional or procedure item.
@@ -301,7 +305,7 @@ on 1-based indexing, and one conditional or procedure item.
    Shared review styles (the layer stack, the RemindME mockup) go in a `review.css` beside them,
    loaded after `../theme.css`.
 3. **Scope.** No Unit 5. AP Pseudocode is on the final (strand above). Loops are assessed in the
-   `REPEAT n TIMES` and `REPEAT UNTIL` forms: counted loops on Day 3, `REPEAT UNTIL` on Day 4.
+   `REPEAT n TIMES` and `REPEAT UNTIL` forms: counted loops on Day 3, plus a first, pseudocode-only look at `REPEAT UNTIL` (its tracker row moved to Day 3), which Day 4 revisits after Booleans.
 4. **Title stack diagram.** One shared SVG reused by all five decks, with the active layer
    highlighted by a class and earlier layers in a softer "already reviewed" color. It lives in
    `review.css` plus a shared markup snippet copied into each title slide.

@@ -11,7 +11,8 @@ tracker does), every choice is printed separately:
   PAGES     the page count for each choice. The tracker should be 1 page and
             each day's worksheet `--ws-pages` pages (default 2: Sections A to
             E, then Section F on its own page). "Everything" should be the
-            sum. A worksheet whose columns grow too long spills onto an extra
+            sum, plus one for each `.print-blank` (a blank page that keeps
+            each day on its own sheet when printed double-sided). A worksheet whose columns grow too long spills onto an extra
             page, which shows up here.
   OVERFLOW  an element that reaches past the right edge of the printable
             width, where the printer would cut it off.
@@ -42,9 +43,16 @@ OVERFLOW_JS = r"""
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
-    if (r.right > limit + 1) {
+    // A table with collapsed borders draws its outer border partly outside
+    // its box: measure from the last cell's box plus that cell's border.
+    let right = r.right;
+    if (el.tagName === 'TABLE' && cs.borderCollapse === 'collapse') {
+      const cell = el.querySelector('td:last-child, th:last-child');
+      if (cell) right = Math.max(right, cell.getBoundingClientRect().right + parseFloat(getComputedStyle(cell).borderRightWidth));
+    }
+    if (right > limit + 0.25) {
       const text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50);
-      out.push(`${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ')[0] : ''} "${text}" right edge ${Math.round(r.right)}px > ${limit}px`);
+      out.push(`${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ')[0] : ''} "${text}" right edge ${Math.round(right * 10) / 10}px > ${limit}px`);
     }
   }
   return out.slice(0, 10);
@@ -87,7 +95,10 @@ def main():
         for v in worksheets:
             expected[v] = args.ws_pages
         if len(choices) > 1:
-            expected['all'] = sum(expected.values())
+            # Plus one page per .print-blank: blank pages that "Everything"
+            # adds so each day's worksheet starts on a new sheet when duplexed.
+            blanks = page.evaluate("document.querySelectorAll('.print-blank').length")
+            expected['all'] = sum(expected.values()) + blanks
 
         for value, label in choices:
             page.evaluate(

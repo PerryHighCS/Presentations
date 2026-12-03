@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="syncdeck-permalink" content="dsu3og">
+<meta name="syncdeck-projects" content="readability">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Day 3: Programming Fundamentals</title>
+
+<link rel="stylesheet" href="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../Unit 6 - Lists, Loops, and Traversals/lists-magnet.css">
+<link rel="stylesheet" href="review.css">
+
+<style>
+/* ============================================================
+   DECK-SPECIFIC STYLES: Review Day 3, Programming Fundamentals
+   (shared review styles live in review.css; the trace boards come
+   from the Unit 6 engine, lists-magnet.js and lists-magnet.css)
+   ============================================================ */
+.title-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 56px;
+  align-items: center;
+  width: 100%;
+}
+.title-grid .title-h1 { font-size: 88px; line-height: 1.02; }
+.title-sub { margin-top: var(--gap); max-width: 640px; }
+
+/* Trace exercise slides: both prompts share one grid cell and swap with
+   visibility, so the header keeps the taller prompt's height and the board
+   below never moves when the check starts. */
+section[data-trace-exercise] .board-head { display: grid; }
+section[data-trace-exercise] .board-head > .board-prompt { grid-row: 3; grid-column: 1; display: block !important; }
+section[data-trace-exercise] .board-head > .during-check { visibility: hidden; }
+section[data-trace-exercise].is-checking .board-head > .before-check { visibility: hidden; }
+section[data-trace-exercise].is-checking .board-head > .during-check { visibility: visible; }
+
+/* Reserve each board's largest size up front, so nothing grows or shifts
+   while stepping: the top row fits the longest narration, the Memory Trace
+   fits four values per column, and the Console line height never changes. */
+section[data-trace-board] .board { grid-template-rows: minmax(310px, auto) auto; }
+section[data-trace-board] .mem-panel { min-height: 250px; }
+section[data-trace-board] .con-body { min-height: 52px; }
+
+/* Code lines that are not the point of the slide yet */
+.dim-line { opacity: 0.72; }
+
+/* Element ID labels around the RemindME screen (slide 4) */
+.io-svg { flex: 0 0 auto; }
+.io-svg g { font-family: Georgia, serif; } /* same as the other RemindME mockups */
+.io-svg text.id { font-family: var(--font-mono); font-size: 25px; fill: #5fe6d4; }
+.io-svg line.lead { stroke: #5fe6d4; stroke-width: 2; }
+.io-left { display: flex; flex-direction: column; gap: var(--gap); flex: 0 0 auto; width: 690px; }
+
+/* ─── Input or Output sort (slide 4) ─────────────────────────────
+   Commit-then-check two-bin classifier, from CSP 3.2 (initClassifyIO)
+   with the fixed tray and bin heights of the AR1 Fluid Power copy, so
+   nothing moves as chips are placed or marked. */
+.classify-wrap { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.classify-status { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; white-space: nowrap; min-height: 46px; }
+.classify-status .badge { font-size: 22px; padding: 4px 14px; }
+.classify-btn {
+  font-family: var(--font-body); font-size: 22px; font-weight: 700;
+  padding: 6px 16px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--teal-border); background: var(--teal-glow); color: var(--teal);
+}
+.classify-btn:hover:not(:disabled) { border-color: var(--teal); }
+.classify-btn:disabled { cursor: default; color: #9fb3af; border-color: rgba(159,179,175,0.35); background: transparent; }
+.classify-btn-secondary { border-color: rgba(255,212,59,0.4); background: rgba(255,212,59,0.08); color: var(--amber); }
+.classify-earned { cursor: pointer; }
+.classify-earned[hidden] { display: none; }
+.classify-tray {
+  height: 176px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; padding: 12px;
+  background: var(--bg-card); border: 1px dashed var(--teal-border); border-radius: 6px;
+}
+.classify-empty { font-size: 22px; color: var(--text-muted); font-style: italic; }
+.classify-board { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.classify-bin { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.classify-bin-header {
+  font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 6px 14px; border-radius: 4px; text-align: center;
+}
+.classify-bin-header-input { background: var(--teal-glow); color: var(--teal); border: 1px solid var(--teal-border); }
+.classify-bin-header-output { background: rgba(255,212,59,0.1); color: var(--amber); border: 1px solid rgba(255,212,59,0.35); }
+.classify-bin-items {
+  height: 236px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px;
+  background: var(--bg-card); border: 1px solid var(--teal-border); border-radius: 6px;
+}
+.classify-bin[data-bin="output"] .classify-bin-items { border-color: rgba(255,212,59,0.35); }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px;
+  background: rgba(226,245,242,0.05); border: 1px solid var(--teal-border); border-radius: 999px;
+  font-family: var(--font-mono); font-size: 24px; color: var(--text); cursor: grab; user-select: none;
+}
+.chip:hover { border-color: rgba(0,201,177,0.6); }
+.chip-selected { border-color: var(--teal); background: var(--teal-glow); box-shadow: 0 0 0 1px rgba(0,201,177,0.35) inset; }
+.chip-correct { border-color: var(--green); background: rgba(105,219,124,0.14); color: var(--green); cursor: default; }
+.chip-incorrect { border-color: var(--red); background: rgba(255,107,107,0.1); color: var(--red); cursor: default; }
+.chip-mark { font-weight: 900; }
+.classify-perfect-overlay {
+  position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  background: rgba(4,12,11,0.92); opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease);
+}
+.classify-perfect-overlay.visible { opacity: 1; pointer-events: auto; cursor: pointer; }
+.classify-perfect-badge { display: flex; flex-direction: column; align-items: center; gap: 16px; opacity: 0; }
+.classify-perfect-overlay.visible .classify-perfect-badge { animation: classify-perfect-pop 0.7s var(--ease) both; }
+.classify-perfect-check { font-size: 220px; line-height: 1; color: var(--green); filter: drop-shadow(0 0 46px rgba(105,219,124,0.55)); }
+.classify-perfect-text { font-family: var(--font-display); font-size: 84px; font-weight: 700; color: var(--text); }
+.classify-perfect-hint { font-family: var(--font-mono); font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+@keyframes classify-perfect-pop {
+  0%   { transform: scale(0.4) rotate(-6deg); opacity: 0; }
+  55%  { transform: scale(1.12) rotate(2deg); opacity: 1; }
+  75%  { transform: scale(0.96) rotate(-1deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.badge-pulse-complete {
+  background: rgba(105,219,124,0.18); border-color: rgba(105,219,124,0.6); color: var(--green);
+  animation: badge-pulse-glow 1.6s ease-in-out infinite;
+}
+@keyframes badge-pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(105,219,124,0.4); }
+  50%      { box-shadow: 0 0 0 6px rgba(105,219,124,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .classify-perfect-overlay.visible .classify-perfect-badge { animation: none; opacity: 1; }
+  .badge-pulse-complete { animation: none; }
+}
+
+/* Screen panel added to a trace board: what the app shows */
+.scr-panel .scr-body {
+  display: flex; align-items: center; gap: 18px;
+  padding: 10px 16px;
+  font-family: var(--font-mono); font-size: 24px; color: var(--text);
+}
+.scr-panel .scr-box {
+  min-width: 90px; padding: 4px 14px; text-align: center;
+  background: #7d2a2a; color: #fff; border-radius: 4px; font-weight: 700;
+}
+
+/* Console evidence on the troubleshooting slide */
+.console-card {
+  background: #0b0f0e;
+  border: 1px solid var(--amber-border);
+  border-left: 4px solid var(--amber);
+  border-radius: 4px;
+  padding: 12px 20px;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.5;
+  color: var(--amber);
+}
+.console-card .con-label { display: block; font-size: 22px; color: var(--text-muted); margin-bottom: 4px; }
+
+/* Side-by-side code comparisons */
+.code-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg); align-items: start; }
+.code-pair .code-card { margin: 0; }
+/* Line numbers for code blocks marked data-numbered */
+.reveal code .cl-n { display: inline-block; width: 1.6em; color: #9fb3af; user-select: none; }
+.diff-list { margin-top: var(--gap); display: flex; flex-direction: column; gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- SLIDE 01 · TITLE -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="title-grid">
+          <div>
+            <span class="slide-tag">First Semester Review &middot; Day 3</span>
+            <h1 class="title-h1">Programming Fundamentals</h1>
+            <p class="title-sub">What has to be true for one tap on the Reminder App to work? The app is on the phone. Now the tap itself has to <i class="c">run code</i>.</p>
+          </div>
+          <svg class="remindme" width="280" height="394" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen: a red screen with a title bar, a white box showing the reminder Study for the CSP final, left and right arrow buttons with the count 3 between them, a New reminder text box, and an Add button. A finger tap marks the right arrow.">
+            <rect width="320" height="450" fill="#eb5757"/>
+            <rect width="320" height="40" fill="#a53d3d"/>
+            <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+            <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+            <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+            <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+            <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+            <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+            <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+            <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+            <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+            <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+            <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+            <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+            <circle class="rm-tap" cx="282" cy="330" r="15"/>
+          </svg>
+          <ol class="layer-stack" aria-label="The five review layers. Day 1, Data, and Day 2, Network, are done, and Day 3, Program, is today.">
+            <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer is-today"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:800px;height:800px;right:-220px;top:-200px;background:radial-gradient(circle,rgba(0,201,177,0.09),transparent 68%);"></div>
+      <div class="glow" style="width:400px;height:400px;left:-100px;bottom:-100px;background:radial-gradient(circle,rgba(255,212,59,0.08),transparent 70%);"></div>
+      <aside class="notes">Review Day 3 of 5. The bits and the network layers are done; today is the program that runs when the right arrow is tapped. Pairs need a whiteboard and a marker for the tracing rounds.</aside>
+    </section>
+
+    <!-- SLIDE 02 · WARMUP -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:2:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What is the binary number `100110` in decimal?","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"25","isCorrect":false},{"id":"q1b","text":"36","isCorrect":false},{"id":"q1c","text":"38","isCorrect":true},{"id":"q1d","text":"52","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"A video call keeps going when a few packets are lost, instead of waiting for them to be sent again. Which protocol works this way?","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"TCP","isCorrect":false},{"id":"q2b","text":"UDP","isCorrect":true},{"id":"q2c","text":"DNS","isCorrect":false},{"id":"q2d","text":"HTTP","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"What value is stored in `x` after this code runs?\n\n```javascript\nvar x = 6;\nx = x + 4;\nx = x * 2;\n```","order":2,"responseTimeLimitMs":60000,"options":[{"id":"q3a","text":"10","isCorrect":false},{"id":"q3b","text":"14","isCorrect":false},{"id":"q3c","text":"16","isCorrect":false},{"id":"q3d","text":"20","isCorrect":true}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Warmup &middot; No Notes</span>
+        <h2 style="margin-bottom:var(--gap);">Bits, Packets, and a Variable</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>What is the binary number <i class="b">100110</i> in decimal?</p>
+            <p style="margin-top:var(--gap-sm);">A video call keeps going when a few packets are lost, instead of waiting for them to be sent again. Which <i class="c">protocol</i> works this way?</p>
+            <p style="margin-top:var(--gap-sm);">What value is stored in <i class="n">x</i> after the code on the right runs?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var x = 6;
+x = x + 4;
+x = x * 2;</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Three to four minutes, from memory first. One item each from Day 1, Day 2, and today. Answers: 100110 is 32 + 4 + 2 = 38; UDP, because it does not resend lost packets; x is 20 (6 + 4 is 10, then 10 times 2). Students who answer 14 multiplied before adding, as if all three lines were one expression; students who answer 16 multiplied the original 6. Both mistakes come back in the first tracing round.</aside>
+    </section>
+
+    <!-- SLIDE 03 · WHEN DOES THIS CODE RUN -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">The Program Layer</span>
+        <h2 style="margin-bottom:var(--gap-sm);">When Does This Code Run?</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">The Reminder App reaches this line as soon as it starts. <i class="a">Grab a whiteboard and a marker</i> for you and your partner, and write your answer before the solution is shown.</p>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code><span class="tk-fn">onEvent</span><span class="tk-p">(</span><span class="tk-str">"rightButton"</span><span class="tk-p">,</span> <span class="tk-str">"click"</span><span class="tk-p">,</span> <span class="tk-kw">function</span><span class="tk-p">()</span> <span class="tk-p">{</span>
+<span class="dim-line">  <span class="tk-nm">index</span> <span class="tk-p">=</span> <span class="tk-nm">index</span> <span class="tk-p">+</span> <span class="tk-num">1</span><span class="tk-p">;</span></span>
+<span class="dim-line">  <span class="tk-fn">setText</span><span class="tk-p">(</span><span class="tk-str">"countOutput"</span><span class="tk-p">,</span> <span class="tk-nm">index</span><span class="tk-p">);</span></span>
+<span class="tk-p">});</span></code></pre></div></div>
+          <div class="prompt-box grow">
+            <p>Does the code inside the curly braces run when the app reaches this line? If not, when does it run?</p>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>No. <i class="f">onEvent</i> only <i class="c">registers</i> an <i class="c">event handler</i>: it tells App Lab which code to run later.</p></div>
+          <p class="fragment fade-up">The code inside runs <i class="a">each time the event happens</i>, which here is every click on <i class="n">rightButton</i>. Ten taps run it ten times, and with no taps it never runs.</p>
+          <p class="mantra fragment fade-up">Defining is not calling.</p>
+        </div>
+      </div>
+      <aside class="notes">This is the hook for the whole day: the tap is an event, and the code inside the handler runs only when that event happens. Students who say "it runs once at the start" are the target. Callback: the onEvent blocks from 3.5 and the Photo Liker from 4.4. The mantra comes from 4.9; a handler is a function that App Lab calls for us when the click happens.</aside>
+    </section>
+
+    <!-- SLIDE 04 · INPUTS, OUTPUTS, AND EVENTS -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Inputs and Outputs</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Inputs, Outputs, and Events</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">Each element has an <i class="c">ID</i>, the name the code uses for it. <i class="a">Drag each ID</i> into Input or Output, then name the event when the right arrow is tapped.</p>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="io-left">
+          <svg class="io-svg" width="690" height="409" viewBox="-75 0 760 450" role="img" aria-label="The RemindME screen with its element IDs labeled: reminderOutput is the large white box, leftButton is the left arrow, countOutput is the number between the arrows, rightButton is the right arrow, reminderInput is the New reminder text box, and addButton is the Add button.">
+            <g transform="translate(160,0)">
+              <rect width="320" height="450" fill="#eb5757"/>
+              <rect width="320" height="40" fill="#a53d3d"/>
+              <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+              <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+              <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+              <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+              <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+              <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+              <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+              <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+              <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+              <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+            </g>
+            <line class="lead" x1="152" y1="170" x2="176" y2="170"/>
+            <text class="id" x="148" y="177" text-anchor="end">reminderOutput</text>
+            <line class="lead" x1="152" y1="320" x2="176" y2="320"/>
+            <text class="id" x="148" y="327" text-anchor="end">leftButton</text>
+            <line class="lead" x1="152" y1="370" x2="176" y2="370"/>
+            <text class="id" x="148" y="377" text-anchor="end">reminderInput</text>
+            <line class="lead" x1="332" y1="302" x2="488" y2="258"/>
+            <text class="id" x="492" y="262">countOutput</text>
+            <line class="lead" x1="464" y1="320" x2="488" y2="320"/>
+            <text class="id" x="492" y="327">rightButton</text>
+            <line class="lead" x1="464" y1="370" x2="488" y2="370"/>
+            <text class="id" x="492" y="377">addButton</text>
+          </svg>
+            <div class="answer fragment fade-up"><p><span class="ans-label">Event</span>A <i class="s">"click"</i> on <i class="n">rightButton</i>. The event is what makes the handler run.</p></div>
+          </div>
+          <div class="classify-wrap grow" id="classify-io">
+            <div class="classify-status">
+              <span class="badge" data-classify-placed>0 of 6 placed</span>
+              <span class="badge badge-amber" data-classify-score style="display:none;">0 of 6 correct</span>
+              <button type="button" class="classify-btn" data-classify-check disabled>Check My Answers</button>
+              <button type="button" class="classify-btn classify-btn-secondary" data-classify-reset style="display:none;">Try Again</button>
+              <button type="button" class="badge badge-pulse-complete classify-earned" data-classify-earned hidden title="Perfect on the first try. Click to show the check again.">&#10003; Perfect</button>
+            </div>
+            <div class="classify-tray" data-classify-tray data-bin="tray" tabindex="0" aria-label="Element IDs not sorted yet"></div>
+            <div class="classify-board">
+              <div class="classify-bin" data-bin="input">
+                <div class="classify-bin-header classify-bin-header-input">Input</div>
+                <div class="classify-bin-items" data-classify-items="input" tabindex="0" aria-label="Inputs"></div>
+              </div>
+              <div class="classify-bin" data-bin="output">
+                <div class="classify-bin-header classify-bin-header-output">Output</div>
+                <div class="classify-bin-items" data-classify-items="output" tabindex="0" aria-label="Outputs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="classify-perfect-overlay" data-classify-overlay aria-hidden="true">
+        <div class="classify-perfect-badge">
+          <span class="classify-perfect-check">&#10003;</span>
+          <span class="classify-perfect-text">Perfect!</span>
+          <span class="classify-perfect-hint">Click to keep exploring the board</span>
+        </div>
+      </div>
+      <aside class="notes">Callback: the Input or Output sort in 3.2, and the Photo Liker from 4.4. Pairs drag each ID into a bin, or click an ID and then click a bin; Check My Answers unlocks once all six are placed, then marks each one. Inputs: rightButton, leftButton, addButton, reminderInput. Outputs: reminderOutput, countOutput. A perfect first run shows a big check mark and a "Perfect" badge for the rest of the browser session; any miss rules it out. Reveal the event after the sort. A text input is an input even though it also shows text; the test is who changes it, the user or the program. The IDs on this slide come back all day, so point out that each one is spelled exactly, capital letters included.</aside>
+    </section>
+
+    <!-- SLIDE 05 · CHECK: INPUTS, OUTPUTS, AND EVENTS -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:5:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"The Reminder App screen has these elements: a large text box with the ID `reminderOutput` where the program shows the current reminder, a right arrow button `rightButton`, a text input `reminderInput` where the user types, and an Add button `addButton`. Which element is an output?","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"`reminderOutput`","isCorrect":true},{"id":"q1b","text":"`rightButton`","isCorrect":false},{"id":"q1c","text":"`reminderInput`","isCorrect":false},{"id":"q1d","text":"`addButton`","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"Which part of this line names the event that makes the handler run?\n\n```javascript\nonEvent(\"addButton\", \"click\", function() {\n  setText(\"countOutput\", 1);\n});\n```","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"`\"addButton\"`","isCorrect":false},{"id":"q2b","text":"`\"click\"`","isCorrect":true},{"id":"q2c","text":"`function()`","isCorrect":false},{"id":"q2d","text":"`setText`","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Inputs, Outputs, and Events</h2>
+        <div class="prompt-box">
+          <p>The Reminder App has a text box <i class="n">reminderOutput</i> where the program shows the reminder, a button <i class="n">rightButton</i>, a text input <i class="n">reminderInput</i> where the user types, and a button <i class="n">addButton</i>. Which element is an <i class="c">output</i>?</p>
+          <p style="margin-top:var(--gap-sm);">In <i class="n">onEvent("addButton", "click", function() { ... })</i>, which part names the <i class="c">event</i> that makes the handler run?</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: reminderOutput, because the program changes it; "click", the event. Students who choose "addButton" for the second question named the element, not the event. Both parts are needed: which element, and what happens to it.</aside>
+    </section>
+
+    <!-- SLIDE 06 · HOW TO TRACE -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Variables</span>
+        <h2 style="margin-bottom:var(--gap);">How to Trace on Your Whiteboard</h2>
+        <p class="lead">A <i class="c">variable</i> is a named place in memory that holds one value at a time. Follow the program on the screen, and keep a <i class="c">Memory Trace</i> on your whiteboard with one column for each variable. To trace a line that changes one, take the same three steps every time.</p>
+        <div class="steps" style="margin-top:var(--gap);">
+          <div class="rule-card"><div class="rule-when">1. Look up</div><p>Find each variable on the right side in your Memory Trace and read its current value.</p></div>
+          <div class="rule-card"><div class="rule-when">2. Substitute and evaluate</div><p>Put those values into the expression and work out a single value.</p></div>
+          <div class="rule-card"><div class="rule-when">3. Assign</div><p>Write the new value in the variable&rsquo;s column and cross out the old one. The variable on the left <i class="a">gets</i> the value.</p></div>
+        </div>
+        <p class="mantra" style="margin-top:var(--gap);">Look up, substitute, evaluate, then assign.</p>
+      </div>
+      <aside class="notes">Callback: the 4.1 whiteboard routine and "Evaluate First, Then Assign." The equals sign does not mean the two sides are equal; score = score + 10 is impossible as math and normal as code. Read it aloud as "score gets score plus 10." There are no printed TraceLift sheets for the review: the program stays on the projector, and each pair's whiteboard holds only the Memory Trace (one column per variable) and a Console. Pairs rotate roles each round: one partner points to the line on the screen, the other keeps the Memory Trace, and both predict before anything changes on the board.</aside>
+    </section>
+
+    <!-- SLIDE 07 · ROUND 1: UPDATING A SCORE -->
+    <section data-trace-board="score" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 1</span>
+          <h2>Updating a Score</h2>
+          <p class="board-prompt before-check">Trace this program with your partner. Keep the Memory Trace and the Console on your whiteboard, and cross out each old value when a new one is assigned.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. On every line, evaluate the right side first, then assign.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: score is 3, then 13, then 26, then 22; the console shows 22. Each line reads the value the line before it wrote. Students who get 22 by luck but cannot say what score held after line 3 should slow down and write every value.</aside>
+    </section>
+
+    <!-- SLIDE 08 · ROUND 2: TWO VARIABLES -->
+    <section data-trace-board="two" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 2</span>
+          <h2>Two Variables</h2>
+          <p class="board-prompt before-check">Swap roles and trace this program. Keep one column for each variable, and predict both console lines before you check.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. Watch what happens to <i class="n">b</i> when <i class="n">a</i> changes.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: a is 4, b is 7, a becomes 14, b becomes 21; the console shows 14 and then 21. The key moment is line 3: assigning a new value to a does not go back and change b. Line 2 copied the value 4 out of a; it did not connect b to a. Callback: "Does b Change When a Changes?" from 4.1.</aside>
+    </section>
+
+    <!-- SLIDE 09 · CHECK: DOES IT CHANGE -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:9:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar a = 5;\nvar b = a + 2;\na = 20;\nconsole.log(b);\n```","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"20","isCorrect":false},{"id":"q1b","text":"22","isCorrect":false},{"id":"q1c","text":"27","isCorrect":false},{"id":"q1d","text":"7","isCorrect":true}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Does b Change?</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow"><p>What does the console show after this code runs?</p></div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var a = 5;
+var b = a + 2;
+a = 20;
+console.log(b);</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answer: 7. Line 2 copies the value of a at that moment, 5, so b gets 7. Changing a on line 3 does not reach back into b. Students who answer 22 think b stays connected to a.</aside>
+    </section>
+
+    <!-- SLIDE 10 · ROUND 3: TWO TAPS -->
+    <section data-trace-board="taps" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 3</span>
+          <h2>Two Taps on the Right Arrow</h2>
+          <p class="board-prompt before-check">Swap roles again. Trace what happens when the app starts, then trace two taps on <i class="n">rightButton</i>. Keep track of what <i class="n">countOutput</i> shows.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. The handler&rsquo;s code runs only when a tap happens.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: at startup, index gets 0 and the handler is registered, but its body does not run. The first tap sets index to 1 and countOutput shows 1; the second tap sets index to 2 and countOutput shows 2. The payoff: index keeps its value between taps, because it was declared outside the handler. That is exactly how the Reminder App remembers which reminder is showing.</aside>
+    </section>
+
+    <!-- SLIDE 11 · CHECK: TAPS -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:11:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"The app below starts, and nobody clicks anything. What is stored in `count`?\n\n```javascript\nvar count = 0;\nonEvent(\"addButton\", \"click\", function() {\n  count = count + 2;\n});\n```","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"2","isCorrect":false},{"id":"q1b","text":"0","isCorrect":true},{"id":"q1c","text":"1","isCorrect":false},{"id":"q1d","text":"Nothing, because the variable has not been created yet","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"The same app starts, and then the user clicks `addButton` three times. What is stored in `count`?\n\n```javascript\nvar count = 0;\nonEvent(\"addButton\", \"click\", function() {\n  count = count + 2;\n});\n```","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"3","isCorrect":false},{"id":"q2b","text":"2","isCorrect":false},{"id":"q2c","text":"8","isCorrect":false},{"id":"q2d","text":"6","isCorrect":true}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">What Is in count?</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>The app starts, and nobody clicks anything. What is stored in <i class="n">count</i>?</p>
+            <p style="margin-top:var(--gap-sm);">Then the user clicks <i class="n">addButton</i> <i class="v">3</i> times. What is stored in <i class="n">count</i> now?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var count = 0;
+onEvent("addButton", "click", function() {
+  count = count + 2;
+});</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: 0, because registering the handler does not run it; 6, because each of the three clicks adds 2. Students who answer 2 for the first question think the handler runs once at startup; students who answer 8 for the second made the same mistake and then added three clicks.</aside>
+    </section>
+
+    <!-- SLIDE 12 · ARGUMENTS -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">APIs and Parameters</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Arguments Tell a Command What to Do</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">The values inside the parentheses of a command are its <i class="c">arguments</i>. <i class="a">Write what each argument does</i> on your whiteboard before the answer is shown.</p>
+        <div class="code-card"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>setText("reminderOutput", "Study for the CSP final");</code></pre></div></div>
+        <div class="steps">
+          <p class="fragment fade-up">The first argument, <i class="s">"reminderOutput"</i>, is the <i class="c">element ID</i>: which element to change.</p>
+          <p class="fragment fade-up">The second argument, <i class="s">"Study for the CSP final"</i>, is the <i class="c">value</i> to show in that element.</p>
+          <p class="fragment fade-up">The order matters, but you do not have to memorize it. App Lab&rsquo;s <i class="a">documentation</i> lists every command&rsquo;s <i class="c">parameters</i> in order, so look it up when you are unsure.</p>
+        </div>
+      </div>
+      <aside class="notes">Callback: "Memorization Is Out" from 3.11. A parameter is the name in the command's definition; an argument is the value passed in a particular call. On the exam the reference sheet plays the role of the documentation.</aside>
+    </section>
+
+    <!-- SLIDE 13 · THE REMINDER NEVER SHOWS -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Troubleshooting</span>
+        <h2 style="margin-bottom:var(--gap-sm);">The Reminder Never Shows</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl data-numbered>var reminder = "Study for the CSP final";
+onEvent("rightButton", "click", function() {
+  setText("countOutput", 1);
+  setText("reminderOuput", reminder);
+});</code></pre></div></div>
+          <div class="grow">
+            <p>A student taps the right arrow. <i class="n">countOutput</i> changes to <i class="v">1</i>, but the reminder box stays <i class="a">blank</i>.</p>
+            <p style="margin-top:var(--gap-sm);">With your partner, decide: <i class="a">is the handler running at all?</i> Then find the line that is wrong.</p>
+          </div>
+        </div>
+        <div class="steps">
+          <p class="fragment fade-up">The handler <i class="a">is</i> running, because line 3 changed <i class="n">countOutput</i>. So the event and the ID on line 2 are fine.</p>
+          <div class="console-card fragment fade-up"><span class="con-label">The console shows</span>WARNING: Line: 4: setText() id parameter refers to an id ("reminderOuput") which does not exist.</div>
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>Line 4 misspells the ID: <i class="s">"reminderOuput"</i> is missing a <i class="v">t</i>. IDs must match <i class="a">exactly</i>, so it should be <i class="s">"reminderOutput"</i>.</p></div>
+        </div>
+      </div>
+      <aside class="notes">Find-the-fault from evidence, briefly. Ask the first question before revealing anything: the changing count is the evidence that clicks are being handled, which rules out lines 1 and 2. Then reveal the console. Callback: the four-step debugging process from 3.6, and reading the error message before changing code. A misspelled ID does not stop the program; App Lab warns and keeps running, so the console is where to look.</aside>
+    </section>
+
+    <!-- SLIDE 14 · CHECK: DEBUGGING -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:14:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"The screen has a button with the ID `rightButton`. Clicking it does nothing, and the console shows no messages from this code. What is the most likely cause?\n\n```javascript\nonEvent(\"rightButon\", \"click\", function() {\n  setText(\"countOutput\", \"next\");\n});\n```","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"The handler runs only once, when the app starts","isCorrect":false},{"id":"q1b","text":"`setText` cannot show a string","isCorrect":false},{"id":"q1c","text":"The ID `\"rightButon\"` is misspelled, so the handler is not attached to the button","isCorrect":true},{"id":"q1d","text":"The event should be `\"tap\"` instead of `\"click\"`","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"In `setText(\"reminderOutput\", \"Buy milk\")`, what are the two arguments?","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"The ID of the element to change, and the text to show in it","isCorrect":true},{"id":"q2b","text":"The text to show, and then the ID of the element","isCorrect":false},{"id":"q2c","text":"The event, and the handler that runs when it happens","isCorrect":false},{"id":"q2d","text":"Two element IDs","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Find the Problem</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>The screen has a button with the ID <i class="n">rightButton</i>. Clicking it does nothing. What is the most likely cause?</p>
+            <p style="margin-top:var(--gap-sm);">In <i class="n">setText("reminderOutput", "Buy milk")</i>, what are the two <i class="c">arguments</i>?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>onEvent("rightButon", "click", function() {
+  setText("countOutput", "next");
+});</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: the ID "rightButon" is misspelled, so no element has that ID and the click on rightButton has no handler; the element ID and the text to show. Contrast with the last slide: there, part of the handler worked, so the event was fine.</aside>
+    </section>
+
+    <!-- SLIDE 15 · RANDOM NUMBERS -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Random Numbers</span>
+        <h2 style="margin-bottom:var(--gap-sm);">What Can randomNumber Return?</h2>
+        <p class="lead" style="margin-bottom:var(--gap);"><i class="a">Write every possible value</i> on your whiteboard before the answer is shown.</p>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var roll = randomNumber(2, 5);</code></pre></div></div>
+          <div class="prompt-box grow"><p>Which whole numbers can <i class="n">roll</i> hold after this line runs?</p></div>
+        </div>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="v">2</i>, <i class="v">3</i>, <i class="v">4</i>, or <i class="v">5</i>. Both ends are <i class="c">included</i>, so there are four possible values.</p></div>
+          <p class="fragment fade-up">On the AP exam the same command is written <i class="f">RANDOM(2, 5)</i>, and it also includes both ends.</p>
+          <p class="fragment fade-up">Each time the line runs, <i class="n">roll</i> may get a <i class="a">different</i> value, so you cannot predict one exact output. You can predict the <i class="c">range</i>.</p>
+        </div>
+      </div>
+      <aside class="notes">Callback: 3.13. The trap is leaving out the top value, as if randomNumber worked like a range that stops before the end. Count the values by listing them, not by subtracting: 5 minus 2 is 3, but there are four values.</aside>
+    </section>
+
+    <!-- SLIDE 16 · REPEAT A FIXED NUMBER OF TIMES -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Loops</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Repeat a Fixed Number of Times</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">A <i class="c">loop</i> runs the code in its body again and again. These two programs do the same thing. <i class="a">Predict what is displayed</i> before the answer is shown.</p>
+        <div class="code-pair">
+          <div class="code-card accent"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>total ← 10
+REPEAT 3 TIMES
+{
+   total ← total + 5
+}
+DISPLAY(total)</code></pre></div></div>
+          <div class="code-card"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var total = 10;
+for (var i = 0; i < 3; i++) {
+  total = total + 5;
+}
+console.log(total);</code></pre></div></div>
+        </div>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="v">25</i>. The body runs <i class="v">3</i> times, and each time <i class="n">total</i> goes up by <i class="v">5</i>: 15, 20, 25.</p></div>
+          <p class="fragment fade-up"><i class="f">REPEAT 3 TIMES</i> says the count directly. The App Lab <i class="f">for</i> loop counts with <i class="n">i</i>: it starts at <i class="v">0</i> and keeps going while <i class="n">i</i> is less than <i class="v">3</i>, so it runs for 0, 1, and 2.</p>
+        </div>
+      </div>
+      <aside class="notes">Callback: 3.13, where the turtle drawings used a for loop to repeat. Lead with the pseudocode version because the count is stated in plain words. The common mistake with the for loop is counting 0, 1, 2, 3 as four runs; the check i &lt; 3 fails when i is 3, so the body does not run then. The condition-controlled loop, REPEAT UNTIL, comes on slide 18 in AP Pseudocode only, and again on Day 4 after Boolean expressions.</aside>
+    </section>
+
+    <!-- SLIDE 17 · ROUND 4: TRACE THE LOOP -->
+    <section data-trace-board="loop" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 4</span>
+          <h2>Trace the Loop</h2>
+          <p class="board-prompt before-check">Trace the App Lab version with a column for <i class="n">total</i> and a column for <i class="n">i</i>. Each time the loop checks <i class="n">i</i>, look up its current value again.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. After each run of the body, <i class="n">i</i> goes up by one and the loop checks again.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: total is 10, 15, 20, 25; i is 0, 1, 2, 3; the console shows 25. The body runs three times, and the fourth check (3 &lt; 3) is false, which ends the loop. If time is short, step through the first pass together and let pairs finish.</aside>
+    </section>
+
+    <!-- SLIDE 18 · ON THE EXAM: REPEAT UNTIL -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">On the Exam &middot; Pairs</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Repeat Until a Condition Is True</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">On the exam, <i class="f">REPEAT UNTIL</i> runs its body <i class="a">until its condition is true</i>. <i class="a">Write your answers</i> on the whiteboard before they are shown.</p>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div style="flex:0 0 auto;width:500px;">
+          <div class="code-card accent"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>total ← 0
+rolls ← 0
+REPEAT UNTIL (total ≥ 20)
+{
+   total ← total + RANDOM(1, 6)
+   rolls ← rolls + 1
+}
+DISPLAY(rolls)</code></pre></div></div>
+          <p class="fragment fade-up" style="margin-top:var(--gap);">If the condition is already true when the loop starts, the body runs <i class="v">0</i> times.</p>
+          </div>
+          <div class="grow">
+            <div class="prompt-box"><p>Each pass adds one die roll, from <i class="v">1</i> to <i class="v">6</i>, to <i class="n">total</i>. What is the <i class="a">fewest</i> number of rolls this program could display? What is the <i class="a">most</i>?</p></div>
+            <div class="steps">
+              <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>At least <i class="v">4</i>, because three rolls reach at most <i class="v">18</i>. At most <i class="v">20</i>, if every roll is a <i class="v">1</i>.</p></div>
+              <p class="fragment fade-up">Unlike <i class="f">REPEAT n TIMES</i>, the count is not in the code. The loop checks its condition before each pass and <i class="a">stops</i> as soon as it is true.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Students have not written this kind of loop in App Lab, so it appears only in AP Pseudocode, which is also how the exam shows it. The exam reference sheet describes REPEAT UNTIL as repeating its block until the condition evaluates to true. The common mistake is reading UNTIL as WHILE, as if the loop runs while total is at least 20; that loop would never start. Ask what DISPLAY(rolls) would show if the first line were total &larr; 25 (zero). Events have no pseudocode form, so exam questions about onEvent stay in App Lab. Day 4 returns to REPEAT UNTIL after reviewing Boolean expressions. Students get the reference sheet during the test; hand it out if they have not seen it since 4.3.</aside>
+    </section>
+
+    <!-- SLIDE 19 · CHECK: RANDOM AND REPEAT -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:19:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"Which values can `randomNumber(3, 6)` return?","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"3, 4, and 5","isCorrect":false},{"id":"q1b","text":"4 and 5","isCorrect":false},{"id":"q1c","text":"4, 5, and 6","isCorrect":false},{"id":"q1d","text":"3, 4, 5, and 6","isCorrect":true}]},{"id":"q2","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\nx ← 1\nREPEAT 4 TIMES\n{\n   x ← x * 2\n}\nDISPLAY(x)\n```","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"8","isCorrect":false},{"id":"q2b","text":"16","isCorrect":true},{"id":"q2c","text":"4","isCorrect":false},{"id":"q2d","text":"32","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Random Numbers and Loops</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>Which values can <i class="f">randomNumber(3, 6)</i> return?</p>
+            <p style="margin-top:var(--gap-sm);">What is displayed when the AP Pseudocode on the right runs?</p>
+          </div>
+          <div class="code-card accent" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>x ← 1
+REPEAT 4 TIMES
+{
+   x ← x * 2
+}
+DISPLAY(x)</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: 3, 4, 5, and 6, both ends included; 16, because x doubles four times: 2, 4, 8, 16. Students who answer 8 stopped one pass early; students who answer 4 added instead of multiplying.</aside>
+    </section>
+
+    <!-- SLIDE 20 · MISTAKES TO AVOID -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Before You Practice</span>
+        <h2 style="margin-bottom:var(--gap);">Five Mistakes to Avoid</h2>
+        <ul class="bullets">
+          <li>Registering an event handler does not run it. The code inside runs <i class="c">each time the event happens</i>.</li>
+          <li>The equals sign <i class="c">assigns</i>; it does not mean the two sides are equal. Evaluate the right side first.</li>
+          <li>Assigning copies the <i class="c">current value</i>. Changing one variable later does not change another.</li>
+          <li>Element IDs must match <i class="c">exactly</i>, capital letters included, or the code cannot find the element.</li>
+          <li><i class="f">randomNumber(a, b)</i> and <i class="f">RANDOM(a, b)</i> include <i class="c">both ends</i>.</li>
+        </ul>
+      </div>
+      <aside class="notes">Thirty-second recap of the day's misconceptions before independent work. If the exit ticket shows trouble with one of these, open the Day 4 warmup with it.</aside>
+    </section>
+
+    <!-- SLIDE 21 · INDEPENDENT PRACTICE -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:21:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"A weather app has a text box where the user types a city, a Search button, and a label where the program shows the temperature. Which elements are inputs?","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"Only the label","isCorrect":false},{"id":"q1b","text":"Only the text box","isCorrect":false},{"id":"q1c","text":"The label and the Search button","isCorrect":false},{"id":"q1d","text":"The text box and the Search button","isCorrect":true}]},{"id":"q2","type":"multiple-choice","text":"What value is stored in `q` after this code runs?\n\n```javascript\nvar p = 2;\nvar q = p * 5;\np = q - 3;\nq = p + q;\n```","order":1,"responseTimeLimitMs":75000,"options":[{"id":"q2a","text":"10","isCorrect":false},{"id":"q2b","text":"17","isCorrect":true},{"id":"q2c","text":"7","isCorrect":false},{"id":"q2d","text":"20","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\na ← 3\nb ← a + 2\na ← b * 2\nDISPLAY(a)\nDISPLAY(b)\n```","order":2,"responseTimeLimitMs":75000,"options":[{"id":"q3a","text":"6 then 5","isCorrect":false},{"id":"q3b","text":"10 then 10","isCorrect":false},{"id":"q3c","text":"10 then 5","isCorrect":true},{"id":"q3d","text":"6 then 8","isCorrect":false}]},{"id":"q4","type":"multiple-choice","text":"This app has just started, and nobody has clicked anything yet. Which statement is true?\n\n```javascript\nvar taps = 0;\nonEvent(\"likeButton\", \"click\", function() {\n  taps = taps + 1;\n  setText(\"tapsLabel\", taps);\n});\n```","order":3,"responseTimeLimitMs":60000,"options":[{"id":"q4a","text":"`taps` is 1, because the handler runs once when the app starts","isCorrect":false},{"id":"q4b","text":"`tapsLabel` shows 1","isCorrect":false},{"id":"q4c","text":"`taps` is 0, and the code inside the handler has not run yet","isCorrect":true},{"id":"q4d","text":"The program is stopped at the `onEvent` line until the button is clicked","isCorrect":false}]},{"id":"q5","type":"multiple-choice","text":"A program runs `setText(\"scoreLable\", score);`. The screen has a label with the ID `scoreLabel`, but the label never changes. What should the programmer check first?","order":4,"responseTimeLimitMs":60000,"options":[{"id":"q5a","text":"Whether `score` is a number","isCorrect":false},{"id":"q5b","text":"The spelling of the element ID","isCorrect":true},{"id":"q5c","text":"Whether `setText` needs a third argument","isCorrect":false},{"id":"q5d","text":"Whether the label is an input","isCorrect":false}]},{"id":"q6","type":"multiple-choice","text":"In AP Pseudocode, which values can `RANDOM(5, 8)` return?","order":5,"responseTimeLimitMs":45000,"options":[{"id":"q6a","text":"5, 6, 7, and 8","isCorrect":true},{"id":"q6b","text":"6 and 7","isCorrect":false},{"id":"q6c","text":"5, 6, and 7","isCorrect":false},{"id":"q6d","text":"6, 7, and 8","isCorrect":false}]},{"id":"q7","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\ntotal ← 0\nREPEAT 3 TIMES\n{\n   total ← total + 4\n}\nDISPLAY(total)\n```","order":6,"responseTimeLimitMs":60000,"options":[{"id":"q7a","text":"4","isCorrect":false},{"id":"q7b","text":"7","isCorrect":false},{"id":"q7c","text":"16","isCorrect":false},{"id":"q7d","text":"12","isCorrect":true}]},{"id":"q8","type":"multiple-choice","text":"What does the console show when this code runs?\n\n```javascript\nfor (var i = 0; i < 4; i++) {\n  console.log(i);\n}\n```","order":7,"responseTimeLimitMs":60000,"options":[{"id":"q8a","text":"1 2 3 4","isCorrect":false},{"id":"q8b","text":"0 1 2 3 4","isCorrect":false},{"id":"q8c","text":"0 1 2 3","isCorrect":true},{"id":"q8d","text":"4","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Independent Practice</span>
+        <h2 style="margin-bottom:var(--gap);">On Your Own</h2>
+        <div class="prompt-box">
+          <p>Answer the <i class="v">8</i> questions on your own, <i class="a">without a partner</i>. Trace the code on scratch paper with a column for each variable, the same way you did on the whiteboard.</p>
+          <p style="margin-top:var(--gap-sm);">If devices are not in use, answer <i class="a">Section F</i> of the worksheet instead. It has the same questions.</p>
+        </div>
+      </div>
+      <aside class="notes">Twelve minutes, exam conditions. Answers: (1) the text box and the Search button; (2) 17 (p is 2, q is 10, p becomes 7, q becomes 17); (3) 10 then 5; (4) taps is 0 and the handler has not run; (5) the spelling of the element ID; (6) 5, 6, 7, and 8; (7) 12; (8) 0 1 2 3. Questions 3, 6, and 7 are AP Pseudocode only. Look for clusters: 20 on question 2 means students used the old value of q; "10 then 10" on question 3 means they think b followed a; "0 1 2 3 4" on question 8 counted the failed check as a run.</aside>
+    </section>
+
+    <!-- SLIDE 22 · EXIT TICKET -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:22:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What value is stored in `x` after this code runs?\n\n```javascript\nvar x = 5;\nx = x + 2;\nx = x * 3;\n```","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"15","isCorrect":false},{"id":"q1b","text":"21","isCorrect":true},{"id":"q1c","text":"17","isCorrect":false},{"id":"q1d","text":"7","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"When does the code inside an `onEvent` handler run?","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"Each time its event happens, such as each click on the button","isCorrect":true},{"id":"q2b","text":"Once, when the program reaches the `onEvent` line","isCorrect":false},{"id":"q2c","text":"Once when the app starts, and again on each click","isCorrect":false},{"id":"q2d","text":"Only after every other line of the program has run","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Exit Ticket</span>
+        <h2 style="margin-bottom:var(--gap);">Before You Go</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>What value is stored in <i class="n">x</i> after the code on the right runs?</p>
+            <p style="margin-top:var(--gap-sm);">When does the code inside an <i class="f">onEvent</i> handler run?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var x = 5;
+x = x + 2;
+x = x * 3;</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: 21 (5 + 2 is 7, then 7 times 3); each time its event happens. Students who answer 17 multiplied before adding across lines; students who choose "once when the app starts, and again on each click" still think registering runs the handler. Use the results to choose the variables item for the Day 4 warmup.</aside>
+    </section>
+
+    <!-- SLIDE 23 · CLOSING -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="row" style="justify-content:center;gap:56px;">
+          <div style="max-width:640px;">
+            <span class="slide-tag">Day 3 Review Complete</span>
+            <h2 style="margin-bottom:var(--gap);">The Tap Ran the Code</h2>
+            <p>A tap is an <i class="c">event</i>. The event runs a handler, the handler changes a variable, and the <i class="c">variable remembers</i> its value until the next tap.</p>
+            <p style="margin-top:var(--gap);">On the review tracker, mark the four Day 3 rows: <i class="a">app interfaces, events, and debugging</i>; <i class="a">variables and expressions</i>; <i class="a">random numbers and REPEAT n TIMES</i>; and <i class="a">REPEAT UNTIL loops</i>.</p>
+            <p style="margin-top:var(--gap);">Next review day: should the arrow do anything at all? A <i class="c">decision</i> in the code.</p>
+          </div>
+          <svg class="remindme" width="280" height="394" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen. Dashed outlines mark the right arrow, where the tap happens, and the count between the arrows, which the handler updates.">
+              <rect width="320" height="450" fill="#eb5757"/>
+              <rect width="320" height="40" fill="#a53d3d"/>
+              <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+              <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+              <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+              <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+              <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+              <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+              <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+              <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+              <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+              <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+              <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+              <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+              <rect class="rm-hl" x="214" y="294" width="102" height="52" rx="8"/>
+  <rect class="rm-hl" x="136" y="296" width="52" height="48" rx="8"/>
+              <circle class="rm-tap" cx="282" cy="330" r="15"/>
+            </svg>
+          <ol class="layer-stack" aria-label="The five review layers. Days 1 to 3 are done; Day 4, Decisions, is next.">
+            <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:700px;height:700px;right:-180px;top:-180px;background:radial-gradient(circle,rgba(0,201,177,0.08),transparent 68%);"></div>
+      <aside class="notes">Students fill in the four Day 3 tracker rows (I got this, With help, Not yet) and write one mistake they corrected today and one thing to practice.</aside>
+    </section>
+
+  </div>
+</div>
+
+<div id="storyboard" class="storyboard" aria-hidden="true">
+  <div id="storyboard-track" class="storyboard-track"></div>
+</div>
+
+<script src="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.js"></script>
+<script src="../Unit 6 - Lists, Loops, and Traversals/lists-magnet.js"></script>
+<script>
+/* Trace boards (engine: Unit 6 lists-magnet.js). `line` is the NEXT
+   line to run; a line's effects land on the step that moves past it.
+   Line 6 of the taps board is past the end: the app is waiting for a tap.
+   Steps may also carry `screen`, the value an output element shows, which
+   the Screen panel below draws (the engine ignores the field). */
+var TRACES = {
+  score: {
+    sideW: 560,
+    code: [
+      'var score = 3;',
+      'score = [[score]] + 10;',
+      'score = [[score]] * 2;',
+      'score = [[score]] - 4;',
+      'console.log([[score]]);'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, set: { score: 3 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>3</i>.' },
+      { lift: { 2: [3] }, work: '<i class=a>Look up</i> <i class=n>score</i>: <i class=v>3</i>. <i class=a>Evaluate</i> <i class=v>3 + 10</i>, which is <i class=v>13</i>.' },
+      { line: 3, set: { score: 13 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>13</i>. Cross out the <i class=v>3</i>.' },
+      { lift: { 3: [13] }, work: '<i class=a>Look up</i> <i class=n>score</i>: <i class=v>13</i>. <i class=a>Evaluate</i> <i class=v>13 * 2</i>, which is <i class=v>26</i>.' },
+      { line: 4, set: { score: 26 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>26</i>.' },
+      { lift: { 4: [26] }, work: '<i class=a>Look up</i> <i class=n>score</i>: <i class=v>26</i>. <i class=a>Evaluate</i> <i class=v>26 - 4</i>, which is <i class=v>22</i>.' },
+      { line: 5, set: { score: 22 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>22</i>.' },
+      { lift: { 5: [22] }, work: '<i class=a>Look up</i> <i class=n>score</i>: <i class=v>22</i>.' },
+      { line: 6, out: '22', work: 'The console shows <i class=v>22</i>.' }
+    ]
+  },
+
+  two: {
+    sideW: 560,
+    code: [
+      'var a = 4;',
+      'var b = [[a]] + 3;',
+      'a = [[b]] * 2;',
+      'b = [[b]] + [[a]];',
+      'console.log([[a]]);',
+      'console.log([[b]]);'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, set: { a: 4 }, work: '<i class=n>a</i> <i class=a>gets</i> <i class=v>4</i>.' },
+      { lift: { 2: [4] }, work: '<i class=a>Look up</i> <i class=n>a</i>: <i class=v>4</i>. <i class=v>4 + 3</i> is <i class=v>7</i>.' },
+      { line: 3, set: { b: 7 }, work: '<i class=n>b</i> <i class=a>gets</i> <i class=v>7</i>, a copy of the result.' },
+      { lift: { 3: [7] }, work: '<i class=a>Look up</i> <i class=n>b</i>: <i class=v>7</i>. <i class=v>7 * 2</i> is <i class=v>14</i>.' },
+      { line: 4, set: { a: 14 }, work: '<i class=n>a</i> <i class=a>gets</i> <i class=v>14</i>. <i class=n>b</i> is still <i class=v>7</i>.' },
+      { lift: { 4: [7, 14] }, work: '<i class=a>Look up</i> both: <i class=v>7 + 14</i> is <i class=v>21</i>.' },
+      { line: 5, set: { b: 21 }, work: '<i class=n>b</i> <i class=a>gets</i> <i class=v>21</i>.' },
+      { lift: { 5: [14] }, work: '<i class=a>Look up</i> <i class=n>a</i>: <i class=v>14</i>.' },
+      { line: 6, out: '14', work: 'The console shows <i class=v>14</i>.' },
+      { lift: { 6: [21] }, work: '<i class=a>Look up</i> <i class=n>b</i>: <i class=v>21</i>.' },
+      { line: 7, out: '21', work: 'The console shows <i class=v>21</i>.' }
+    ]
+  },
+
+  taps: {
+    sideW: 440,
+    screen: { id: 'countOutput', start: '0' },
+    code: [
+      'var index = 0;',
+      'onEvent("rightButton", "click", function() {',
+      '  index = [[index]] + 1;',
+      '  setText("countOutput", [[index]]);',
+      '});'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, set: { index: 0 }, work: 'The app starts. <i class=n>index</i> <i class=a>gets</i> <i class=v>0</i>.' },
+      { line: 6, work: '<i class=n>onEvent</i> registers the handler. Its body does <i class=a>not</i> run yet. The app waits for a tap.' },
+      { line: 3, work: '<i class=a>Tap 1</i> on <i class=n>rightButton</i>. Now the handler&rsquo;s body runs.' },
+      { lift: { 3: [0] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>0</i>. <i class=v>0 + 1</i> is <i class=v>1</i>.' },
+      { line: 4, set: { index: 1 }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>1</i>.' },
+      { lift: { 4: [1] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>1</i>.' },
+      { line: 6, screen: '1', work: '<i class=n>countOutput</i> shows <i class=v>1</i>. The handler ends, and <i class=n>index</i> keeps its value.' },
+      { line: 3, lift: { 3: [], 4: [] }, work: '<i class=a>Tap 2</i>. The body runs again, and <i class=n>index</i> still holds <i class=v>1</i>.' },
+      { lift: { 3: [1] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>1</i>. <i class=v>1 + 1</i> is <i class=v>2</i>.' },
+      { line: 4, set: { index: 2 }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>2</i>.' },
+      { lift: { 4: [2] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>2</i>.' },
+      { line: 6, screen: '2', work: '<i class=n>countOutput</i> shows <i class=v>2</i>. The variable <i class=a>remembered</i> between taps.' }
+    ]
+  },
+
+  loop: {
+    sideW: 560,
+    code: [
+      'var total = 10;',
+      'for (var i = 0; [[i]] < 3; i++) {',
+      '  total = [[total]] + 5;',
+      '}',
+      'console.log([[total]]);'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, set: { total: 10 }, work: '<i class=n>total</i> <i class=a>gets</i> <i class=v>10</i>.' },
+      { lift: { 2: [0] }, set: { i: 0 }, work: 'The loop starts: <i class=n>i</i> <i class=a>gets</i> <i class=v>0</i>. Check: is <i class=v>0 &lt; 3</i>? Yes.' },
+      { line: 3, work: 'The check is true, so the body runs.' },
+      { lift: { 3: [10] }, work: '<i class=a>Look up</i> <i class=n>total</i>: <i class=v>10</i>. <i class=v>10 + 5</i> is <i class=v>15</i>.' },
+      { line: 2, set: { total: 15 }, lift: { 2: [] }, work: '<i class=n>total</i> <i class=a>gets</i> <i class=v>15</i>. Back to the loop.' },
+      { lift: { 2: [1] }, set: { i: 1 }, work: '<i class=n>i++</i>: <i class=n>i</i> <i class=a>gets</i> <i class=v>1</i>. Is <i class=v>1 &lt; 3</i>? Yes.' },
+      { line: 3, lift: { 3: [] }, work: 'The body runs a second time.' },
+      { lift: { 3: [15] }, work: '<i class=v>15 + 5</i> is <i class=v>20</i>.' },
+      { line: 2, set: { total: 20 }, lift: { 2: [] }, work: '<i class=n>total</i> <i class=a>gets</i> <i class=v>20</i>.' },
+      { lift: { 2: [2] }, set: { i: 2 }, work: '<i class=n>i</i> <i class=a>gets</i> <i class=v>2</i>. Is <i class=v>2 &lt; 3</i>? Yes.' },
+      { line: 3, lift: { 3: [] }, work: 'The body runs a third time.' },
+      { lift: { 3: [20] }, work: '<i class=v>20 + 5</i> is <i class=v>25</i>.' },
+      { line: 2, set: { total: 25 }, lift: { 2: [] }, work: '<i class=n>total</i> <i class=a>gets</i> <i class=v>25</i>.' },
+      { lift: { 2: [3] }, set: { i: 3 }, work: '<i class=n>i</i> <i class=a>gets</i> <i class=v>3</i>. Is <i class=v>3 &lt; 3</i>? <i class=a>No</i>, so the loop ends.' },
+      { line: 5, work: 'Skip past the body to the line after the loop.' },
+      { lift: { 5: [25] }, work: '<i class=a>Look up</i> <i class=n>total</i>: <i class=v>25</i>.' },
+      { line: 6, out: '25', work: 'The console shows <i class=v>25</i>. The body ran <i class=v>3</i> times.' }
+    ]
+  }
+};
+
+/* Screen panel: for a trace with `screen: {id, start}`, show the output
+   element beside the console, updated from each step's `screen` value. */
+var TraceScreens = (function () {
+  function live() {
+    return Array.prototype.filter.call(document.querySelectorAll('section[data-trace-board]'), function (s) {
+      return !s.closest('#storyboard') && TRACES[s.getAttribute('data-trace-board')].screen;
+    });
+  }
+  function build() {
+    live().forEach(function (sec) {
+      var d = TRACES[sec.getAttribute('data-trace-board')];
+      var side = sec.querySelector('.board-side');
+      if (!side || side.querySelector('.scr-panel')) return;
+      var panel = document.createElement('div');
+      panel.className = 'panel scr-panel';
+      panel.innerHTML = '<div class="panel-hdr">Screen</div><div class="scr-body"><span>' + d.screen.id + '</span><span class="scr-box"></span></div>';
+      side.insertBefore(panel, side.querySelector('.work-panel'));
+    });
+    render();
+  }
+  function render() {
+    live().forEach(function (sec) {
+      var d = TRACES[sec.getAttribute('data-trace-board')];
+      var k = sec.querySelectorAll('.trace-step.visible').length;
+      var val = d.screen.start;
+      for (var i = 0; i < k && i < d.steps.length; i++) if (d.steps[i].screen != null) val = d.steps[i].screen;
+      var box = sec.querySelector('.scr-box');
+      if (box) box.textContent = val;
+    });
+  }
+  return { build: build, render: render };
+})();
+
+ListMagnet.prepare(TRACES);
+TraceScreens.build();
+
+/* Number the lines of highlighted code blocks marked data-numbered, so a
+   slide can refer to "line 4". Runs after prepare() highlights them. */
+document.querySelectorAll('code[data-hl][data-numbered]').forEach(function (code) {
+  code.innerHTML = code.innerHTML.split('\n').map(function (line, i) {
+    return '<span class="cl-n">' + (i + 1) + '</span>' + line;
+  }).join('\n');
+});
+</script>
+<script>
+/* Input or Output sort (slide 4). Commit-then-check two-bin classifier,
+   adapted from initClassifyIO in CSP 3.2 by way of the AR1 Fluid Power
+   copy. The six RemindME IDs start in a tray in a fresh shuffled order
+   each run; Check My Answers unlocks when all are placed, then locks the
+   board and marks each chip. A perfect first run is saved for the
+   browser session; any miss rules the "Perfect!" overlay out. */
+var CLASSIFY_ITEMS = [
+  { id: 'rightButton',    correct: 'input' },
+  { id: 'leftButton',     correct: 'input' },
+  { id: 'addButton',      correct: 'input' },
+  { id: 'reminderInput',  correct: 'input' },
+  { id: 'reminderOutput', correct: 'output' },
+  { id: 'countOutput',    correct: 'output' }
+];
+
+function getLiveElementById(id) {
+  return Array.prototype.find.call(document.querySelectorAll('#' + id), function (el) {
+    return !el.closest('#storyboard');
+  });
+}
+
+function initClassifyIO(Reveal) {
+  var root = getLiveElementById('classify-io');
+  if (!root) return;
+  var section = root.closest('section');
+  var trayEl = root.querySelector('[data-classify-tray]');
+  var binEls = {
+    input: root.querySelector('[data-classify-items="input"]'),
+    output: root.querySelector('[data-classify-items="output"]')
+  };
+  var placedBadge = root.querySelector('[data-classify-placed]');
+  var scoreBadge = root.querySelector('[data-classify-score]');
+  var checkBtn = root.querySelector('[data-classify-check]');
+  var resetBtn = root.querySelector('[data-classify-reset]');
+  var overlayEl = section.querySelector('[data-classify-overlay]');
+  var earnedEl = root.querySelector('[data-classify-earned]');
+  var zones = Array.prototype.slice.call(root.querySelectorAll('[data-bin]'));
+  var N = CLASSIFY_ITEMS.length;
+
+  var MISSED_KEY = 'csp-review-day-3:classify-io-missed';
+  var EARNED_KEY = 'csp-review-day-3:classify-io-perfect';
+  function stored(key) { try { return sessionStorage.getItem(key) === '1'; } catch (e) { return false; } }
+  function store(key) { try { sessionStorage.setItem(key, '1'); } catch (e) { /* storage unavailable */ } }
+  var everMissed = stored(MISSED_KEY);
+  var earned = stored(EARNED_KEY);
+  function showEarned() { earnedEl.hidden = !earned; }
+  showEarned();
+
+  var state = { placement: {}, order: [], selected: null, locked: false };
+
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function resetState() {
+    CLASSIFY_ITEMS.forEach(function (item) { state.placement[item.id] = 'tray'; });
+    state.order = shuffled(CLASSIFY_ITEMS);
+    state.selected = null;
+    state.locked = false;
+  }
+  resetState();
+
+  function renderChip(item) {
+    var cls = 'chip';
+    if (state.selected === item.id) cls += ' chip-selected';
+    var mark = '';
+    if (state.locked && state.placement[item.id] !== 'tray') {
+      var ok = item.correct === state.placement[item.id];
+      cls += ok ? ' chip-correct' : ' chip-incorrect';
+      mark = '<span class="chip-mark" aria-hidden="true">' + (ok ? '&#10003;' : '&#10007;') + '</span>';
+    }
+    return '<div class="' + cls + '" draggable="' + (!state.locked) + '" data-item="' + item.id +
+      '" tabindex="0" role="button" aria-label="' + item.id + '">' + item.id + mark + '</div>';
+  }
+
+  function render() {
+    function inBin(bin) { return state.order.filter(function (i) { return state.placement[i.id] === bin; }); }
+    var tray = inBin('tray');
+    trayEl.innerHTML = tray.length ? tray.map(renderChip).join('') : '<span class="classify-empty">All six IDs placed</span>';
+    binEls.input.innerHTML = inBin('input').map(renderChip).join('');
+    binEls.output.innerHTML = inBin('output').map(renderChip).join('');
+    var placed = N - tray.length;
+    placedBadge.textContent = placed + ' of ' + N + ' placed';
+    checkBtn.disabled = state.locked || placed < N;
+  }
+
+  function place(itemId, bin) {
+    if (state.locked || !itemId) return;
+    state.placement[itemId] = bin;
+    state.selected = null;
+    render();
+  }
+
+  function evaluate() {
+    if (state.locked) return;
+    state.locked = true;
+    var correct = CLASSIFY_ITEMS.filter(function (i) { return state.placement[i.id] === i.correct; }).length;
+    if (correct < N) { everMissed = true; store(MISSED_KEY); }
+    var perfect = correct === N && !everMissed;
+    if (perfect && !earned) { earned = true; store(EARNED_KEY); }
+    showEarned();
+    render();
+    placedBadge.style.display = 'none';
+    scoreBadge.style.display = 'inline-flex';
+    scoreBadge.textContent = correct + ' of ' + N + ' correct';
+    scoreBadge.classList.toggle('badge-amber', correct < N);
+    scoreBadge.classList.toggle('badge-green', correct === N);
+    checkBtn.style.display = 'none';
+    resetBtn.style.display = 'inline-flex';
+    overlayEl.classList.toggle('visible', perfect);
+  }
+
+  function tryAgain() {
+    resetState();
+    placedBadge.style.display = '';
+    scoreBadge.style.display = 'none';
+    checkBtn.style.display = '';
+    resetBtn.style.display = 'none';
+    overlayEl.classList.remove('visible');
+    render();
+  }
+
+  function toggleSelect(chip) {
+    if (state.locked) return;
+    var id = chip.getAttribute('data-item');
+    state.selected = state.selected === id ? null : id;
+    render();
+  }
+
+  root.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (chip) { toggleSelect(chip); return; }
+    var zone = e.target.closest('[data-bin]');
+    if (zone && state.selected) place(state.selected, zone.getAttribute('data-bin'));
+  });
+  root.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var chip = e.target.closest('.chip');
+    if (chip) { e.preventDefault(); toggleSelect(chip); return; }
+    var zone = e.target.closest('[data-bin]');
+    if (zone && state.selected) { e.preventDefault(); place(state.selected, zone.getAttribute('data-bin')); }
+  });
+  root.addEventListener('dragstart', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip || state.locked) return;
+    e.dataTransfer.setData('text/plain', chip.getAttribute('data-item'));
+    state.selected = chip.getAttribute('data-item');
+  });
+  zones.forEach(function (zone) {
+    zone.addEventListener('dragover', function (e) { if (!state.locked) e.preventDefault(); });
+    zone.addEventListener('drop', function (e) {
+      if (state.locked) return;
+      e.preventDefault();
+      place(e.dataTransfer.getData('text/plain') || state.selected, zone.getAttribute('data-bin'));
+    });
+  });
+  checkBtn.addEventListener('click', evaluate);
+  resetBtn.addEventListener('click', tryAgain);
+  overlayEl.addEventListener('click', function () { overlayEl.classList.remove('visible'); });
+  earnedEl.addEventListener('click', function () { overlayEl.classList.add('visible'); });
+
+  render();
+  Reveal.on('slidechanged', function (e) { if (e.currentSlide === section) tryAgain(); });
+}
+</script>
+<script>
+initSyncDeckReveal({
+  deckId: 'csp-review-day-3-programming-fundamentals',
+  afterInit: function (Reveal) {
+    ListMagnet.attach(Reveal);
+    initClassifyIO(Reveal);
+    ['fragmentshown', 'fragmenthidden', 'slidechanged', 'ready'].forEach(function (evt) {
+      Reveal.on(evt, TraceScreens.render);
+    });
+    TraceScreens.render();
+  },
+  standaloneHosting: {
+    activeBitsOrigin: 'https://bits.mycode.run',
+  },
+  revealOverrides: {
+    hash: true,
+    hashOneBasedIndex: true,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'none',
+    center: false,
+    controls: true,
+    controlsLayout: 'edges',
+    progress: true,
+    slideNumber: 'c/t',
+    keyboard: true,
+    touch: true,
+    fragments: true,
+    width: 1600,
+    height: 900,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 2.5,
+  },
+});
+</script>
+</body>
+</html>

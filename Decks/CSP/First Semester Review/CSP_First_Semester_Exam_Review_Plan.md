@@ -409,9 +409,9 @@ For daily quizzes, create fresh parallel examples rather than repeating the exac
 
 ## Student review tracker
 
-The tracker is a fillable, printable page beside the decks: [Review Tracker](review-tracker.html). It saves answers in the student's browser and prints on one page for the packet. After the tracker page come the day worksheets, two printed pages per day: Sections A to E (the problems from that day's practice slides, with writing lines and diagrams) on the first page, and Section F (the deck's eight independent practice questions, in the same order) on its own second page, for classes working without devices. Days 1 and 2 are done. Its rows follow the review days and add REPEAT UNTIL loops and reading AP Pseudocode to the list below. Add one copy to the packet. At the end of each day students mark each skill as Independent / With help / Not yet, then record one corrected mistake and one specific practice task.
+The tracker is a fillable, printable page beside the decks: [Review Tracker](review-tracker.html). It saves answers in the student's browser and prints on one page for the packet. After the tracker page come the day worksheets, two printed pages per day: Sections A to E (the problems from that day's practice slides, with writing lines and diagrams) on the first page, and Section F (the deck's eight independent practice questions, in the same order) on its own second page, for classes working without devices. Days 1 and 2 are done. Its rows follow the review days and add REPEAT UNTIL loops and reading AP Pseudocode to the list below. Add one copy to the packet. At the end of each day students mark each skill as I got this / With help / Not yet, then record one corrected mistake and one specific practice task.
 
-| Skill cluster | Independent | With help | Not yet |
+| Skill cluster | I got this | With help | Not yet |
 |---|---|---|---|
 | Binary and digital representation | | | |
 | Compression and intellectual property | | | |

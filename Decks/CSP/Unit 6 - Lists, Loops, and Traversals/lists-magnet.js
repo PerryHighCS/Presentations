@@ -43,7 +43,13 @@ window.ListMagnet = (function () {
   var MAGNET_CELLS = 7;
   var TRACES = {};
   var PLAIN = false;
-  var KEYWORDS = { 'function': 1, 'var': 1 };
+  // JavaScript keywords, plus the AP Pseudocode keywords (all uppercase, so
+  // they never collide with App Lab names).
+  var KEYWORDS = {
+    'function': 1, 'var': 1, 'for': 1, 'while': 1, 'if': 1, 'else': 1, 'return': 1,
+    'REPEAT': 1, 'TIMES': 1, 'UNTIL': 1, 'IF': 1, 'ELSE': 1, 'PROCEDURE': 1, 'RETURN': 1,
+    'AND': 1, 'OR': 1, 'NOT': 1, 'MOD': 1
+  };
   var TOKEN_RE = /\[\[(\w+)\]\]|"[^"]*"|\b\d+(?:\.\d+)?\b|[A-Za-z_$À-ɏ][\w$À-ɏ]*|\s+|./g;
 
   function esc(s) {

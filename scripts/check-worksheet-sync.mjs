@@ -13,7 +13,8 @@
 // data-practice-source is the deck, relative to the worksheet; data-practice-key
 // is the activity's data-activity-instance-key. The check compares the
 // questions in order: same count, same text, same options in the same order.
-// Text is compared after removing tags, Markdown images, and backticks,
+// Text, including any code block, is compared after removing tags,
+// Markdown images, code fences with their language, and backticks,
 // decoding entities, and collapsing whitespace, so formatting may differ
 // (<code> on paper, `code` in the activity) but the words may not.
 //
@@ -43,6 +44,8 @@ function normalize(text) {
     String(text)
       .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
       .replace(/<svg[\s\S]*?<\/svg>/g, ' ')
+      .replace(/```[A-Za-z]*/g, ' ')
+      .replace(/<\/?(?:p|pre|div|br|li|ul|ol|table|tr|td|th)\b[^>]*>/g, ' ')
       .replace(/<[^>]+>/g, '')
       .replace(/`/g, ''),
   )
@@ -76,7 +79,9 @@ function practiceBlocks(html) {
 
 function worksheetQuestions(body) {
   const qs = [];
-  const re = /<div\b[^>]*\bmcq-q\b[^>]*>\s*<p>([\s\S]*?)<\/p>[\s\S]*?<ul\b[^>]*\bdata-opts=(["'])([\s\S]*?)\2/g;
+  // The question is everything between the question's <div> and its options
+  // list: the prompt and any code block, so code on paper is checked too.
+  const re = /<div\b[^>]*\bmcq-q\b[^>]*>([\s\S]*?)<ul\b[^>]*\bdata-opts=(["'])([\s\S]*?)\2/g;
   let m;
   while ((m = re.exec(body))) {
     const text = m[1].replace(/<span class="num">[\s\S]*?<\/span>/, '');

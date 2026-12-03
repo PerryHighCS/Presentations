@@ -44,6 +44,7 @@
   .print-pick { display: flex; align-items: center; gap: 6px; font-weight: 600; }
   .print-pick select { font: inherit; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; }
   .print-skip { display: none !important; }
+  .print-blank { display: none; }
   button {
     font: inherit;
     font-weight: 600;
@@ -91,7 +92,7 @@
   .reflect-grid input { margin-top: 2px; }
   .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
 
-  /* ─── Day worksheets (page 2 is Day 1, page 3 is Day 2) ────── */
+  /* ─── Day worksheets: one section.ws per review day ────── */
   .ws { margin-top: 40px; padding-top: 24px; border-top: 3px solid var(--border); }
   .ws h2 { font-size: 26px; margin: 0 0 4px; }
   .ws h3 { font-size: 17px; margin: 18px 0 6px; padding: 4px 10px; background: var(--day); color: var(--day-text); border-radius: 4px; }
@@ -135,6 +136,27 @@
   .order-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
   .order-list li { display: flex; align-items: baseline; gap: 8px; }
   .order-list input { width: 32px; flex: 0 0 auto; text-align: center; }
+  .io-list { grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+  .ws pre.code { margin: 4px 0; padding: 4px 8px; border: 1px solid var(--border); background: var(--soft); font-size: 15px; line-height: 1.35; white-space: pre; overflow-x: auto; }
+  .ws pre.numbered { counter-reset: ln; }
+  .ws pre.numbered span { counter-increment: ln; }
+  .ws pre.numbered span::before { content: counter(ln); display: inline-block; width: 1.6em; color: var(--muted); }
+  /* Practice questions with code: code on the left, options stacked on the right. */
+  .code-q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .code-q > p { grid-column: 1 / -1; }
+  .code-q > pre.code { margin-top: 2px; }
+  .code-q .mcq { grid-template-columns: 1fr; }
+  .ws .ans input.short { flex: 0 0 48px; }
+  .trace-row { display: flex; gap: 12px; align-items: flex-start; }
+  .trace-row pre.code { flex: 1 1 auto; min-width: 0; }
+  /* margin-right keeps the table's outer border inside the column: with
+     collapsed borders, half of the border is drawn outside the box, and in the
+     right column that half lands past the printable edge and is cut off. */
+  .mem { width: auto; border-collapse: collapse; flex: 0 0 auto; margin: 4px 4px 4px 0; }
+  .ws .mem th { text-align: center; font: 600 14px ui-monospace, Menlo, Consolas, monospace; padding: 1px 6px; border: 1.5px solid var(--text); background: var(--soft); text-transform: none; }
+  .mem td { padding: 0; border: 1px solid #9aa5b4; border-left-width: 1.5px; border-right-width: 1.5px; border-left-color: var(--text); border-right-color: var(--text); }
+  .mem tr:last-child td { border-bottom: 1.5px solid var(--text); }
+  .mem input[type="text"] { width: 64px; height: 26px; border: 0; text-align: center; padding: 0; }
   .ws-page { margin-top: 18px; }
   .ws-split, .ws-col { min-width: 0; }
 
@@ -151,6 +173,8 @@
     h1 { font-size: 16pt; margin-bottom: 3pt; }
     .intro { font-size: 9pt; margin-bottom: 6pt; }
     .name-row { margin-bottom: 6pt; }
+    /* A little short of full width, so the collapsed right border prints. */
+    .tracker-part table { width: calc(100% - 2pt); }
     th, td { padding: 2.5pt 6pt; }
     thead th { font-size: 9pt; }
     .skill span { font-size: 8.5pt; line-height: 1.2; margin-top: 0; }
@@ -162,6 +186,10 @@
     .reflect-grid label { flex-direction: row; align-items: flex-end; gap: 6pt; font-size: 8.5pt; white-space: nowrap; }
     .reflect-grid input { flex: 1; height: 16pt; margin: 0; }
     tr, .reflect-grid { break-inside: avoid; }
+    /* "Everything" prints a blank page 2, so the tracker has its own sheet
+       when printed double-sided and each day's two worksheet pages share
+       one sheet. The beforeprint handler hides it for the other choices. */
+    .print-blank { display: block; break-before: page; height: 1px; }
     .ws { break-before: page; margin: 0; padding: 0; border: 0; font-size: 8.5pt; line-height: 1.2; }
     .ws h2 { font-size: 13pt; }
     .ws .intro { font-size: 8pt; margin-bottom: 4pt; }
@@ -178,6 +206,12 @@
     .ws-page .mcq input { width: 10pt; height: 10pt; }
     .ws .ws-page h3 { font-size: 11pt; padding: 2pt 6pt; }
     .ws-page .netsvg { max-width: 3in; }
+    .ws pre.code { font-size: 8.5pt; line-height: 1.25; padding: 2pt 5pt; margin: 2pt 0; overflow: visible; }
+    .ws-page pre.code { font-size: 9.5pt; }
+    .trace-row { gap: 8pt; }
+    .ws .mem th { font-size: 8.5pt; padding: 0 4pt; }
+    .mem { margin-right: 3pt; }
+    .mem input[type="text"] { width: 0.55in; height: 14pt; }
     .ws h3 { font-size: 9pt; margin: 5pt 0 3pt; padding: 1pt 5pt; break-after: avoid; }
     .ws .q { margin-bottom: 7pt; }
     .ws .q p { margin-bottom: 1pt; }
@@ -218,7 +252,7 @@
 <body>
 
 <div class="bar">
-  <a href="index.html">&larr; Back to folder</a>
+  <a href="index.html">← Back to folder</a>
   <div class="actions">
     <label class="print-pick">Print <select id="print-what" aria-label="What to print">
       <option value="all">Everything</option>
@@ -254,15 +288,15 @@
       <tr data-skill="dns-http"><td class="skill">DNS and HTTP<span>Explain what DNS does, what HTTP does, and the order of a web request.</span></td></tr>
       <tr class="reflect" data-day="2"></tr>
 
-      <tr class="day"><th colspan="4" scope="colgroup">Day 3 &middot; Program: Events and Variables</th></tr>
+      <tr class="day"><th colspan="4" scope="colgroup">Day 3 &middot; Program: Events, Variables, and Loops</th></tr>
       <tr data-skill="events"><td class="skill">App interfaces, events, and debugging<span>Find the inputs, outputs, and events in an app, and fix a wrong element ID.</span></td></tr>
       <tr data-skill="variables"><td class="skill">Variables and expressions<span>Trace assignments and updates one line at a time.</span></td></tr>
       <tr data-skill="random-repeat"><td class="skill">Random numbers and REPEAT n TIMES<span>List the values <code>randomNumber</code> can return, and trace a loop that runs a set number of times.</span></td></tr>
+      <tr data-skill="repeat-until"><td class="skill">REPEAT UNTIL loops<span>Trace a loop that stops when its condition becomes true.</span></td></tr>
       <tr class="reflect" data-day="3"></tr>
 
-      <tr class="day"><th colspan="4" scope="colgroup">Day 4 &middot; Decisions: Conditionals, Loops, and Functions</th></tr>
+      <tr class="day"><th colspan="4" scope="colgroup">Day 4 &middot; Decisions: Conditionals and Functions</th></tr>
       <tr data-skill="booleans"><td class="skill">Boolean expressions and branching<span>Evaluate AND, OR, and NOT, and trace <code>if</code>, <code>else if</code>, and <code>else</code>.</span></td></tr>
-      <tr data-skill="repeat-until"><td class="skill">REPEAT UNTIL loops<span>Trace a loop that stops when its condition becomes true.</span></td></tr>
       <tr data-skill="functions"><td class="skill">Functions and parameters<span>Trace a function call and the value each parameter gets.</span></td></tr>
       <tr class="reflect" data-day="4"></tr>
 
@@ -276,6 +310,8 @@
 
   <p class="note">Your answers are saved in this browser only. Print the page to hand it in or keep it in your packet.</p>
   </div>
+
+  <div class="print-blank" aria-hidden="true"></div>
 
   <section class="ws" data-ws="ws1" aria-labelledby="ws1-title">
     <h2 id="ws1-title">Day 1 Worksheet: Digital Information</h2>
@@ -451,6 +487,164 @@
       <div class="q mcq-q" data-q="17"><p><span class="num">17.</span>Why does adding a second route between two routers make a network more fault tolerant?</p><ul class="mcq" data-opts="If one route breaks, messages can still travel on the other route|Messages travel twice as fast on two routes|Every packet is guaranteed to arrive|Broken links repair themselves"></ul></div>
     </div>
   </section>
+  <section class="ws" data-ws="ws3" aria-labelledby="ws3-title">
+    <h2 id="ws3-title">Day 3 Worksheet: Programming Fundamentals</h2>
+    <div class="name-row"><label for="ws3-name">Name</label><input type="text" id="ws3-name" data-save="name" autocomplete="off"></div>
+    <p class="intro">Record your work here as the Day 3 review reaches each problem. In the memory tables, write each new value in the next empty box of its variable&rsquo;s column. Section F is independent practice: answer it on your own, without a partner.</p>
+
+    <div class="ws-split">
+      <div class="ws-col">
+      <h3>A &middot; Inputs, Outputs, and Events</h3>
+      <div class="q">
+        <p><span class="num">1.</span>These are the element IDs in the RemindME app. Write <b>I</b> next to each input and <b>O</b> next to each output.</p>
+        <ul class="order-list io-list">
+          <li><input type="text" data-save="ws3-1a" aria-label="Input or output: rightButton" maxlength="1" autocomplete="off"><code>rightButton</code></li>
+          <li><input type="text" data-save="ws3-1b" aria-label="Input or output: reminderOutput" maxlength="1" autocomplete="off"><code>reminderOutput</code></li>
+          <li><input type="text" data-save="ws3-1c" aria-label="Input or output: leftButton" maxlength="1" autocomplete="off"><code>leftButton</code></li>
+          <li><input type="text" data-save="ws3-1d" aria-label="Input or output: countOutput" maxlength="1" autocomplete="off"><code>countOutput</code></li>
+          <li><input type="text" data-save="ws3-1e" aria-label="Input or output: reminderInput" maxlength="1" autocomplete="off"><code>reminderInput</code></li>
+          <li><input type="text" data-save="ws3-1f" aria-label="Input or output: addButton" maxlength="1" autocomplete="off"><code>addButton</code></li>
+        </ul>
+      </div>
+      <div class="q">
+        <p><span class="num">2.</span>What is the event in this code? Does the code inside the curly braces run when the app reaches this line? If not, when does it run?</p>
+<pre class="code">onEvent("addButton", "click", function() {
+  count = count + 1;
+});</pre>
+        <div class="ans"><label for="ws3-2a">Event</label><input type="text" id="ws3-2a" data-save="ws3-2a" autocomplete="off"></div>
+        <label class="tlabel" for="ws3-2b">When the code inside runs</label>
+        <textarea id="ws3-2b" rows="3" data-save="ws3-2b"></textarea>
+      </div>
+
+      <h3>B &middot; Variables</h3>
+      <div class="q">
+        <p><span class="num">3.</span>Trace this program. What does the console show?</p>
+        <div class="trace-row">
+<pre class="code">var score = 5;
+score = score + 3;
+score = score * 2;
+score = score - 6;
+console.log(score);</pre>
+          <table class="mem" data-mem="ws3-3" data-vars="score" data-rows="4"></table>
+        </div>
+        <div class="ans"><label for="ws3-3">Console</label><input type="text" id="ws3-3" data-save="ws3-3" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">4.</span>Trace this program. What are the two lines the console shows?</p>
+        <div class="trace-row">
+<pre class="code">var a = 6;
+var b = a - 2;
+a = b * 3;
+b = b + a;
+console.log(a);
+console.log(b);</pre>
+          <table class="mem" data-mem="ws3-4" data-vars="a|b" data-rows="3"></table>
+        </div>
+        <div class="ans"><label for="ws3-4">Console</label><input type="text" id="ws3-4" data-save="ws3-4" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">5.</span>The app starts, and then the user taps <code>rightButton</code> three times. Trace <code>index</code>. What does <code>countOutput</code> show after each tap?</p>
+        <div class="trace-row">
+<pre class="code">var index = 0;
+onEvent("rightButton", "click", function() {
+  index = index + 2;
+  setText("countOutput", index);
+});</pre>
+          <table class="mem" data-mem="ws3-5" data-vars="index" data-rows="4"></table>
+        </div>
+        <div class="ans"><label for="ws3-5a">Tap 1</label><input type="text" id="ws3-5a" data-save="ws3-5a" autocomplete="off"><label for="ws3-5b">Tap 2</label><input type="text" id="ws3-5b" data-save="ws3-5b" autocomplete="off"><label for="ws3-5c">Tap 3</label><input type="text" id="ws3-5c" data-save="ws3-5c" autocomplete="off"></div>
+      </div>
+
+      </div>
+      <div class="ws-col">
+      <h3>C &middot; Arguments and Element IDs</h3>
+      <div class="q">
+        <p><span class="num">6.</span>What does each argument of <code>setText("countOutput", index)</code> tell the command?</p>
+        <div class="ans"><label for="ws3-6a"><code>"countOutput"</code></label><input type="text" id="ws3-6a" data-save="ws3-6a" autocomplete="off"></div>
+        <div class="ans"><label for="ws3-6b"><code>index</code></label><input type="text" id="ws3-6b" data-save="ws3-6b" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">7.</span>The screen has a button with the ID <code>leftButton</code>. Tapping it does nothing, and <code>countOutput</code> never changes. Which line is wrong, and how would you fix it?</p>
+<pre class="code numbered"><span>var index = 3;</span>
+<span>onEvent("leftbutton", "click", function() {</span>
+<span>  index = index - 1;</span>
+<span>  setText("countOutput", index);</span>
+<span>});</span></pre>
+        <div class="ans"><label for="ws3-7a">Line</label><input type="text" id="ws3-7a" data-save="ws3-7a" autocomplete="off" class="short"><label for="ws3-7b">Fix</label><input type="text" id="ws3-7b" data-save="ws3-7b" autocomplete="off"></div>
+      </div>
+
+      <h3>D &middot; Random Numbers</h3>
+      <div class="q">
+        <p><span class="num">8.</span>List every value that <code>randomNumber(4, 7)</code> can return.</p>
+        <div class="ans"><label for="ws3-8">Values</label><input type="text" id="ws3-8" data-save="ws3-8" autocomplete="off"></div>
+      </div>
+
+      <h3>E &middot; Loops</h3>
+      <div class="q">
+        <p><span class="num">9.</span>Trace this AP Pseudocode. What is displayed?</p>
+        <div class="trace-row">
+<pre class="code">n ← 2
+REPEAT 3 TIMES
+{
+   n ← n + 4
+}
+DISPLAY(n)</pre>
+          <table class="mem" data-mem="ws3-9" data-vars="n" data-rows="4"></table>
+        </div>
+        <div class="ans"><label for="ws3-9">Displayed</label><input type="text" id="ws3-9" data-save="ws3-9" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">10.</span>Trace this AP Pseudocode. What is displayed? Then suppose the first line were <code>count ← 12</code> instead. How many times would the loop body run?</p>
+        <div class="trace-row">
+<pre class="code">count ← 0
+REPEAT UNTIL (count ≥ 10)
+{
+   count ← count + 3
+}
+DISPLAY(count)</pre>
+          <table class="mem" data-mem="ws3-10" data-vars="count" data-rows="5"></table>
+        </div>
+        <div class="ans"><label for="ws3-10a">Displayed</label><input type="text" id="ws3-10a" data-save="ws3-10a" autocomplete="off"></div>
+        <div class="ans"><label for="ws3-10b">Starting at 12, the body runs</label><input type="text" id="ws3-10b" data-save="ws3-10b" autocomplete="off"></div>
+      </div>
+      </div>
+    </div>
+
+    <div class="ws-page" data-practice-source="day-3-programming-fundamentals.html" data-practice-key="resonance:21:0">
+      <h3>F &middot; Independent Practice</h3>
+      <div class="q mcq-q" data-q="11"><p><span class="num">11.</span>A weather app has a text box where the user types a city, a Search button, and a label where the program shows the temperature. Which elements are inputs?</p><ul class="mcq" data-opts="Only the label|Only the text box|The label and the Search button|The text box and the Search button"></ul></div>
+      <div class="q mcq-q code-q" data-q="12"><p><span class="num">12.</span>What value is stored in <code>q</code> after this code runs?</p>
+<pre class="code">var p = 2;
+var q = p * 5;
+p = q - 3;
+q = p + q;</pre><ul class="mcq" data-opts="10|17|7|20"></ul></div>
+      <div class="q mcq-q code-q" data-q="13"><p><span class="num">13.</span>What is displayed when this AP Pseudocode runs?</p>
+<pre class="code">a ← 3
+b ← a + 2
+a ← b * 2
+DISPLAY(a)
+DISPLAY(b)</pre><ul class="mcq" data-opts="6 then 5|10 then 10|10 then 5|6 then 8"></ul></div>
+      <div class="q mcq-q code-q" data-q="14"><p><span class="num">14.</span>This app has just started, and nobody has clicked anything yet. Which statement is true?</p>
+<pre class="code">var taps = 0;
+onEvent("likeButton", "click", function() {
+  taps = taps + 1;
+  setText("tapsLabel", taps);
+});</pre><ul class="mcq" data-opts="taps is 1, because the handler runs once when the app starts|tapsLabel shows 1|taps is 0, and the code inside the handler has not run yet|The program is stopped at the onEvent line until the button is clicked"></ul></div>
+      <div class="q mcq-q" data-q="15"><p><span class="num">15.</span>A program runs <code>setText("scoreLable", score);</code>. The screen has a label with the ID <code>scoreLabel</code>, but the label never changes. What should the programmer check first?</p><ul class="mcq" data-opts="Whether score is a number|The spelling of the element ID|Whether setText needs a third argument|Whether the label is an input"></ul></div>
+      <div class="q mcq-q" data-q="16"><p><span class="num">16.</span>In AP Pseudocode, which values can <code>RANDOM(5, 8)</code> return?</p><ul class="mcq" data-opts="5, 6, 7, and 8|6 and 7|5, 6, and 7|6, 7, and 8"></ul></div>
+      <div class="q mcq-q code-q" data-q="17"><p><span class="num">17.</span>What is displayed when this AP Pseudocode runs?</p>
+<pre class="code">total ← 0
+REPEAT 3 TIMES
+{
+   total ← total + 4
+}
+DISPLAY(total)</pre><ul class="mcq" data-opts="4|7|16|12"></ul></div>
+      <div class="q mcq-q code-q" data-q="18"><p><span class="num">18.</span>What does the console show when this code runs?</p>
+<pre class="code">for (var i = 0; i &lt; 4; i++) {
+  console.log(i);
+}</pre><ul class="mcq" data-opts="1 2 3 4|0 1 2 3 4|0 1 2 3|4"></ul></div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -538,6 +732,21 @@
     });
   });
 
+  // Memory tables for tracing: one column per variable (data-vars, split on |),
+  // data-rows empty boxes in each, all saved like other text fields.
+  document.querySelectorAll('table.mem').forEach(function (t) {
+    var vars = t.dataset.vars.split('|');
+    var rows = +t.dataset.rows || 4;
+    var html = '<thead><tr>' + vars.map(function (v) { return '<th scope="col">' + v + '</th>'; }).join('') + '</tr></thead><tbody>';
+    for (var r = 0; r < rows; r += 1) {
+      html += '<tr>' + vars.map(function (v) {
+        return '<td><input type="text" data-save="' + t.dataset.mem + '-' + v + '-' + r + '" aria-label="' + v + ', value ' + (r + 1) + '" autocomplete="off"></td>';
+      }).join('') + '</tr>';
+    }
+    t.innerHTML = html + '</tbody>';
+    t.setAttribute('aria-label', 'Memory table for ' + vars.join(' and '));
+  });
+
   document.querySelectorAll('input[type="radio"]').forEach(function (r) {
     if (saved[r.name] === r.value) r.checked = true;
   });
@@ -569,6 +778,7 @@
   window.addEventListener('beforeprint', function () {
     var what = pick.value;
     if (what === 'all') return;
+    document.querySelector('.print-blank').classList.add('print-skip');
     document.querySelector('.tracker-part').classList.toggle('print-skip', what !== 'tracker');
     document.querySelectorAll('section.ws').forEach(function (ws) { ws.classList.toggle('print-skip', ws.dataset.ws !== what); });
   });

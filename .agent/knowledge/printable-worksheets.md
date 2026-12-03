@@ -51,10 +51,14 @@ split, which always starts a new printed page:
   practice activity's `data-activity-instance-key`.
 - The page script turns each `data-opts` list into lettered radio buttons. Write `'` as
   `&#x27;` inside `data-opts`, and `|` separates options.
+- A question with a code block puts a `<pre class="code">` between its `<p>` and its options,
+  and adds `code-q` to the question's classes, so the code sits on the left and the options
+  stack on the right. That keeps a page of code questions to one sheet. Write `←` and `≥` as
+  characters, not `&larr;` or `&ge;`: the check's entity decoder knows only common entities.
 - Keep the questions and options in the same order as the deck's activity JSON. Paper may
   format differently (`<code>` where the activity has backticks, an inline SVG where it has a
   thumbnail image), but the words must match.
-- `node scripts/check-worksheet-sync.mjs` (run in CI) fails if the count, the text, or the
+- `node scripts/check-worksheet-sync.mjs` (run in CI) fails if the count, the text (code blocks included), or the
   options differ. When you change a practice question in a deck, change the worksheet too; the
   check tells you exactly which question drifted. If the activity's instance key changes
   (after `validate-deck.py --renumber`), update `data-practice-key`.
@@ -69,11 +73,36 @@ The lines are a sized `linear-gradient` repeated down the box. Chrome prints
 `repeating-linear-gradient` unevenly, and a line drawn at the very bottom of each band leaks a
 faint sliver at the top of the box, so each line sits slightly above the band's bottom edge.
 
+## Code and tracing problems
+
+Show code in `<pre class="code">`; add `numbered` and wrap each line in a `<span>` when the
+question refers to line numbers. A tracing problem pairs the code with a memory table in a
+`.trace-row`:
+
+```html
+<table class="mem" data-mem="ws3-4" data-vars="a|b" data-rows="3"></table>
+```
+
+The page script builds one column per variable and `data-rows` empty boxes in each, saved like
+any other field. Students write each new value in the next box, which takes the place of
+crossing out on a whiteboard, so give a column one box for each assignment to that variable.
+
+A table with `border-collapse: collapse` draws part of its outer border outside its box. If
+the table reaches the right edge of the page (any table in the right column, or a full-width
+one), that part is cut off in print. Keep such tables a few points short of the edge, as
+`.mem` (`margin-right`) and the tracker table (`width: calc(100% - 2pt)`) do. `print_check`
+measures collapsed borders and reports this as OVERFLOW.
+
 ## Print selector
 
 The `#print-what` menu in the top bar chooses what Print sends to paper: everything, the tracker
 only, or one day's worksheet. The script adds a "Day N Worksheet only" choice for each
 `section.ws` from its `<h2>`, so a new day needs no script change.
+
+"Everything" also prints a blank page after the one-page tracker, from a
+`<div class="print-blank">` placed before the first worksheet. When the packet is printed
+double-sided, this puts each day's two-page worksheet on its own sheet of paper. Every other
+choice skips the blank page. If the tracker ever grows to two pages, remove the blank page.
 
 ## Checking the printout
 
