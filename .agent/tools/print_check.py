@@ -8,12 +8,12 @@ served by `npm run dev`. The page is printed to Letter PDF the same way
 Chrome's Print does it. If it has a `#print-what` selector (the review
 tracker does), every choice is printed separately:
 
-  PAGES     the page count for each choice. The tracker should be 1 page and
-            each day's worksheet `--ws-pages` pages (default 2: Sections A to
-            E, then Section F on its own page). "Everything" should be the
-            sum, plus one for each `.print-blank` (a blank page that keeps
-            each day on its own sheet when printed double-sided). A worksheet whose columns grow too long spills onto an extra
-            page, which shows up here.
+  PAGES     the page count for each choice, against the part's
+            data-print-pages (or --ws-pages, default 2, when it has none).
+            "Everything" should be the sum, plus one for each `.ws-blank` (a
+            blank page that keeps a part on its own sheet when printed
+            double-sided). A worksheet whose columns grow too long spills onto
+            an extra page, which shows up here.
   OVERFLOW  an element that reaches past the right edge of the printable
             width, where the printer would cut it off.
 
@@ -71,7 +71,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('page')
     ap.add_argument('--port', type=int, default=4173)
-    ap.add_argument('--ws-pages', type=int, default=2, help='expected printed pages per worksheet')
+    ap.add_argument('--ws-pages', type=int, default=2, help='expected pages for a part with no data-print-pages')
     ap.add_argument('--out', help='save each printed page as a PNG in this folder')
     ap.add_argument('--dpi', type=int, default=70, help='PNG resolution for --out (raise it to inspect fine lines)')
     args = ap.parse_args()
@@ -90,14 +90,17 @@ def main():
             "() => { const s = document.getElementById('print-what');"
             " return s ? [...s.options].map(o => [o.value, o.textContent.trim()]) : [['all', 'Everything']]; }"
         )
-        expected = {'tracker': 1}
-        worksheets = [v for v, _ in choices if v not in ('all', 'tracker')]
-        for v in worksheets:
-            expected[v] = args.ws_pages
+        # Expected pages: each printable part ([data-print]) declares its own
+        # with data-print-pages; parts without one fall back to --ws-pages.
+        # "Everything" is their sum plus one per .ws-blank (a blank page that
+        # keeps a part on its own sheet when printed double-sided).
+        parts = page.evaluate(
+            "() => [...document.querySelectorAll('[data-print]')].map(p =>"
+            " [p.getAttribute('data-print-id'), p.getAttribute('data-print-pages')])"
+        )
+        expected = {pid: int(n) if n else args.ws_pages for pid, n in parts}
         if len(choices) > 1:
-            # Plus one page per .print-blank: blank pages that "Everything"
-            # adds so each day's worksheet starts on a new sheet when duplexed.
-            blanks = page.evaluate("document.querySelectorAll('.print-blank').length")
+            blanks = page.evaluate("document.querySelectorAll('.ws-blank').length")
             expected['all'] = sum(expected.values()) + blanks
 
         for value, label in choices:

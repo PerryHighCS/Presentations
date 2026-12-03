@@ -1,0 +1,274 @@
+/* ================================================================
+   WORKSHEET LIBRARY: styles
+   Shared by every fillable, printable document page (trackers,
+   worksheets, handouts) in every course. Published at
+   /shared/worksheet/worksheet.css; link it by relative path, then the
+   course's worksheet theme, then any page-only <style>.
+
+   Sections:
+     1. Theme variables (a course overrides these, never the rules)
+     2. Page shell: top bar, print menu, buttons, title, name line
+     3. Worksheet structure: sections, bands, questions, columns
+     4. Components, one block each (see the component index in
+        .agent/knowledge/worksheet-components.md)
+     5. Print
+   Sizes on screen are px; sizes in print are pt, inside @media print.
+   ================================================================ */
+
+/* ─── 1. Theme variables ─────────────────────────────────────────────
+   A course sets these in its own worksheet theme file (for example
+   Decks/CSP/worksheet-theme.css). Keep text at 7:1 or better on --ws-bg
+   and --ws-band, and --ws-muted at 7:1 on white. */
+:root {
+  color-scheme: light;
+  --ws-bg: #ffffff;
+  --ws-text: #1b2330;
+  --ws-muted: #4a5568;
+  --ws-accent: #0b5cad;
+  --ws-border: #c9d1dc;
+  --ws-soft: #f3f6fa;
+  --ws-band: #e8eef6;       /* section and day header bands */
+  --ws-band-text: #1d3f66;
+  --ws-rule: #9aa5b4;       /* printed writing lines and memory-table rows */
+  --ws-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ws-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* ─── 2. Page shell ──────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ws-bg);
+  color: var(--ws-text);
+  font: 17px/1.5 var(--ws-font);
+}
+.ws-bar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px clamp(16px, 4vw, 40px);
+  background: var(--ws-soft);
+  border-bottom: 1px solid var(--ws-border);
+  font-size: 15px;
+}
+.ws-bar a { color: var(--ws-accent); text-decoration: none; font-weight: 600; }
+.ws-bar a:hover { text-decoration: underline; }
+.ws-actions { display: flex; gap: 10px; align-items: center; }
+.ws-print-pick { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.ws-print-pick select { font: inherit; padding: 4px 6px; border: 1px solid var(--ws-border); border-radius: 6px; }
+.ws-bar button {
+  font: inherit; font-weight: 600;
+  padding: 6px 14px; border-radius: 6px;
+  border: 1px solid var(--ws-border); background: #fff; color: var(--ws-text);
+  cursor: pointer;
+}
+.ws-bar button.primary { background: var(--ws-accent); border-color: var(--ws-accent); color: #fff; }
+/* Set by the print menu on beforeprint; .ws-blank only prints with Everything. */
+.print-skip { display: none !important; }
+.ws-blank { display: none; }
+
+main { max-width: 980px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 48px; }
+h1 { font-size: 30px; margin: 0 0 6px; line-height: 1.2; }
+.intro { color: var(--ws-muted); margin: 0 0 18px; }
+.note { margin-top: 16px; font-size: 14px; color: var(--ws-muted); }
+.name-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; font-weight: 600; }
+.name-row input { flex: 1; max-width: 420px; }
+input[type="text"] {
+  font: inherit;
+  border: 0; border-bottom: 1.5px solid var(--ws-muted);
+  padding: 4px 2px;
+  background: transparent; color: var(--ws-text);
+  min-width: 0;
+}
+input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
+
+/* ─── 3. Worksheet structure ─────────────────────────────────────────
+   <section class="ws" data-ws="ws1" data-print="Day 1 Worksheet">
+     <h2>, .name-row, .intro, then h3 bands and .q questions.
+   .ws-split > .ws-col x2: two columns on paper, split by hand.
+   .ws-page: starts a new printed page, one full-width column. */
+.ws { margin-top: 40px; padding-top: 24px; border-top: 3px solid var(--ws-border); }
+.ws:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.ws h2 { font-size: 26px; margin: 0 0 4px; }
+.ws h3 { font-size: 17px; margin: 18px 0 6px; padding: 4px 10px; background: var(--ws-band); color: var(--ws-band-text); border-radius: 4px; }
+.ws .q { margin: 0 0 12px; break-inside: avoid; }
+.ws .q p { margin: 0 0 4px; }
+.ws .num { font-weight: 700; margin-right: 4px; }
+.ws code, .ws .bits { font-family: var(--ws-mono); font-weight: 600; }
+.ws-split, .ws-col { min-width: 0; }
+.ws-page { margin-top: 18px; }
+
+/* ─── 4. Components ──────────────────────────────────────────────── */
+
+/* Answer row: <div class="ans"><label>..</label><input data-save> ...</div> */
+.ws .ans { display: flex; align-items: baseline; gap: 8px; margin: 4px 0; }
+.ws .ans label, .ws .tlabel { color: var(--ws-muted); font-size: 15px; white-space: nowrap; }
+.ws .ans input { flex: 1; }
+.ws .ans input.short { flex: 0 0 48px; }
+.ws .tlabel { display: block; margin-top: 6px; }
+
+/* Ruled answer box: <textarea data-save data-lines="N"> (3, 4, 5, or 7 lines in print) */
+.ws textarea {
+  display: block; width: 100%; font: inherit; resize: vertical;
+  border: 1px solid var(--ws-border); border-radius: 4px; padding: 4px 6px; margin-top: 4px;
+  background: linear-gradient(to bottom, transparent 22px, #d5dbe3 22px, #d5dbe3 23px, transparent 23px) 0 0 / 100% 24px repeat-y;
+  background-color: #fff;
+  line-height: 24px; color: var(--ws-text);
+}
+
+/* Multiple choice: <div class="q mcq-q" data-q="11"><p>..</p><ul class="mcq" data-opts="A|B|C|D"></ul></div> */
+.mcq { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
+.mcq label { display: flex; gap: 6px; align-items: baseline; font-size: 15px; line-height: 1.3; }
+.mcq input { margin: 0; flex: 0 0 auto; accent-color: var(--ws-accent); }
+.mcq .k { font-weight: 700; }
+/* A question with code: add code-q, and the code sits left of stacked options. */
+.code-q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+.code-q > p { grid-column: 1 / -1; }
+.code-q > pre.code { margin-top: 2px; }
+.code-q .mcq { grid-template-columns: 1fr; }
+
+/* Short-entry list (ordering, I/O labels): <ul class="order-list"><li><input data-save maxlength="1">text</li> */
+.order-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.order-list.two-col { grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+.order-list li { display: flex; align-items: baseline; gap: 8px; }
+.order-list input { width: 32px; flex: 0 0 auto; text-align: center; }
+
+/* Code block: <pre class="code">; add numbered and wrap lines in <span> for line numbers */
+.ws pre.code { margin: 4px 0; padding: 4px 8px; border: 1px solid var(--ws-border); background: var(--ws-soft); font: 15px/1.35 var(--ws-mono); white-space: pre; overflow-x: auto; }
+.ws pre.numbered { counter-reset: ln; }
+.ws pre.numbered span { counter-increment: ln; }
+.ws pre.numbered span::before { content: counter(ln); display: inline-block; width: 1.6em; color: var(--ws-muted); }
+
+/* Memory table for tracing: <table class="mem" data-mem="key" data-vars="a|b" data-rows="4">,
+   usually beside the code in a .trace-row. margin-right keeps the collapsed outer
+   border inside the column, so it is not cut off at the right edge of the page. */
+.trace-row { display: flex; gap: 12px; align-items: flex-start; }
+.trace-row pre.code { flex: 1 1 auto; min-width: 0; }
+.mem { width: auto; border-collapse: collapse; flex: 0 0 auto; margin: 4px 4px 4px 0; }
+.ws .mem th { text-align: center; font: 600 14px var(--ws-mono); padding: 1px 6px; border: 1.5px solid var(--ws-text); background: var(--ws-soft); }
+.mem td { padding: 0; border: 1px solid var(--ws-rule); border-left: 1.5px solid var(--ws-text); border-right: 1.5px solid var(--ws-text); }
+.mem tr:last-child td { border-bottom: 1.5px solid var(--ws-text); }
+.mem input[type="text"] { width: 64px; height: 26px; border: 0; text-align: center; padding: 0; }
+
+/* Pixel grid: <div class="pixel-grid" data-save-grid="key" data-size="4x4">; click to shade */
+.pixel-grid { --cols: 4; --cell: 30px; display: inline-grid; grid-template-columns: repeat(var(--cols), var(--cell)); grid-auto-rows: var(--cell); border: 1.5px solid var(--ws-text); }
+.pixel-grid button { padding: 0; border: 1px solid var(--ws-rule); border-radius: 0; background: #fff; cursor: pointer; }
+.pixel-grid button.k { background: #1b2330; }
+
+/* Place-value boxes: <div class="pv" data-places="32|16|8|4|2|1"></div> */
+.pv { display: inline-grid; grid-template-columns: repeat(var(--places, 6), 44px); border: 1px solid var(--ws-muted); margin: 4px 0; }
+.pv span { text-align: center; font-size: 14px; border-right: 1px solid var(--ws-border); padding: 1px 0; }
+.pv span.last { border-right: 0; }
+.pv .box { height: 26px; border-top: 1px solid var(--ws-border); }
+
+/* Self-rating table: <table class="ws-rating" data-levels="I got this|With help|Not yet">
+   with <tr class="band"><th>, <tr data-skill="id"><td class="skill">Name<span>detail</span></td>,
+   and <tr class="reflect" data-prompts="key=Label|key=Label"> rows. */
+.ws-rating { width: 100%; border-collapse: collapse; }
+.ws-rating th, .ws-rating td { border: 1px solid var(--ws-border); padding: 8px 10px; vertical-align: middle; }
+.ws-rating thead th { background: var(--ws-soft); font-size: 15px; text-align: center; }
+.ws-rating thead th:first-child { text-align: left; }
+.ws-rating .mark { width: 104px; text-align: center; }
+.ws-rating .mark input { width: 22px; height: 22px; margin: 0; accent-color: var(--ws-accent); cursor: pointer; }
+.ws-rating .skill { font-weight: 600; }
+.ws-rating .skill span { display: block; font-weight: 400; color: var(--ws-muted); font-size: 15px; line-height: 1.35; margin-top: 2px; }
+.ws-rating tr.band th { background: var(--ws-band); color: var(--ws-band-text); text-align: left; font-size: 16px; letter-spacing: 0.02em; }
+.ws-rating tr.reflect td { padding: 10px; background: #fcfdfe; }
+.reflect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+.reflect-grid label { display: flex; flex-direction: column; font-size: 14px; color: var(--ws-muted); font-weight: 600; }
+.reflect-grid input { margin-top: 2px; }
+
+@media (max-width: 640px) {
+  .ws-rating .mark { width: 64px; font-size: 13px; }
+  .reflect-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── 5. Print ───────────────────────────────────────────────────────
+   Letter, 0.4in margins. Each .ws starts a new page; .ws-split prints as
+   two columns; .ws-page starts another page. */
+@media print {
+  @page { size: letter; margin: 0.4in; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 10pt; line-height: 1.25; }
+  .ws-bar, .note, .screen-only { display: none !important; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 16pt; margin-bottom: 3pt; }
+  .intro { font-size: 9pt; margin-bottom: 6pt; }
+  .name-row { margin-bottom: 6pt; }
+  /* "Everything" can print a blank page (a .ws-blank) so a one-page part keeps
+     its own sheet when printed double-sided. Other choices skip it. */
+  .ws-blank { display: block; break-before: page; height: 1px; }
+
+  /* Rating table: a little short of full width, so its collapsed right border prints. */
+  .ws-rating { width: calc(100% - 2pt); }
+  .ws-rating th, .ws-rating td { padding: 2.5pt 6pt; }
+  .ws-rating thead th { font-size: 9pt; }
+  .ws-rating .skill span { font-size: 8.5pt; line-height: 1.2; margin-top: 0; }
+  .ws-rating .mark { width: 0.8in; }
+  .ws-rating .mark input { width: 11pt; height: 11pt; }
+  .ws-rating tr.band th { font-size: 9.5pt; padding-top: 2pt; padding-bottom: 2pt; }
+  .ws-rating tr.reflect td { padding: 3pt 6pt; }
+  .reflect-grid { gap: 0 18pt; }
+  .reflect-grid label { flex-direction: row; align-items: flex-end; gap: 6pt; font-size: 8.5pt; white-space: nowrap; }
+  .reflect-grid input { flex: 1; height: 16pt; margin: 0; }
+  .ws-rating tr, .reflect-grid { break-inside: avoid; }
+
+  .ws { break-before: page; margin: 0; padding: 0; border: 0; font-size: 8.5pt; line-height: 1.2; }
+  .ws:first-child { break-before: auto; }
+  .ws h2 { font-size: 13pt; }
+  .ws .intro { font-size: 8pt; margin-bottom: 4pt; }
+  .ws h3 { font-size: 9pt; margin: 5pt 0 3pt; padding: 1pt 5pt; break-after: avoid; }
+  .ws .q { margin-bottom: 7pt; }
+  .ws .q p { margin-bottom: 1pt; }
+  /* Two columns, split by hand in the markup (.ws-col): the author decides what
+     goes left and right, and a long column continues on the next page. */
+  .ws-split { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.3in; align-items: start; }
+  /* A full-width page in larger type, such as a practice set. */
+  .ws-page { break-before: page; font-size: 11pt; line-height: 1.25; }
+  .ws-page .q { margin-bottom: 12pt; }
+  .ws-page .q p { margin-bottom: 3pt; }
+  .ws .ws-page h3 { font-size: 11pt; padding: 2pt 6pt; }
+
+  .ws .ans { margin: 2pt 0; gap: 4pt; }
+  .ws .ans label, .ws .tlabel { font-size: 8pt; }
+  .ws .tlabel { margin-top: 3pt; }
+  .ws .ans input { height: 13pt; padding: 0 2pt; }
+  /* Writing lines: one ruled line every --rule, drawn with a sized gradient
+     (Chrome prints repeating gradients unevenly). The line sits above the
+     band's bottom edge, so no sliver of it leaks in at the top of the box. */
+  .ws textarea {
+    --rule: 18pt; --lines: 3;
+    resize: none; overflow: hidden; border: 0; border-radius: 0; padding: 0 2pt; margin-top: 1pt;
+    height: calc(var(--rule) * var(--lines)); line-height: var(--rule);
+    background: linear-gradient(to bottom, transparent calc(var(--rule) - 1.5pt), var(--ws-rule) calc(var(--rule) - 1.5pt), var(--ws-rule) calc(var(--rule) - 0.75pt), transparent calc(var(--rule) - 0.75pt)) 0 0 / 100% var(--rule) repeat-y;
+  }
+  .ws textarea[data-lines="2"] { --lines: 2; }
+  .ws textarea[data-lines="4"] { --lines: 4; }
+  .ws textarea[data-lines="5"] { --lines: 5; }
+  .ws textarea[data-lines="6"] { --lines: 6; }
+  .ws textarea[data-lines="7"] { --lines: 7; }
+  .ws textarea[data-lines="8"] { --lines: 8; }
+
+  .mcq { gap: 0 8pt; }
+  .mcq label { font-size: 7.5pt; line-height: 1.15; gap: 3pt; }
+  .mcq input { width: 8pt; height: 8pt; }
+  .ws-page .mcq { gap: 2pt 12pt; }
+  .ws-page .mcq label { font-size: 10pt; line-height: 1.2; }
+  .ws-page .mcq input { width: 10pt; height: 10pt; }
+
+  .order-list { gap: 1pt; }
+  .order-list.two-col { gap: 1pt 12pt; }
+  .order-list input { width: 16pt; height: 12pt; }
+
+  .ws pre.code { font-size: 8.5pt; line-height: 1.25; padding: 2pt 5pt; margin: 2pt 0; overflow: visible; }
+  .ws-page pre.code { font-size: 9.5pt; }
+  .trace-row { gap: 8pt; }
+  .ws .mem th { font-size: 8.5pt; padding: 0 4pt; }
+  .mem { margin-right: 3pt; }
+  .mem input[type="text"] { width: 0.55in; height: 14pt; }
+
+  .pixel-grid { --cell: 0.26in; }
+  .pv { grid-template-columns: repeat(var(--places, 6), 0.42in); margin: 1pt 0; }
+  .pv span { font-size: 7.5pt; }
+  .pv .box { height: 14pt; }
+}

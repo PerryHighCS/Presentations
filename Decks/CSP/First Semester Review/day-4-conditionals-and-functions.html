@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="syncdeck-permalink" content="17m98hy">
+<meta name="syncdeck-projects" content="readability">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Day 4: Conditionals and Functions</title>
+
+<link rel="stylesheet" href="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../Unit 6 - Lists, Loops, and Traversals/lists-magnet.css">
+<link rel="stylesheet" href="review.css">
+
+<style>
+/* ============================================================
+   DECK-SPECIFIC STYLES: Review Day 4, Conditionals and Functions
+   (shared review styles live in review.css; the trace boards come
+   from the Unit 6 engine, lists-magnet.js and lists-magnet.css)
+   ============================================================ */
+.title-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 56px;
+  align-items: center;
+  width: 100%;
+}
+.title-grid .title-h1 { font-size: 88px; line-height: 1.02; }
+.title-sub { margin-top: var(--gap); max-width: 640px; }
+
+/* Trace exercise slides: both prompts share one grid cell and swap with
+   visibility, so the header keeps the taller prompt's height and the board
+   below never moves when the check starts. */
+section[data-trace-exercise] .board-head { display: grid; }
+section[data-trace-exercise] .board-head > .board-prompt { grid-row: 3; grid-column: 1; display: block !important; }
+section[data-trace-exercise] .board-head > .during-check { visibility: hidden; }
+section[data-trace-exercise].is-checking .board-head > .before-check { visibility: hidden; }
+section[data-trace-exercise].is-checking .board-head > .during-check { visibility: visible; }
+
+/* Reserve each board's largest size up front, so nothing grows or shifts
+   while stepping. */
+section[data-trace-board] .board { grid-template-rows: minmax(310px, auto) auto; }
+section[data-trace-board] .mem-panel { min-height: 250px; }
+section[data-trace-board] .con-body { min-height: 52px; }
+/* The branch board has nine code lines and one variable: trade Memory
+   Trace height for Program height. */
+section[data-trace-board="branch"] .mem-panel { min-height: 150px; }
+
+/* Side-by-side code comparisons */
+.code-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg); align-items: start; }
+.code-pair .code-card { margin: 0; }
+.ans-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg); margin-top: var(--gap); align-items: start; }
+.code-card { margin: 0; }
+.ans-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg); margin-top: var(--gap); align-items: start; }
+
+/* Boolean worked examples (slides 4 and 5): one row per expression, with
+   the reduced steps revealed as fragments in fixed-width cells. */
+/* Aligned reduction: each comparison sits in a box, and its value pops up directly above it. */
+.bx-list { display: grid; grid-template-columns: auto auto; gap: 34px 36px; align-items: end; justify-content: start; margin-top: var(--gap); }
+.bx-list.one { grid-template-columns: auto; }
+.bx-label { font-family: var(--font-mono); font-size: 28px; color: var(--text-body); white-space: nowrap; padding-bottom: 6px; }
+.bx { display: flex; align-items: flex-end; gap: 16px; font-family: var(--font-mono); font-size: 30px; color: var(--text); white-space: nowrap; }
+.bx-part { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+.bx-ex { padding: 2px 12px; border: 2px solid var(--teal-border); border-radius: 8px; background: var(--bg-card); }
+.bx-val { font-size: 26px; font-weight: 700; color: var(--yellow); line-height: 1.1; }
+.bx-op { color: var(--teal); padding-bottom: 4px; }
+.bx-res { color: var(--text-body); padding-bottom: 4px; }
+.bx-res b { color: var(--gold); }
+/* Substitution: the variable name fades out and its value fades in, in the same spot. */
+.bx-sub { display: inline-grid; justify-items: center; }
+.bx-sub > * { grid-area: 1 / 1; }
+.bx-sub .n { color: var(--gold); font-weight: 700; }
+.bx-sub .v { transition: opacity 0.3s ease; }
+.bx-sub .n.visible + .v { opacity: 0; }
+.mem-card {
+  display: inline-grid; grid-template-columns: auto auto; gap: 4px 18px;
+  padding: 12px 20px; border: 1px solid var(--teal-border); border-radius: 6px; background: var(--bg-card);
+  font-family: var(--font-mono); font-size: 26px;
+}
+.mem-card .k { color: var(--teal); }
+.mem-card .val { color: var(--gold); font-weight: 700; }
+.mem-card .hdr { grid-column: 1 / -1; font-family: var(--font-body); font-size: 22px; color: var(--text-body); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* AP Pseudocode operator table (slide 7) */
+.op-table { border-collapse: collapse; font-size: 28px; }
+.op-table th, .op-table td { border: 1px solid var(--teal-border); padding: 6px 22px; text-align: center; white-space: nowrap; }
+.op-table th { font-family: var(--font-body); font-size: 24px; color: var(--teal); background: var(--teal-glow); }
+.op-table td { font-family: var(--font-mono); color: var(--text); }
+.op-table td.what { font-family: var(--font-body); font-size: 24px; color: var(--text-body); text-align: left; }
+
+/* Tall pseudocode on slide 13 */
+.tight pre code { line-height: 1.3; }
+
+/* ─── Find the Wrong Condition (slide 20) ─────────────────────────────
+   A tester's app with one hidden condition among four suspects. Every
+   size is fixed, so nothing moves as tests are logged or suspects marked. */
+.wc { display: grid; grid-template-columns: 640px 1fr; gap: 44px; margin-top: var(--gap); align-items: start; }
+.wc-app { border: 1px solid var(--teal-border); border-radius: 8px; background: var(--bg-card); padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.wc-app-title { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--text); }
+.wc-row { display: flex; align-items: center; gap: 10px; }
+.wc-label { font-size: 22px; color: var(--text-body); width: 150px; flex: 0 0 auto; }
+.wc-btn {
+  font-family: var(--font-body); font-size: 24px; font-weight: 600;
+  padding: 6px 14px; min-width: 62px; border-radius: 6px;
+  border: 2px solid var(--teal-border); background: transparent; color: var(--text);
+  cursor: pointer;
+}
+.wc-btn:hover:not(:disabled), .wc-btn:focus-visible { border-color: var(--teal); }
+.wc-btn.on { border-color: var(--teal); background: var(--teal-glow); color: var(--teal); }
+.wc-btn:disabled { cursor: default; color: #9fb3af; border-color: rgba(159,179,175,0.35); }
+.wc-run { border-color: var(--amber); color: var(--amber); }
+.wc-result { font-family: var(--font-mono); font-size: 24px; line-height: 1.5; min-height: 46px; color: var(--text); min-width: 210px; padding: 4px 12px; border-radius: 4px; background: #0b0f0e; border: 1px solid var(--teal-border); }
+.wc-left { font-size: 22px; color: var(--text-body); margin-left: auto; white-space: nowrap; }
+.wc-left b { color: var(--gold); }
+.wc-log { border-collapse: collapse; width: 100%; font-family: var(--font-mono); font-size: 24px; }
+.wc-log th { font-family: var(--font-body); font-size: 22px; color: var(--text-body); font-weight: 600; text-align: left; padding: 2px 10px; border-bottom: 1px solid var(--teal-border); }
+.wc-log td { color: var(--text); padding: 2px 10px; height: 40px; border-bottom: 1px solid rgba(0,201,177,0.12); white-space: nowrap; }
+.wc-log tr.miss td.got { color: var(--amber); font-weight: 700; }
+.wc-log td.empty { color: var(--text-faint); }
+.wc-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.wc-sus { display: grid; grid-template-columns: 36px 1fr auto auto; gap: 12px; align-items: center; padding: 8px 14px; border: 1px solid var(--teal-border); border-radius: 6px; background: var(--bg-card); }
+.wc-sus .key { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--teal); }
+.reveal .wc-sus code { font-family: var(--font-mono); font-size: 24px; color: var(--text); white-space: nowrap; background: none; padding: 0; }
+.reveal .wc-sus.struck code { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--text-faint); }
+.wc-sus.no { border-color: var(--amber); }
+.wc-sus.yes { border-color: var(--green); background: rgba(105,219,124,0.1); }
+.wc-sus .wc-btn { font-size: 22px; padding: 4px 12px; }
+.wc-sus [data-act="strike"] { width: 140px; } /* fits "Bring back", so the row never reflows */
+.reveal p.wc-feedback { margin: 0; min-height: 225px; color: var(--text); }
+.reveal p.wc-feedback.ok { color: var(--green); }
+.reveal p.wc-feedback.bad { color: var(--amber); }
+.wc-foot { display: flex; justify-content: flex-end; }
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- SLIDE 01 · TITLE -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="title-grid">
+          <div>
+            <span class="slide-tag">First Semester Review &middot; Day 4</span>
+            <h1 class="title-h1">Conditionals and Functions</h1>
+            <p class="title-sub">What has to be true for one tap on the Reminder App to work? The tap runs code. Now the code has to <i class="c">decide</i> what to do.</p>
+          </div>
+          <svg class="remindme" width="280" height="394" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen showing its last reminder, Study for the CSP final, with the count 3 between the arrows. A finger tap marks the right arrow.">
+            <rect width="320" height="450" fill="#eb5757"/>
+            <rect width="320" height="40" fill="#a53d3d"/>
+            <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+            <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+            <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+            <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+            <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+            <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+            <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+            <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+            <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+            <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+            <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+            <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+            <circle class="rm-tap" cx="282" cy="330" r="15"/>
+          </svg>
+          <ol class="layer-stack" aria-label="The five review layers. Days 1 to 3 are done, and Day 4, Decisions, is today.">
+            <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer is-today"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:800px;height:800px;right:-220px;top:-200px;background:radial-gradient(circle,rgba(0,201,177,0.09),transparent 68%);"></div>
+      <div class="glow" style="width:400px;height:400px;left:-100px;bottom:-100px;background:radial-gradient(circle,rgba(255,212,59,0.08),transparent 70%);"></div>
+      <aside class="notes">Review Day 4 of 5. Bits, the network, and the program layer are done; today is the decisions inside the code: Boolean expressions, branches, REPEAT UNTIL, and functions. Pairs need a whiteboard and a marker again.</aside>
+    </section>
+
+    <!-- SLIDE 02 · WARMUP -->
+    <section 
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:2:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"You type a domain name such as `code.org` into a browser. What does DNS do?","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"Sends the web page to your browser","isCorrect":false},{"id":"q1b","text":"Splits the page into packets","isCorrect":false},{"id":"q1c","text":"Finds the IP address of the server for that domain name","isCorrect":true},{"id":"q1d","text":"Chooses the route each packet takes","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"What value is stored in `n` after this code runs?\n\n```javascript\nvar n = 4;\nn = n * 3;\nn = n - 5;\n```","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"7","isCorrect":true},{"id":"q2b","text":"12","isCorrect":false},{"id":"q2c","text":"-1","isCorrect":false},{"id":"q2d","text":"4","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"What is the binary equivalent of the value stored in `n` after this code runs?\n\n```javascript\nvar n = 4;\nn = n * 3;\nn = n - 5;\n```","order":2,"responseTimeLimitMs":60000,"options":[{"id":"q3a","text":"110","isCorrect":false},{"id":"q3b","text":"111","isCorrect":true},{"id":"q3c","text":"1011","isCorrect":false},{"id":"q3d","text":"1000","isCorrect":false}]},{"id":"q4","type":"multiple-choice","text":"Which values can `randomNumber(1, 4)` return?","order":3,"responseTimeLimitMs":45000,"options":[{"id":"q4a","text":"1, 2, and 3","isCorrect":false},{"id":"q4b","text":"2 and 3","isCorrect":false},{"id":"q4c","text":"2, 3, and 4","isCorrect":false},{"id":"q4d","text":"1, 2, 3, and 4","isCorrect":true}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Warmup &middot; No Notes</span>
+        <h2 style="margin-bottom:var(--gap);">DNS, a Variable, Binary, and a Random Number</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>You type a domain name such as <i class="s">code.org</i> into a browser. What does <i class="c">DNS</i> do?</p>
+            <p style="margin-top:var(--gap-sm);">What value is stored in <i class="n">n</i> after the code on the right runs?</p>
+            <p style="margin-top:var(--gap-sm);">What is the <i class="c">binary</i> equivalent of the value stored in <i class="n">n</i>?</p>
+            <p style="margin-top:var(--gap-sm);">Which values can <i class="f">randomNumber(1, 4)</i> return?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var n = 4;
+n = n * 3;
+n = n - 5;</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Three to four minutes, from memory first. One item each from Days 1 and 2, and two from Day 3. Answers: DNS finds the IP address of the server for the domain name; n is 7 (4 times 3 is 12, then 12 minus 5); 7 in binary is 111 (4 + 2 + 1); 1, 2, 3, and 4, because both ends are included. Students who answer -1 subtracted 5 from the original 4. The binary question depends on the trace: 110 is 6 and 1000 is 8, so those answers point to an arithmetic slip, and 1011 is 11.</aside>
+    </section>
+
+    <!-- SLIDE 03 · SHOULD THE ARROW DO ANYTHING -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">The Decisions Layer</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Should the Arrow Do Anything?</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">The Reminder App holds <i class="v">3</i> reminders, so <i class="n">reminders.length</i> is <i class="v">3</i>. It is showing the last one, so <i class="n">index</i> is <i class="v">2</i>. <i class="a">Grab a whiteboard and a marker</i> for you and your partner, and predict what a tap on the right arrow does before the answer is shown.</p>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>onEvent("rightButton", "click", function() {
+  if (index &lt; reminders.length - 1) {
+    index = index + 1;
+  }
+  updateScreen();
+});</code></pre></div></div>
+          <div class="grow">
+            <div class="steps" style="margin-top:0;">
+              <p class="fragment fade-up"><i class="a">Reduce, then compare</i>: <i class="v">2 &lt; 3 - 1</i> becomes <i class="v">2 &lt; 2</i>, which is <i class="c">false</i>.</p>
+              <p class="fragment fade-up">The condition is false, so the line inside the <i class="f">if</i> is <i class="a">skipped</i> and <i class="n">index</i> stays <i class="v">2</i>. <i class="f">updateScreen</i> still runs, so the screen shows the same reminder.</p>
+              <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>Nothing changes, and that is correct. A <i class="c">Boolean expression</i> decided that there is no next reminder.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">The hook for the day: tapping the right arrow on the last reminder does nothing, and that is the right behavior. Ask who decided nothing should happen; the answer is the condition. Without the if, index would become 3 and the screen would show undefined (Day 5 comes back to why). This is the List Scrolling Pattern from 6.4. updateScreen is outside the if, so it runs on every tap.</aside>
+    </section>
+
+    <!-- SLIDE 04 · REDUCE, THEN COMPARE -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Boolean Expressions</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Reduce, Then Compare</h2>
+        <p class="lead">A <i class="c">Boolean expression</i> evaluates to <i class="c">true</i> or <i class="c">false</i>. Reduce each side of a comparison to one value, then compare. With <i class="f">&amp;&amp;</i>, <i class="f">||</i>, and <i class="f">!</i>, reduce each comparison first, then combine. <i class="a">Evaluate all three</i> on your whiteboard.</p>
+        <div class="row row-top" style="gap:56px;margin-top:var(--gap);">
+          <div class="mem-card" style="flex:0 0 auto;"><span class="hdr">Memory</span><span class="k">age</span><span class="val">16</span><span class="k">hasPermit</span><span class="val">false</span><span class="k">score</span><span class="val">10</span></div>
+          <div class="bx-list one" style="margin-top:0;">
+            <div class="bx">
+              <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="1">true</span><span class="bx-ex">age &gt;= 16</span></span>
+              <span class="bx-op">&amp;&amp;</span>
+              <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="1">false</span><span class="bx-ex">hasPermit</span></span>
+              <span class="bx-res fragment fade-up" data-fragment-index="2">&rarr; <b>false</b></span>
+            </div>
+            <div class="bx">
+              <span class="bx-op">!(</span>
+              <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="3">false</span><span class="bx-ex">score &lt; 10</span></span>
+              <span class="bx-op">)</span>
+              <span class="bx-res fragment fade-up" data-fragment-index="4">&rarr; !false &rarr; <b>true</b></span>
+            </div>
+            <div class="bx">
+              <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="5">false</span><span class="bx-ex">age &gt; 16</span></span>
+              <span class="bx-op">||</span>
+              <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="5">true</span><span class="bx-ex">score == 10</span></span>
+              <span class="bx-res fragment fade-up" data-fragment-index="6">&rarr; <b>true</b></span>
+            </div>
+          </div>
+        </div>
+        <p class="fragment fade-up" data-fragment-index="7" style="margin-top:var(--gap);"><i class="f">&amp;&amp;</i> is true only when <i class="a">both</i> sides are true. <i class="f">||</i> is true when <i class="a">at least one</i> side is true. <i class="f">!</i> flips true and false.</p>
+      </div>
+      <aside class="notes">Callback: "Reduce, Then Compare" and the AND, OR, and NOT truth tables from 4.5. Give pairs a minute before each reveal. The second one is the trap: 10 &lt; 10 is false, because 10 is not less than itself, and ! flips it to true. In the third, age &gt; 16 is false for 16, but OR needs only one true side.</aside>
+    </section>
+
+    <!-- SLIDE 05 · TEST THE BOUNDARY -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Boundary Values</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Test the Boundary</h2>
+        <p class="lead">A greenhouse app warns when this condition is true. <i class="a">Evaluate it</i> for each temperature.</p>
+        <div class="code-card" style="margin-top:var(--gap);flex-shrink:0;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>temp &lt; 40 || temp &gt; 90</code></pre></div></div>
+        <div class="bx-list" style="row-gap:30px;">
+          <span class="bx-label">temp = 40</span>
+          <div class="bx">
+            <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="2">false</span><span class="bx-ex"><span class="bx-sub"><span class="n fragment fade-in" data-fragment-index="1">40</span><span class="v">temp</span></span> &lt; 40</span></span>
+            <span class="bx-op">||</span>
+            <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="2">false</span><span class="bx-ex"><span class="bx-sub"><span class="n fragment fade-in" data-fragment-index="1">40</span><span class="v">temp</span></span> &gt; 90</span></span>
+            <span class="bx-res fragment fade-up" data-fragment-index="3">&rarr; <b>false</b></span>
+          </div>
+          <span class="bx-label">temp = 75</span>
+          <div class="bx">
+            <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="5">false</span><span class="bx-ex"><span class="bx-sub"><span class="n fragment fade-in" data-fragment-index="4">75</span><span class="v">temp</span></span> &lt; 40</span></span>
+            <span class="bx-op">||</span>
+            <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="5">false</span><span class="bx-ex"><span class="bx-sub"><span class="n fragment fade-in" data-fragment-index="4">75</span><span class="v">temp</span></span> &gt; 90</span></span>
+            <span class="bx-res fragment fade-up" data-fragment-index="6">&rarr; <b>false</b></span>
+          </div>
+          <span class="bx-label">temp = 91</span>
+          <div class="bx">
+            <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="8">false</span><span class="bx-ex"><span class="bx-sub"><span class="n fragment fade-in" data-fragment-index="7">91</span><span class="v">temp</span></span> &lt; 40</span></span>
+            <span class="bx-op">||</span>
+            <span class="bx-part"><span class="bx-val fragment fade-up" data-fragment-index="8">true</span><span class="bx-ex"><span class="bx-sub"><span class="n fragment fade-in" data-fragment-index="7">91</span><span class="v">temp</span></span> &gt; 90</span></span>
+            <span class="bx-res fragment fade-up" data-fragment-index="9">&rarr; <b>true</b></span>
+          </div>
+        </div>
+        <p class="fragment fade-up" data-fragment-index="10" style="margin-top:var(--gap);">The test at <i class="v">40</i> is the most important because it is the <i class="c">boundary value</i>, the edge of the safe range. At 40, <i class="f">temp &lt; 40</i> is false, but <i class="f">temp &lt;= 40</i> would be true. Only a test at 40 can show which one the code uses. Testing 75 and 91 gives the same results either way.</p>
+      </div>
+      <aside class="notes">Each row takes three clicks: the value replaces temp, then each comparison shows true or false, then the OR result. Callbacks: "Testing the Boundary" with the movie times in 4.5, and the Water Park Ride in 4.6. The 75 test is in the safe range, so no warning. A tester who tries only 75 and 91 never finds out whether 40 itself should warn. The same idea drives the troubleshooting activity later today.</aside>
+    </section>
+
+    <!-- SLIDE 06 · CHECK: BOOLEANS -->
+    <section 
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:6:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"`age` is 16 and `hasPermit` is `false`. What does this expression evaluate to?\n\n```javascript\nage >= 16 &amp;&amp; hasPermit\n```","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"true","isCorrect":false},{"id":"q1b","text":"false","isCorrect":true},{"id":"q1c","text":"16","isCorrect":false},{"id":"q1d","text":"Nothing, because a number and a Boolean cannot be combined","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"`score` is 10. What does this expression evaluate to?\n\n```javascript\n!(score < 10)\n```","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"false","isCorrect":false},{"id":"q2b","text":"10","isCorrect":false},{"id":"q2c","text":"Nothing, because ! only works on true","isCorrect":false},{"id":"q2d","text":"true","isCorrect":true}]},{"id":"q3","type":"multiple-choice","text":"`temp` is 90. What does this expression evaluate to?\n\n```javascript\ntemp < 40 || temp > 90\n```","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"false","isCorrect":true},{"id":"q3b","text":"true","isCorrect":false},{"id":"q3c","text":"90","isCorrect":false},{"id":"q3d","text":"It depends on which side is checked first","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Evaluate the Expressions</h2>
+        <div class="prompt-box">
+          <p><i class="n">age</i> is <i class="v">16</i> and <i class="n">hasPermit</i> is <i class="c">false</i>. What does <i class="n">age &gt;= 16 &amp;&amp; hasPermit</i> evaluate to?</p>
+          <p style="margin-top:var(--gap-sm);"><i class="n">score</i> is <i class="v">10</i>. What does <i class="n">!(score &lt; 10)</i> evaluate to?</p>
+          <p style="margin-top:var(--gap-sm);"><i class="n">temp</i> is <i class="v">90</i>. What does <i class="n">temp &lt; 40 || temp &gt; 90</i> evaluate to?</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: false (AND needs both sides true); true (10 &lt; 10 is false, and ! flips it); false (90 is not greater than 90, and 90 is not less than 40). The third is another boundary value.</aside>
+    </section>
+
+    <!-- SLIDE 07 · ON THE EXAM: COMPARISONS AND LOGIC -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">On the Exam</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Comparisons and Logic in AP Pseudocode</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">The exam writes the same ideas with different symbols. The biggest change: in AP Pseudocode, <i class="f">=</i> <i class="a">compares</i>, and <i class="f">&larr;</i> assigns.</p>
+        <div class="row row-top" style="gap:56px;">
+          <table class="op-table" aria-label="App Lab operators and their AP Pseudocode forms">
+            <tr><th>App Lab</th><th>AP Pseudocode</th><th>Meaning</th></tr>
+            <tr><td>==</td><td>=</td><td class="what">is equal to</td></tr>
+            <tr><td>!=</td><td>&ne;</td><td class="what">is not equal to</td></tr>
+            <tr><td>&gt;=</td><td>&ge;</td><td class="what">is at least</td></tr>
+            <tr><td>&amp;&amp;</td><td>AND</td><td class="what">both are true</td></tr>
+            <tr><td>||</td><td>OR</td><td class="what">at least one is true</td></tr>
+            <tr><td>!</td><td>NOT</td><td class="what">flips true and false</td></tr>
+            <tr><td>%</td><td>MOD</td><td class="what">the remainder</td></tr>
+          </table>
+          <div class="grow">
+            <p><i class="a">Evaluate</i> this for <i class="n">x</i> = <i class="v">8</i>:</p>
+            <div class="code-card accent" style="margin-top:var(--gap-sm);display:inline-block;"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>(x MOD 2 = 0) AND (x &gt; 5)</code></pre></div></div>
+            <div class="steps">
+              <p class="fragment fade-up"><i class="v">8 MOD 2</i> is <i class="v">0</i>, because 8 divides by 2 with nothing left over.</p>
+              <p class="fragment fade-up"><i class="v">(0 = 0) AND (8 &gt; 5)</i> is <i class="c">true</i> AND <i class="c">true</i>, which is <i class="c">true</i>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Callback: MOD from the Lemon Squeeze app in 4.6 (score % 2 == 0 for even numbers). The exam reference sheet lists every operator in this table, and students have it during the test. The = sign is the most common trap: in App Lab it assigns, and in AP Pseudocode it compares. x MOD 2 = 0 is the even-number test.</aside>
+    </section>
+
+    <!-- SLIDE 08 · ROUND 1: REPEAT UNTIL -->
+    <section data-trace-board="until" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 1</span>
+          <h2>Repeat Until the Counter Reads 3</h2>
+          <p class="board-prompt before-check">A user keeps tapping the right arrow until the counter reads 3. Trace this AP Pseudocode with a column for <i class="n">index</i>, and check the condition before each pass.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. The loop keeps going while the condition is false and stops as soon as it is true.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: index is 0, 1, 2, 3; the condition is checked four times (false, false, false, true); the body runs three times; DISPLAY shows 3. This is the first time the review covers REPEAT UNTIL, placed right after Boolean expressions because its stopping condition is one. It appears in AP Pseudocode only, the way the exam shows it, because App Lab while loops have not been taught. The trap to name: REPEAT UNTIL stops when the condition becomes true, the opposite of keeping going while it is true.</aside>
+    </section>
+
+    <!-- SLIDE 09 · DOES THIS LOOP EVER STOP -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Loops</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Does This Loop Ever Stop?</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">For each loop, <i class="a">write</i> how many times the body runs and what is displayed.</p>
+        <div class="code-pair">
+          <div class="code-card accent"><div class="code-hdr"><span class="clang">Loop A</span></div><div class="code-body"><pre><code data-hl>count ← 1
+REPEAT UNTIL (count = 10)
+{
+   count ← count + 2
+}
+DISPLAY(count)</code></pre></div></div>
+          <div class="code-card accent"><div class="code-hdr"><span class="clang">Loop B</span></div><div class="code-body"><pre><code data-hl>count ← 12
+REPEAT UNTIL (count &gt; 10)
+{
+   count ← count + 2
+}
+DISPLAY(count)</code></pre></div></div>
+        </div>
+        <div class="ans-pair">
+            <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>Loop A: <i class="n">count</i> goes 1, 3, 5, 7, 9, 11, and so on. It never equals <i class="v">10</i>, so this is an <i class="c">infinite loop</i>, and nothing is displayed.</p></div>
+            <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>Loop B: the condition is already true, so the body runs <i class="v">0</i> times, and <i class="v">12</i> is displayed.</p></div>
+        </div>
+      </div>
+      <aside class="notes">Two traps from the narrative. Loop A skips over its target, so the condition is never true; changing = 10 to &ge; 10 would stop it at 11. Loop B shows that REPEAT UNTIL checks first, so the body can run zero times. Ask pairs how to fix Loop A before revealing.</aside>
+    </section>
+
+    <!-- SLIDE 10 · CHECK: LOOPS AND MOD -->
+    <section 
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:10:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\nn ← 10\nREPEAT UNTIL (n < 3)\n{\n   n ← n - 4\n}\nDISPLAY(n)\n```","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"6","isCorrect":false},{"id":"q1b","text":"-2","isCorrect":false},{"id":"q1c","text":"The loop never stops","isCorrect":false},{"id":"q1d","text":"2","isCorrect":true}]},{"id":"q2","type":"multiple-choice","text":"How many times does the body of this loop run?\n\n```\nx ← 5\nREPEAT UNTIL (x > 3)\n{\n   x ← x + 1\n}\n```","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"1","isCorrect":false},{"id":"q2b","text":"2","isCorrect":false},{"id":"q2c","text":"0","isCorrect":true},{"id":"q2d","text":"The loop never stops","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"In AP Pseudocode, what does `17 MOD 5` evaluate to?","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"3","isCorrect":false},{"id":"q3b","text":"2","isCorrect":true},{"id":"q3c","text":"3.4","isCorrect":false},{"id":"q3d","text":"15","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Loops and MOD</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>What is displayed when the AP Pseudocode on the right runs?</p>
+            <p style="margin-top:var(--gap-sm);">How many times does the body of a loop run if it starts with <i class="n">x &larr; 5</i> and checks <i class="n">REPEAT UNTIL (x &gt; 3)</i>?</p>
+            <p style="margin-top:var(--gap-sm);">What does <i class="n">17 MOD 5</i> evaluate to?</p>
+          </div>
+          <div class="code-card accent" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>n ← 10
+REPEAT UNTIL (n &lt; 3)
+{
+   n ← n - 4
+}
+DISPLAY(n)</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: 2 (n goes 10, 6, 2, and 2 &lt; 3 stops the loop); 0 times, because 5 &gt; 3 is already true; 2, because 17 divided by 5 is 3 with 2 left over. Students who answer -2 ran the body once more after the condition was true.</aside>
+    </section>
+
+    <!-- SLIDE 11 · ROUND 2: WHICH BRANCH RUNS -->
+    <section data-trace-board="branch" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 2</span>
+          <h2>Which Branch Runs?</h2>
+          <p class="board-prompt before-check">Swap roles and trace this program. Write which conditions are checked and which lines are skipped, not just the output. Then trace it again starting from <i class="v">90</i> and from <i class="v">69</i>.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. The chain checks its conditions in order and runs only the first branch whose condition is true.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: from 70, the first condition is false, the second is true (70 &gt;= 70, the boundary), so score becomes 75 and the else branch is skipped; the console shows 75. From 90 the first branch runs (100) and the rest are skipped, even though 90 &gt;= 70 is also true. From 69 both conditions are false, so the else branch runs (89). Callback: Lemon Squeeze and "Most Specific Case First" from 4.6.</aside>
+    </section>
+
+    <!-- SLIDE 12 · SEPARATE IF OR ELSE IF -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Contrast</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Separate if or else if?</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">The programs differ in one word. <i class="a">Predict both outputs</i> before the answers are shown.</p>
+        <div class="code-pair">
+          <div class="code-card"><div class="code-hdr"><span class="clang">Two separate if statements</span></div><div class="code-body"><pre><code data-hl>var x = 5;
+if (x &gt;= 5) {
+  x = x + 3;
+}
+if (x &gt;= 8) {
+  x = x * 2;
+}
+console.log(x);</code></pre></div></div>
+          <div class="code-card"><div class="code-hdr"><span class="clang">One if / else if chain</span></div><div class="code-body"><pre><code data-hl>var x = 5;
+if (x &gt;= 5) {
+  x = x + 3;
+} else if (x &gt;= 8) {
+  x = x * 2;
+}
+console.log(x);</code></pre></div></div>
+        </div>
+        <div class="ans-pair">
+            <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="v">16</i>. Both conditions are checked. After the first, <i class="n">x</i> is <i class="v">8</i>, so the second is true too.</p></div>
+            <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="v">8</i>. The first branch ran, so the <i class="f">else if</i> condition is <i class="a">never checked</i>.</p></div>
+        </div>
+      </div>
+      <aside class="notes">The centerpiece contrast from the plan. The misconception to name: "an else if checks every condition." It does not: a chain runs at most one branch, and once a branch runs, the rest of the chain is skipped. Separate if statements are independent, so each one checks its own condition with the current value of x.</aside>
+    </section>
+
+    <!-- SLIDE 13 · ON THE EXAM: NO ELSE IF -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">On the Exam</span>
+        <h2 style="margin-bottom:var(--gap-sm);">AP Pseudocode Has No ELSE IF</h2>
+        <div class="row row-top" style="gap:56px;">
+          <div class="code-card accent tight" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>IF (score ≥ 90)
+{
+   score ← score + 10
+}
+ELSE
+{
+   IF (score ≥ 70)
+   {
+      score ← score + 5
+   }
+   ELSE
+   {
+      score ← score + 20
+   }
+}</code></pre></div></div>
+          <div class="grow">
+            <p>This is the <i class="f">if</i>, <i class="f">else if</i>, <i class="f">else</i> chain from the score trace, with one change: AP Pseudocode has no <i class="f">ELSE IF</i> keyword, so the second <i class="f">IF</i> sits <i class="a">inside</i> the first one&rsquo;s <i class="f">ELSE</i>.</p>
+            <div class="steps">
+              <p class="fragment fade-up">The inner <i class="f">IF</i> is checked <i class="a">only</i> when the outer condition is false, exactly like an <i class="f">else if</i>.</p>
+              <p class="fragment fade-up">So the same rule holds: <i class="c">at most one branch</i> runs. With <i class="n">score</i> = <i class="v">70</i>, the result is still <i class="v">75</i>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">From the AP Pseudocode strand: there is no else if keyword on the reference sheet, so a chain is written as nested IF and ELSE blocks. Point at the braces: the inner IF and its ELSE both live inside the outer ELSE. Ask what score 90 would give (100) and why the inner IF is never reached.</aside>
+    </section>
+
+    <!-- SLIDE 14 · CHECK: BRANCHES -->
+    <section 
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:14:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar y = 4;\nif (y > 3) {\n  y = y + 2;\n}\nif (y > 5) {\n  y = y * 10;\n}\nconsole.log(y);\n```","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"6","isCorrect":false},{"id":"q1b","text":"40","isCorrect":false},{"id":"q1c","text":"4","isCorrect":false},{"id":"q1d","text":"60","isCorrect":true}]},{"id":"q2","type":"multiple-choice","text":"The second `if` is now an `else if`. What does the console show?\n\n```javascript\nvar y = 4;\nif (y > 3) {\n  y = y + 2;\n} else if (y > 5) {\n  y = y * 10;\n}\nconsole.log(y);\n```","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"60","isCorrect":false},{"id":"q2b","text":"6","isCorrect":true},{"id":"q2c","text":"40","isCorrect":false},{"id":"q2d","text":"10","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"`temperature` is 95. What does this code show?\n\n```javascript\nif (temperature > 60) {\n  console.log(\"It&#39;s cool\");\n} else if (temperature > 70) {\n  console.log(\"It&#39;s warm\");\n} else if (temperature > 80) {\n  console.log(\"It&#39;s hot\");\n} else {\n  console.log(\"It&#39;s very hot\");\n}\n```","order":2,"responseTimeLimitMs":60000,"options":[{"id":"q3a","text":"It&#39;s very hot","isCorrect":false},{"id":"q3b","text":"It&#39;s hot","isCorrect":false},{"id":"q3c","text":"It&#39;s cool","isCorrect":true},{"id":"q3d","text":"Nothing is shown","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Which Branches Run?</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>What does the console show after the code on the right runs?</p>
+            <p style="margin-top:var(--gap-sm);">What does it show if the second <i class="f">if</i> becomes an <i class="f">else if</i>?</p>
+            <p style="margin-top:var(--gap-sm);">An <i class="f">if</i> / <i class="f">else if</i> chain checks <i class="n">temperature &gt; 60</i>, then <i class="n">&gt; 70</i>, then <i class="n">&gt; 80</i>. Which message shows for <i class="v">95</i>?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var y = 4;
+if (y &gt; 3) {
+  y = y + 2;
+}
+if (y &gt; 5) {
+  y = y * 10;
+}
+console.log(y);</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: 60 (y becomes 6, and 6 &gt; 5 is true); 6 (the first branch ran, so the else if is skipped); "It's cool," because 95 &gt; 60 is true and the chain stops at the first true condition. The third is the 4.6 "Most Specific Case First" example: the most specific test (&gt; 80) has to come first.</aside>
+    </section>
+
+    <!-- SLIDE 15 · WHY PUT IT IN A FUNCTION -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Functions</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Why Put It in a Function?</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div style="flex:0 0 auto;">
+          <div class="code-card"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>onEvent("leftButton", "click", function() {
+  if (index &gt; 0) { index = index - 1; }
+  updateScreen();
+});
+onEvent("rightButton", "click", function() {
+  if (index &lt; reminders.length - 1) { index = index + 1; }
+  updateScreen();
+});
+function updateScreen() {
+  setText("reminderOutput", reminders[index]);
+}</code></pre></div></div>
+          <p class="mantra fragment fade-up" style="margin-top:var(--gap);">Defining is not calling.</p>
+          </div>
+          <div class="grow">
+            <p>Every button calls <i class="f">updateScreen</i>. <i class="a">With your partner</i>: how many times is it <i class="c">defined</i>, and how many places <i class="c">call</i> it?</p>
+            <div class="steps">
+              <p class="fragment fade-up">It is defined <i class="v">once</i> and called from <i class="v">two</i> places.</p>
+              <p class="fragment fade-up">Change <i class="a">one</i> function, and every button gets the change, like a song&rsquo;s chorus.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Callbacks: the song lyrics and chorus from 4.9, and the updateScreen pattern from 4.9 and 4.11. The definition on lines 9 to 11 does not run anything by itself; the body runs each time a line calls updateScreen(). The handlers are written on one line each to fit the slide; the 6.4 pattern spreads them over three lines.</aside>
+    </section>
+
+    <!-- SLIDE 16 · ROUND 3: FUNCTION CALLS -->
+    <section data-trace-board="calls" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 3</span>
+          <h2>Trace the Function Calls</h2>
+          <p class="board-prompt before-check">Swap roles. The parameter <i class="n">points</i> is a variable that gets the argument&rsquo;s value at each call, so give it its own column next to <i class="n">score</i>.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. A call gives the parameter a value, runs the body, and returns to the line after the call.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: the definition on lines 2 to 4 does not run its body; the first call sets points to 3 and score to 3; the second call sets points to 5 and score to 8; the console shows 8. Students who say 5 replaced score with points instead of adding. Callback: functions with parameters in 3.12.</aside>
+    </section>
+
+    <!-- SLIDE 17 · ON THE EXAM: PROCEDURE -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">On the Exam &middot; Pairs</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Functions Are Procedures</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">On the exam a function is a <i class="f">PROCEDURE</i>. Calls work the same way: each parameter gets the value of its argument.</p>
+        <div class="code-pair">
+          <div class="code-card"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>function double(n) {
+  console.log(n * 2);
+}
+double(4);
+double(7);</code></pre></div></div>
+          <div class="code-card accent"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>PROCEDURE double(n)
+{
+   DISPLAY(n * 2)
+}
+double(4)
+double(7)</code></pre></div></div>
+        </div>
+        <div class="steps">
+          <p><i class="a">Write</i> what each version displays.</p>
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="v">8</i>, then <i class="v">14</i>. In the first call <i class="n">n</i> gets <i class="v">4</i>; in the second it gets <i class="v">7</i>.</p></div>
+        </div>
+      </div>
+      <aside class="notes">From the AP Pseudocode strand. PROCEDURE replaces function, braces sit on their own lines, and there is no semicolon. The exam also has procedures that RETURN a value; this review does not cover RETURN, because it was not part of Units 3 to 6.</aside>
+    </section>
+
+    <!-- SLIDE 18 · CHECK: FUNCTIONS -->
+    <section 
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:18:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar total = 1;\nfunction grow(amount) {\n  total = total * amount;\n}\ngrow(3);\ngrow(2);\nconsole.log(total);\n```","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"5","isCorrect":false},{"id":"q1b","text":"3","isCorrect":false},{"id":"q1c","text":"6","isCorrect":true},{"id":"q1d","text":"9","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\nPROCEDURE show(n)\n{\n   DISPLAY(n + 1)\n}\nshow(4)\nshow(9)\n```","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"5 then 10","isCorrect":true},{"id":"q2b","text":"4 then 9","isCorrect":false},{"id":"q2c","text":"10","isCorrect":false},{"id":"q2d","text":"Nothing, because the procedure is only defined","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Trace the Calls</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>What does the console show after the code on the right runs?</p>
+            <p style="margin-top:var(--gap-sm);">A procedure <i class="f">show(n)</i> displays <i class="n">n + 1</i>. The program calls <i class="f">show(4)</i> and then <i class="f">show(9)</i>. What is displayed?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var total = 1;
+function grow(amount) {
+  total = total * amount;
+}
+grow(3);
+grow(2);
+console.log(total);</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: 6 (total is 1, then 3, then 6); 5 then 10. Students who answer 5 for the first added the arguments; students who choose "nothing, because the procedure is only defined" missed the two calls.</aside>
+    </section>
+
+    <!-- SLIDE 19 · A TESTER'S REPORT -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Troubleshooting</span>
+        <h2 style="margin-bottom:var(--gap-sm);">A Tester&rsquo;s Report</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div style="flex:0 0 auto;">
+            <div class="code-card"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>function updateScreen() {
+  if ( ? ) {
+    setText("resultLabel", "Eligible");
+  } else {
+    setText("resultLabel", "Not eligible");
+  }
+}</code></pre></div></div>
+            <p style="margin-top:var(--gap-sm);font-size:var(--small);">The variables <i class="n">age</i> and <i class="n">hasPermit</i> hold the user&rsquo;s answers.</p>
+          </div>
+          <div class="grow">
+            <p>A sign-up app for a driving class is supposed to say <i class="s">Eligible</i> when the user is <i class="a">16 or older and has a permit</i>.</p>
+            <div class="prompt-box" style="margin-top:var(--gap-sm);"><p><i class="a">Tester:</i> &ldquo;I entered age <i class="v">16</i> and said I have a permit. The app said <i class="s">Not eligible</i>.&rdquo;</p></div>
+            <p style="margin-top:var(--gap-sm);">The app uses one of these four conditions. <i class="a">Check</i>: does each one fit the report?</p>
+            <p style="margin-top:var(--gap-sm);font-family:var(--font-mono);font-size:var(--code);color:var(--text);line-height:1.6;">A&nbsp; age &gt; 16 &amp;&amp; hasPermit<br>B&nbsp; age &gt;= 18 &amp;&amp; hasPermit<br>C&nbsp; age &gt;= 16 &amp;&amp; !hasPermit<br>D&nbsp; age &lt; 16 &amp;&amp; hasPermit</p>
+          </div>
+        </div>
+        <p class="fragment fade-up" style="margin-top:var(--gap);">All four fit, so one test cannot tell them apart. <i class="a">Be a useful tester</i>: try the edges, such as 15, 16, and 17, and both permit answers.</p>
+      </div>
+      <aside class="notes">The briefing for the next slide, a troubleshooting moment built on the Decision Maker app from 4.12. Callback: "Be a Useful Tester" from 4.12 part 3. Every suspect rejects age 16 with a permit, so the report alone cannot decide. Give pairs a minute to confirm that before revealing. The rule is a fictional app rule, not actual law.</aside>
+    </section>
+
+    <!-- SLIDE 20 · FIND THE WRONG CONDITION -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Troubleshooting</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Find the Wrong Condition</h2>
+        <p class="lead">Run tests, <i class="a">rule out</i> each suspect your evidence clears, then <i class="a">choose</i> the condition the app really uses. You have <i class="v">4</i> tests.</p>
+        <div class="wc" data-prevent-swipe>
+          <div class="wc-app">
+            <div class="wc-app-title">Driving Class Sign-Up</div>
+            <div class="wc-row"><span class="wc-label">Age</span><button type="button" class="wc-btn" data-age="14">14</button><button type="button" class="wc-btn" data-age="15">15</button><button type="button" class="wc-btn" data-age="16">16</button><button type="button" class="wc-btn" data-age="17">17</button><button type="button" class="wc-btn" data-age="18">18</button></div>
+            <div class="wc-row"><span class="wc-label">Has a permit</span><button type="button" class="wc-btn" data-permit="1">Yes</button><button type="button" class="wc-btn" data-permit="0">No</button></div>
+            <div class="wc-row"><button type="button" class="wc-btn wc-run" data-act="run">Check</button><span class="wc-result" aria-live="polite"></span><span class="wc-left">Tests left: <b></b></span></div>
+            <table class="wc-log" aria-label="Test log">
+              <thead><tr><th>Age</th><th>Permit</th><th>Should say</th><th>App says</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="wc-foot"><button type="button" class="wc-btn" data-act="new">New app</button></div>
+          </div>
+          <div class="wc-side">
+            <div class="wc-sus" data-sus="gt"><span class="key">A</span><code>age &gt; 16 &amp;&amp; hasPermit</code><button type="button" class="wc-btn" data-act="strike">Rule out</button><button type="button" class="wc-btn" data-act="choose">Choose</button></div>
+            <div class="wc-sus" data-sus="18"><span class="key">B</span><code>age &gt;= 18 &amp;&amp; hasPermit</code><button type="button" class="wc-btn" data-act="strike">Rule out</button><button type="button" class="wc-btn" data-act="choose">Choose</button></div>
+            <div class="wc-sus" data-sus="not"><span class="key">C</span><code>age &gt;= 16 &amp;&amp; !hasPermit</code><button type="button" class="wc-btn" data-act="strike">Rule out</button><button type="button" class="wc-btn" data-act="choose">Choose</button></div>
+            <div class="wc-sus" data-sus="lt"><span class="key">D</span><code>age &lt; 16 &amp;&amp; hasPermit</code><button type="button" class="wc-btn" data-act="strike">Rule out</button><button type="button" class="wc-btn" data-act="choose">Choose</button></div>
+            <p class="wc-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Each copy of the app hides one of the four conditions, dealt from a shuffled deck, so New app shows each one before any repeats and different pairs usually have different bugs. Pick an age and a permit answer, then Check runs one test; the log shows what the app should say and what it says, with mismatches in amber. Strong tests: 17 with a permit clears or convicts A (only A says Eligible), 18 with a permit does the same for B, 16 without a permit for C, and 15 with a permit for D. Three well-chosen tests always decide it; the fourth is slack. Rule out marks a suspect; when a pair chooses the right one, the feedback says which of their rule-outs their own tests support. Ask a pair that finished quickly to explain which test convicted the suspect, then name the fix (for A, change &gt; to &gt;=).</aside>
+    </section>
+
+    <!-- SLIDE 21 · MISTAKES TO AVOID -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Before You Practice</span>
+        <h2 style="margin-bottom:var(--gap);">Five Mistakes to Avoid</h2>
+        <ul class="bullets">
+          <li><i class="f">&amp;&amp;</i> needs <i class="c">both</i> sides true, and <i class="f">||</i> needs <i class="c">at least one</i>. Reduce each comparison before you combine.</li>
+          <li><i class="f">&gt;</i> and <i class="f">&gt;=</i> differ only at the <i class="c">boundary value</i>, so always test it.</li>
+          <li>An <i class="f">if</i> / <i class="f">else if</i> chain runs <i class="c">at most one branch</i>. Separate <i class="f">if</i> statements each check their own condition.</li>
+          <li><i class="f">REPEAT UNTIL</i> stops when its condition becomes <i class="c">true</i>, and it can run <i class="c">zero times</i>.</li>
+          <li>Defining a function does not run it. Each <i class="c">call</i> gives the parameters new values and runs the body.</li>
+        </ul>
+      </div>
+      <aside class="notes">Thirty-second recap of the day's misconceptions before independent work. If the exit ticket shows trouble with one of these, open Day 5's warmup with it.</aside>
+    </section>
+
+    <!-- SLIDE 22 · INDEPENDENT PRACTICE -->
+    <section 
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:22:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"`a` is 3 and `b` is 1. What does this expression evaluate to?\n\n```javascript\n(a > 5) || (b < 2)\n```","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"false","isCorrect":false},{"id":"q1b","text":"3","isCorrect":false},{"id":"q1c","text":"true","isCorrect":true},{"id":"q1d","text":"Nothing, because a and b are compared to different numbers","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"`x` is 9. What does this AP Pseudocode expression evaluate to?\n\n```\n(x MOD 3 = 0) AND (x ≠ 9)\n```","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"false","isCorrect":true},{"id":"q2b","text":"true","isCorrect":false},{"id":"q2c","text":"0","isCorrect":false},{"id":"q2d","text":"9","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar points = 45;\nif (points >= 50) {\n  console.log(\"Gold\");\n} else if (points >= 40) {\n  console.log(\"Silver\");\n} else {\n  console.log(\"Bronze\");\n}\n```","order":2,"responseTimeLimitMs":60000,"options":[{"id":"q3a","text":"Gold","isCorrect":false},{"id":"q3b","text":"Bronze","isCorrect":false},{"id":"q3c","text":"Silver and Bronze","isCorrect":false},{"id":"q3d","text":"Silver","isCorrect":true}]},{"id":"q4","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar n = 10;\nif (n > 5) {\n  n = n - 5;\n}\nif (n < 8) {\n  n = n * 2;\n}\nconsole.log(n);\n```","order":3,"responseTimeLimitMs":75000,"options":[{"id":"q4a","text":"5","isCorrect":false},{"id":"q4b","text":"10","isCorrect":true},{"id":"q4c","text":"20","isCorrect":false},{"id":"q4d","text":"15","isCorrect":false}]},{"id":"q5","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\nx ← 7\nIF (x > 10)\n{\n   DISPLAY(\"big\")\n}\nELSE\n{\n   IF (x > 5)\n   {\n      DISPLAY(\"medium\")\n   }\n   ELSE\n   {\n      DISPLAY(\"small\")\n   }\n}\n```","order":4,"responseTimeLimitMs":75000,"options":[{"id":"q5a","text":"big","isCorrect":false},{"id":"q5b","text":"small","isCorrect":false},{"id":"q5c","text":"medium","isCorrect":true},{"id":"q5d","text":"medium then small","isCorrect":false}]},{"id":"q6","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\nk ← 1\nREPEAT UNTIL (k > 20)\n{\n   k ← k * 3\n}\nDISPLAY(k)\n```","order":5,"responseTimeLimitMs":75000,"options":[{"id":"q6a","text":"27","isCorrect":true},{"id":"q6b","text":"9","isCorrect":false},{"id":"q6c","text":"20","isCorrect":false},{"id":"q6d","text":"The loop never stops","isCorrect":false}]},{"id":"q7","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar count = 2;\nfunction addTwice(n) {\n  count = count + n;\n  count = count + n;\n}\naddTwice(3);\nconsole.log(count);\n```","order":6,"responseTimeLimitMs":75000,"options":[{"id":"q7a","text":"5","isCorrect":false},{"id":"q7b","text":"6","isCorrect":false},{"id":"q7c","text":"2","isCorrect":false},{"id":"q7d","text":"8","isCorrect":true}]},{"id":"q8","type":"multiple-choice","text":"An app should show Pass when `score` is 70 or more. The code checks `score > 70`. Which test score shows the bug?","order":7,"responseTimeLimitMs":45000,"options":[{"id":"q8a","text":"69","isCorrect":false},{"id":"q8b","text":"70","isCorrect":true},{"id":"q8c","text":"71","isCorrect":false},{"id":"q8d","text":"100","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Independent Practice</span>
+        <h2 style="margin-bottom:var(--gap);">On Your Own</h2>
+        <div class="prompt-box">
+          <p>Answer the <i class="v">8</i> questions on your own, <i class="a">without a partner</i>. Trace the code on scratch paper with a column for each variable, and write which branches run.</p>
+          <p style="margin-top:var(--gap-sm);">If devices are not in use, answer <i class="a">Section F</i> of the worksheet instead. It has the same questions.</p>
+        </div>
+      </div>
+      <aside class="notes">Twelve minutes, exam conditions. Answers: (1) true; (2) false (9 MOD 3 = 0 is true, but x &ne; 9 is false); (3) Silver; (4) 10 (n becomes 5, and 5 &lt; 8 doubles it); (5) medium; (6) 27 (k goes 1, 3, 9, 27); (7) 8; (8) 70, the boundary. Questions 2, 5, and 6 are AP Pseudocode only. Look for clusters: 5 on question 4 means students stopped after the first if; "Silver and Bronze" on question 3 means they think a chain can run two branches.</aside>
+    </section>
+
+    <!-- SLIDE 23 · EXIT TICKET -->
+    <section 
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:23:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"In an `if` / `else if` chain, the first condition is true. What happens next?","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"The `else if` condition is checked too, and its branch also runs if it is true","isCorrect":false},{"id":"q1b","text":"Only the first branch runs, and the rest of the chain is skipped","isCorrect":true},{"id":"q1c","text":"The `else` branch runs after the first branch","isCorrect":false},{"id":"q1d","text":"Every branch runs in order","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar s = 1;\nfunction bump(k) {\n  s = s + k;\n}\nbump(4);\nbump(2);\nconsole.log(s);\n```","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"7","isCorrect":true},{"id":"q2b","text":"6","isCorrect":false},{"id":"q2c","text":"3","isCorrect":false},{"id":"q2d","text":"5","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Exit Ticket</span>
+        <h2 style="margin-bottom:var(--gap);">Before You Go</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>In an <i class="f">if</i> / <i class="f">else if</i> chain, the first condition is true. What happens next?</p>
+            <p style="margin-top:var(--gap-sm);">What does the console show after the code on the right runs?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var s = 1;
+function bump(k) {
+  s = s + k;
+}
+bump(4);
+bump(2);
+console.log(s);</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: only the first branch runs, and the rest of the chain is skipped; 7 (s is 1, then 5, then 7). Use the results to choose the conditionals or functions item for the Day 5 warmup.</aside>
+    </section>
+
+    <!-- SLIDE 24 · CLOSING -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="row" style="justify-content:center;gap:56px;">
+          <div style="max-width:640px;">
+            <span class="slide-tag">Day 4 Review Complete</span>
+            <h2 style="margin-bottom:var(--gap);">A Condition Decided</h2>
+            <p>The arrow does nothing on the last reminder because a <i class="c">condition</i> said so: <i class="v" style="white-space:nowrap;">2 &lt; 2</i> is false. The screen updates the same way every time because <i class="a">one function</i>, <i class="f">updateScreen</i>, does it.</p>
+            <p style="margin-top:var(--gap);">On the review tracker, mark the three Day 4 rows: <i class="a">Boolean expressions and branching</i>, <i class="a">REPEAT UNTIL loops</i>, and <i class="a">functions and parameters</i>.</p>
+            <p style="margin-top:var(--gap);">Next review day: where do the reminders live? A <i class="c">list</i>.</p>
+          </div>
+          <svg class="remindme" width="280" height="394" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen. Dashed outlines mark the right arrow, whose if statement decides whether to move, and the reminder box, which updateScreen redraws.">
+            <rect width="320" height="450" fill="#eb5757"/>
+            <rect width="320" height="40" fill="#a53d3d"/>
+            <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+            <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+            <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+            <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+            <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+            <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+            <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+            <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+            <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+            <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+            <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+            <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+            <rect class="rm-hl" x="214" y="294" width="102" height="52" rx="8"/>
+            <rect class="rm-hl" x="4" y="44" width="312" height="252" rx="8"/>
+            <circle class="rm-tap" cx="282" cy="330" r="15"/>
+          </svg>
+          <ol class="layer-stack" aria-label="The five review layers. Days 1 to 4 are done; Day 5, Lists, is next.">
+            <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:700px;height:700px;right:-180px;top:-180px;background:radial-gradient(circle,rgba(0,201,177,0.08),transparent 68%);"></div>
+      <aside class="notes">Students fill in the three Day 4 tracker rows (I got this, With help, Not yet) and write one mistake they corrected today and one thing to practice.</aside>
+    </section>
+
+  </div>
+</div>
+
+<div id="storyboard" class="storyboard" aria-hidden="true">
+  <div id="storyboard-track" class="storyboard-track"></div>
+</div>
+
+<script src="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.js"></script>
+<script src="../Unit 6 - Lists, Loops, and Traversals/lists-magnet.js"></script>
+<script>
+/* Trace boards (engine: Unit 6 lists-magnet.js). `line` is the NEXT
+   line to run; a line's effects land on the step that moves past it. */
+var TRACES = {
+  until: {
+    sideW: 560,
+    code: [
+      'index ← 0',
+      'REPEAT UNTIL ([[index]] = 3)',
+      '{',
+      '   index ← [[index]] + 1',
+      '}',
+      'DISPLAY([[index]])'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, set: { index: 0 }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>0</i>.' },
+      { lift: { 2: [0] }, work: 'Check: is <i class=v>0 = 3</i>? <i class=a>No</i>, so the loop keeps going.' },
+      { line: 4, work: 'The condition is false, so the body runs.' },
+      { lift: { 4: [0] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>0</i>. <i class=v>0 + 1</i> is <i class=v>1</i>.' },
+      { line: 2, set: { index: 1 }, lift: { 2: [] }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>1</i>. Back to the check.' },
+      { lift: { 2: [1] }, work: 'Is <i class=v>1 = 3</i>? No.' },
+      { line: 4, lift: { 4: [] }, work: 'The body runs a second time.' },
+      { lift: { 4: [1] }, work: '<i class=v>1 + 1</i> is <i class=v>2</i>.' },
+      { line: 2, set: { index: 2 }, lift: { 2: [] }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>2</i>.' },
+      { lift: { 2: [2] }, work: 'Is <i class=v>2 = 3</i>? No.' },
+      { line: 4, lift: { 4: [] }, work: 'The body runs a third time.' },
+      { lift: { 4: [2] }, work: '<i class=v>2 + 1</i> is <i class=v>3</i>.' },
+      { line: 2, set: { index: 3 }, lift: { 2: [] }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>3</i>.' },
+      { lift: { 2: [3] }, work: 'Is <i class=v>3 = 3</i>? <i class=a>Yes</i>, so the loop stops.' },
+      { line: 6, work: 'Skip past the body to the line after the loop.' },
+      { lift: { 6: [3] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>3</i>.' },
+      { line: 7, out: '3', work: '<i class=f>DISPLAY</i> shows <i class=v>3</i>. The body ran <i class=v>3</i> times.' }
+    ]
+  },
+
+  branch: {
+    sideW: 560,
+    code: [
+      'var score = 70;',
+      'if ([[score]] >= 90) {',
+      '  score = [[score]] + 10;',
+      '} else if ([[score]] >= 70) {',
+      '  score = [[score]] + 5;',
+      '} else {',
+      '  score = [[score]] + 20;',
+      '}',
+      'console.log([[score]]);'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, set: { score: 70 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>70</i>.' },
+      { lift: { 2: [70] }, work: '<i class=a>Look up</i> <i class=n>score</i>: <i class=v>70</i>. Is <i class=v>70 &gt;= 90</i>? <i class=a>No</i>.' },
+      { line: 4, work: 'The condition is false, so line 3 is <i class=a>skipped</i>. Check the <i class=f>else if</i>.' },
+      { lift: { 4: [70] }, work: 'Is <i class=v>70 &gt;= 70</i>? <i class=a>Yes</i>. The boundary value counts.' },
+      { line: 5, work: 'The condition is true, so this branch runs.' },
+      { lift: { 5: [70] }, work: '<i class=v>70 + 5</i> is <i class=v>75</i>.' },
+      { line: 9, set: { score: 75 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>75</i>. A branch ran, so the <i class=f>else</i> is skipped.' },
+      { lift: { 9: [75] }, work: '<i class=a>Look up</i> <i class=n>score</i>: <i class=v>75</i>.' },
+      { line: 10, out: '75', work: 'The console shows <i class=v>75</i>. Only one branch ran.' }
+    ]
+  },
+
+  calls: {
+    sideW: 560,
+    code: [
+      'var score = 0;',
+      'function addPoints(points) {',
+      '  score = [[score]] + [[points]];',
+      '}',
+      'addPoints(3);',
+      'addPoints(5);',
+      'console.log([[score]]);'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, set: { score: 0 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>0</i>.' },
+      { line: 5, work: 'Lines 2 to 4 <i class=a>define</i> <i class=f>addPoints</i>. Defining is not calling, so the body does not run.' },
+      { line: 3, set: { points: 3 }, work: '<i class=a>Call</i> <i class=f>addPoints(3)</i>. The parameter <i class=n>points</i> gets the argument <i class=v>3</i>.' },
+      { lift: { 3: [0, 3] }, work: '<i class=a>Look up</i> <i class=n>score</i>: <i class=v>0</i>, and <i class=n>points</i>: <i class=v>3</i>. <i class=v>0 + 3</i> is <i class=v>3</i>.' },
+      { line: 6, set: { score: 3 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>3</i>. The call ends, and the program returns to the line after it.' },
+      { line: 3, lift: { 3: [] }, set: { points: 5 }, work: '<i class=a>Call</i> <i class=f>addPoints(5)</i>. This time <i class=n>points</i> gets <i class=v>5</i>.' },
+      { lift: { 3: [3, 5] }, work: '<i class=v>3 + 5</i> is <i class=v>8</i>.' },
+      { line: 7, set: { score: 8 }, work: '<i class=n>score</i> <i class=a>gets</i> <i class=v>8</i>.' },
+      { lift: { 7: [8] }, work: '<i class=a>Look up</i> <i class=n>score</i>: <i class=v>8</i>.' },
+      { line: 8, out: '8', work: 'The console shows <i class=v>8</i>.' }
+    ]
+  }
+};
+ListMagnet.prepare(TRACES);
+</script>
+<script>
+/* Find the Wrong Condition (slide 20). Each .wc hides one of four suspect
+   conditions, dealt from a shuffled deck so "New app" shows every suspect
+   once before any repeats. A test (age and permit, then Check) costs one of
+   four; the log shows what the app should say under the intended rule
+   (16 or older AND a permit) beside what the hidden condition says. Rule out
+   toggles a strike; Choose names the culprit. A right choice reports which
+   strikes the pair's own tests support (a strike is supported when some
+   logged test gives that suspect a different answer than the app gave).
+   Clicks inside SyncDeck storyboard clones are ignored. */
+(function () {
+  var BUDGET = 4;
+  var SUS = {
+    gt:  { key: 'A', test: function (a, p) { return a > 16 && p; },
+           why: 'The app uses age > 16 && hasPermit. 16 > 16 is false, so a 16-year-old with a permit is turned away. The fix is >=.' },
+    '18': { key: 'B', test: function (a, p) { return a >= 18 && p; },
+           why: 'The app uses age >= 18 && hasPermit, the wrong boundary number. Only 18 and older with a permit get in. The fix is 16.' },
+    not: { key: 'C', test: function (a, p) { return a >= 16 && !p; },
+           why: 'The app uses age >= 16 && !hasPermit. The ! flips the permit check, so having a permit keeps users out. The fix is to remove the !.' },
+    lt:  { key: 'D', test: function (a, p) { return a < 16 && p; },
+           why: 'The app uses age < 16 && hasPermit. The comparison points the wrong way, so only users under 16 get in. The fix is >=.' }
+  };
+  var IDS = Object.keys(SUS);
+  function intended(a, p) { return a >= 16 && p; }
+  function word(b) { return b ? 'Eligible' : 'Not eligible'; }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function deal(root) {
+    if (!root._bag || !root._bag.length) root._bag = shuffle(IDS.slice());
+    if (root._bag[0] === root._bug && root._bag.length > 1) root._bag.push(root._bag.shift());
+    root._bug = root._bag.shift();
+    root._tests = BUDGET;
+    root._log = [];
+    root._age = null;
+    root._permit = null;
+    root._done = false;
+    root._wrong = 0;
+    root._result = '';
+    root.querySelectorAll('.wc-sus').forEach(function (s) {
+      s.classList.remove('struck', 'no', 'yes');
+      s.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+      s.querySelector('[data-act="strike"]').textContent = 'Rule out';
+    });
+    say(root, 'Pick an age and a permit answer, then press Check.', '');
+    render(root);
+  }
+  function say(root, text, cls) {
+    var fb = root.querySelector('.wc-feedback');
+    fb.textContent = text;
+    fb.className = 'wc-feedback' + (cls ? ' ' + cls : '');
+  }
+  function render(root) {
+    root.querySelector('.wc-left b').textContent = root._tests;
+    root.querySelector('.wc-result').textContent = root._result || ' ';
+    root.querySelectorAll('[data-age]').forEach(function (b) { b.classList.toggle('on', +b.dataset.age === root._age); b.disabled = root._done; });
+    root.querySelectorAll('[data-permit]').forEach(function (b) { b.classList.toggle('on', root._permit !== null && +b.dataset.permit === root._permit); b.disabled = root._done; });
+    root.querySelector('[data-act="run"]').disabled = root._done || root._tests === 0;
+    var body = root.querySelector('.wc-log tbody');
+    var html = '';
+    for (var i = 0; i < BUDGET; i++) {
+      var t = root._log[i];
+      if (t) {
+        var miss = t.should !== t.got;
+        html += '<tr' + (miss ? ' class="miss"' : '') + '><td>' + t.age + '</td><td>' + (t.permit ? 'Yes' : 'No') + '</td><td>' + word(t.should) + '</td><td class="got">' + word(t.got) + '</td></tr>';
+      } else {
+        html += '<tr><td class="empty">' + (i === 0 && !root._log.length ? '&nbsp;' : '&nbsp;') + '</td><td></td><td></td><td></td></tr>';
+      }
+    }
+    body.innerHTML = html;
+  }
+  function run(root) {
+    if (root._done) return;
+    if (root._tests === 0) { say(root, 'No tests left. Choose the condition from your evidence.', 'bad'); return; }
+    if (root._age === null || root._permit === null) { say(root, 'Pick an age and a permit answer first.', 'bad'); return; }
+    var a = root._age, p = !!root._permit;
+    var got = SUS[root._bug].test(a, p);
+    root._log.push({ age: a, permit: p, should: intended(a, p), got: got });
+    root._tests--;
+    root._result = word(got);
+    say(root, root._tests === 0 ? 'That was your last test. Rule out what your evidence clears, then choose.' : '', '');
+    render(root);
+  }
+  function supported(root, id) {
+    return root._log.some(function (t) { return SUS[id].test(t.age, t.permit) !== t.got; });
+  }
+  function strike(root, card) {
+    if (root._done) return;
+    var on = card.classList.toggle('struck');
+    card.querySelector('[data-act="strike"]').textContent = on ? 'Bring back' : 'Rule out';
+  }
+  function choose(root, card) {
+    if (root._done) return;
+    var id = card.dataset.sus;
+    if (id !== root._bug) {
+      root._wrong++;
+      card.classList.add('no');
+      card.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      say(root, 'Not ' + SUS[id].key + '. Find a test where ' + SUS[id].key + ' would give a different answer than the app gives.', 'bad');
+      return;
+    }
+    root._done = true;
+    card.classList.add('yes');
+    card.classList.remove('struck');
+    root.querySelectorAll('.wc-sus button').forEach(function (b) { b.disabled = true; });
+    var struck = [], unsupported = [];
+    root.querySelectorAll('.wc-sus.struck').forEach(function (s) {
+      struck.push(SUS[s.dataset.sus].key);
+      if (!supported(root, s.dataset.sus)) unsupported.push(SUS[s.dataset.sus].key);
+    });
+    var used = BUDGET - root._tests;
+    var note = ' Tests used: ' + used + '.';
+    if (struck.length) {
+      note += unsupported.length
+        ? ' Your tests do not yet rule out ' + unsupported.join(' and ') + '.'
+        : ' Your tests support every rule-out.';
+    }
+    if (root._wrong) note += ' Wrong choices: ' + root._wrong + '.';
+    say(root, 'Right, ' + SUS[id].key + '. ' + SUS[id].why + note, 'ok');
+    render(root);
+  }
+  function rootOf(el) {
+    if (!el || !el.closest || el.closest('#storyboard')) return null;
+    return el.closest('.wc');
+  }
+  document.querySelectorAll('.wc').forEach(function (root) { if (!root.closest('#storyboard')) deal(root); });
+  document.addEventListener('click', function (e) {
+    var root = rootOf(e.target);
+    if (!root) return;
+    var btn = e.target.closest('button');
+    if (!btn || btn.disabled) return;
+    if (btn.dataset.age) { root._age = +btn.dataset.age; render(root); }
+    else if (btn.dataset.permit) { root._permit = +btn.dataset.permit; render(root); }
+    else if (btn.dataset.act === 'run') run(root);
+    else if (btn.dataset.act === 'strike') strike(root, btn.closest('.wc-sus'));
+    else if (btn.dataset.act === 'choose') choose(root, btn.closest('.wc-sus'));
+    else if (btn.dataset.act === 'new') deal(root);
+  });
+})();
+</script>
+<script>
+initSyncDeckReveal({
+  deckId: 'csp-review-day-4-conditionals-and-functions',
+  afterInit: function (Reveal) {
+    ListMagnet.attach(Reveal);
+  },
+  standaloneHosting: {
+    activeBitsOrigin: 'https://bits.mycode.run',
+  },
+  revealOverrides: {
+    hash: true,
+    hashOneBasedIndex: true,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'none',
+    center: false,
+    controls: true,
+    controlsLayout: 'edges',
+    progress: true,
+    slideNumber: 'c/t',
+    keyboard: true,
+    touch: true,
+    fragments: true,
+    width: 1600,
+    height: 900,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 2.5,
+  },
+});
+</script>
+</body>
+</html>

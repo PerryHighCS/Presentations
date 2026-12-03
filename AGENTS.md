@@ -15,6 +15,7 @@ Read these when the work calls for them; they are not needed for every deck.
 | `.agent/knowledge/html5-activities-index.md` | a deck needs a custom interactive widget (see "Reusable Activity Index" below) |
 | `.agent/knowledge/activity-images.md` | a Resonance or other activity question needs an image, or you are changing how activity paths are rewritten |
 | `.agent/knowledge/printable-worksheets.md` | building or editing a fillable, printable tracker or worksheet, especially one that copies a deck's practice questions |
+| `.agent/knowledge/worksheet-components.md` | a worksheet needs a question type: the shared worksheet library's components, course themes, storage adapter, and how to add a component |
 | `.agent/knowledge/troubleshooting-activities.md` | planning an activity where students find a hidden fault from evidence |
 | `.agent/knowledge/code-tracing.md` | authoring or editing a `data-fragment-trace` code trace |
 | `.agent/knowledge/readability-fixes.md` | a slide fails `audit.py` or looks wrong in a screenshot |
@@ -184,9 +185,14 @@ Because of that:
   HTML page instead and put `<meta name="syncdeck-doc-type" content="document" />` in its `<head>`.
   The index then lists it under "Documents", and the permalink and project checks skip it (it gets
   no permalink or project tags), while `check-fonts` still scans it. Example:
-  `Decks/CSP/First Semester Review/review-tracker.html`. For worksheets (hand-split columns,
-  practice questions copied from a deck and checked in CI by `scripts/check-worksheet-sync.mjs`,
-  the print selector, and `print_check.py`), read `.agent/knowledge/printable-worksheets.md`.
+  `Decks/CSP/First Semester Review/review-tracker.html`. Build fillable pages on the shared
+  worksheet library (`Decks/shared/worksheet/`, published at `/shared/worksheet/`) with a course
+  theme file such as `Decks/CSP/worksheet-theme.css`; start from
+  `.agent/templates/worksheet-template.html` and check `.agent/knowledge/worksheet-components.md`
+  for an existing question type before writing a new one, adding an entry when you do. For
+  worksheets (hand-split columns, practice questions copied from a deck and checked in CI by
+  `scripts/check-worksheet-sync.mjs`, which is optional per page, the print selector, and
+  `print_check.py`), read `.agent/knowledge/printable-worksheets.md`.
 
 ## Agent Tools (Checking Decks in a Browser)
 

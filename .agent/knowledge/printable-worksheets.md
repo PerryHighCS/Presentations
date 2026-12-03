@@ -7,12 +7,21 @@ each review day).
 
 ## Page structure
 
-- Mark the page as a document: `<meta name="syncdeck-doc-type" content="document" />`.
-- Wrap the tracker part in `<div class="tracker-part">` and each worksheet in
-  `<section class="ws" data-ws="ws1">` (`ws2`, `ws3`, ... for later days). The `data-ws` value
-  prefixes radio-button names and saved keys, so each day's answers stay separate.
+Every such page is built on the shared worksheet library in `Decks/shared/worksheet/`
+(`worksheet.css` and `worksheet.js`), styled per course by a small theme file such as
+`Decks/CSP/worksheet-theme.css`. The question types, storage, and how to add a component are
+in `worksheet-components.md`; start a new page from `.agent/templates/worksheet-template.html`.
+
+- Mark the page as a document: `<meta name="syncdeck-doc-type" content="document" />`, and
+  name its saved answers with `<meta name="worksheet-id" content="...">`.
+- Each worksheet is a `<section class="ws" data-ws="ws1" data-print="Day 1 Worksheet"
+  data-print-pages="2">` (`ws2`, `ws3`, ... for later days). The `data-ws` value prefixes
+  radio-button names and saved keys, so each day's answers stay separate. Any other printable
+  part (the tracker) is a `<div data-print="Tracker" data-print-id="tracker" data-print-pages="1">`.
 - Every field that should survive a reload gets a unique `data-save` key. Fields that share a
   key (such as the name boxes) stay in sync.
+- Keep page-only pieces (an ASCII table, a diagram) in a `<style>` after the two stylesheet
+  links. If a second page needs the same piece, move it into the library as a component.
 
 ## Two columns, split by hand
 
@@ -49,7 +58,7 @@ split, which always starts a new printed page:
 
 - `data-practice-source` is the deck, relative to the worksheet, and `data-practice-key` is the
   practice activity's `data-activity-instance-key`.
-- The page script turns each `data-opts` list into lettered radio buttons. Write `'` as
+- The library's `mcq` component turns each `data-opts` list into lettered radio buttons. Write `'` as
   `&#x27;` inside `data-opts`, and `|` separates options.
 - A question with a code block puts a `<pre class="code">` between its `<p>` and its options,
   and adds `code-q` to the question's classes, so the code sits on the left and the options
@@ -58,15 +67,16 @@ split, which always starts a new printed page:
 - Keep the questions and options in the same order as the deck's activity JSON. Paper may
   format differently (`<code>` where the activity has backticks, an inline SVG where it has a
   thumbnail image), but the words must match.
-- `node scripts/check-worksheet-sync.mjs` (run in CI) fails if the count, the text (code blocks included), or the
-  options differ. When you change a practice question in a deck, change the worksheet too; the
+- `node scripts/check-worksheet-sync.mjs` (run in CI) fails if the count, the text (code blocks
+  included), or the options differ. The check is optional: it runs only on blocks with
+  `data-practice-source`, so a worksheet that does not copy a deck's questions needs nothing. When you change a practice question in a deck, change the worksheet too; the
   check tells you exactly which question drifted. If the activity's instance key changes
   (after `validate-deck.py --renumber`), update `data-practice-key`.
 
 ## Writing space
 
 Long answers use a `<textarea>` with ruled lines. Give it `data-lines="N"` (3 by default; the
-print CSS defines 4, 5, and 7) for the number of printed lines. To label a box, put a
+print CSS defines 2 to 8) for the number of printed lines. To label a box, put a
 `<label class="tlabel">` above it. Short answers use `.ans` rows with inline labels.
 
 The lines are a sized `linear-gradient` repeated down the box. Chrome prints
@@ -83,7 +93,7 @@ question refers to line numbers. A tracing problem pairs the code with a memory 
 <table class="mem" data-mem="ws3-4" data-vars="a|b" data-rows="3"></table>
 ```
 
-The page script builds one column per variable and `data-rows` empty boxes in each, saved like
+The `memory-table` component builds one column per variable and `data-rows` empty boxes in each, saved like
 any other field. Students write each new value in the next box, which takes the place of
 crossing out on a whiteboard, so give a column one box for each assignment to that variable.
 
@@ -95,14 +105,16 @@ measures collapsed borders and reports this as OVERFLOW.
 
 ## Print selector
 
-The `#print-what` menu in the top bar chooses what Print sends to paper: everything, the tracker
-only, or one day's worksheet. The script adds a "Day N Worksheet only" choice for each
-`section.ws` from its `<h2>`, so a new day needs no script change.
+The `#print-what` menu in the top bar chooses what Print sends to paper: "Everything", or any
+one part. The library adds a "Label only" choice for each element with `data-print="Label"`,
+so a new day needs no script change. The choice is applied on `beforeprint`, so the browser's
+own Print command follows it too.
 
 "Everything" also prints a blank page after the one-page tracker, from a
-`<div class="print-blank">` placed before the first worksheet. When the packet is printed
-double-sided, this puts each day's two-page worksheet on its own sheet of paper. Every other
-choice skips the blank page. If the tracker ever grows to two pages, remove the blank page.
+`<div class="ws-blank" aria-hidden="true">` placed before the first worksheet. When the
+packet is printed double-sided, this puts each day's two-page worksheet on its own sheet of
+paper. Every other choice skips the blank page. If the tracker ever grows to two pages, remove
+the blank page.
 
 ## Checking the printout
 
@@ -110,8 +122,9 @@ choice skips the blank page. If the tracker ever grows to two pages, remove the 
 python3 .agent/tools/print_check.py "Decks/CSP/First Semester Review/review-tracker.html" --out /tmp/print
 ```
 
-It prints every selector choice to a Letter PDF and reports the page count (the tracker should
-be 1 page and each worksheet 2: Sections A to E, then F) and anything past the right edge.
+It prints every selector choice to a Letter PDF and reports the page count against each part's
+`data-print-pages` (the tracker is 1 page and each worksheet 2: Sections A to E, then F;
+"Everything" is their sum plus one per `.ws-blank`) and anything past the right edge.
 `--out` saves each page as a PNG; add `--dpi 200` to see fine detail such as ruled lines. Look
 at the pages after every change: the check counts pages, but it cannot tell whether they read
 well.

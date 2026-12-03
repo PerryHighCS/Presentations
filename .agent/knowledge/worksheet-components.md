@@ -1,0 +1,185 @@
+# Worksheet Components
+
+Read this when you build or edit a fillable, printable document page (a worksheet, tracker, or
+handout) in any course. It is the catalog for the shared worksheet library, the way
+`html5-activities-index.md` is for deck widgets. Check here before building a new question
+type, and add an entry whenever you add one.
+
+The library lives in `Decks/shared/worksheet/` and is published at `/shared/worksheet/`
+(the site index does not list it, because it holds no `.html` pages):
+
+| File | What it holds |
+|---|---|
+| `worksheet.css` | Theme variables, page shell, structure, one block per component, print rules |
+| `worksheet.js` | Storage, field saving, the print menu, and one registered component per question type |
+
+A starter page is at `.agent/templates/worksheet-template.html`. How to lay out and check a
+printed page (hand-split columns, writing lines, page counts) is in `printable-worksheets.md`.
+
+## Wiring a page
+
+```html
+<meta name="syncdeck-doc-type" content="document" />
+<meta name="worksheet-id" content="csp-unit-3-loops-worksheet">
+<link rel="stylesheet" href="../../shared/worksheet/worksheet.css">
+<link rel="stylesheet" href="../worksheet-theme.css">
+<style> /* page-only pieces, if any */ </style>
+...
+<script src="../../shared/worksheet/worksheet.js"></script>   <!-- end of <body> -->
+```
+
+- Paths are relative to the page's published location. For `Decks/<course>/<unit>/page.html`
+  the library is `../../shared/worksheet/` and the course theme is `../worksheet-theme.css`.
+- `worksheet-id` names the saved answers. Keep it unique and never change it once students
+  have used the page, or their saved work disappears. Without it, the page path is used.
+- Give each printable part `data-print="Label"` (and `data-print-id` when the part is not a
+  `section.ws`) so it shows up in the print menu, and `data-print-pages="N"` so
+  `print_check.py` knows how many pages to expect.
+
+## Course themes
+
+A course restyles the library only through the `--ws-*` variables, in a
+`Decks/<course>/worksheet-theme.css` (or in the course's `theme.css` if that file is already
+linked by its documents). Never override the library's rules from a course file; if a course
+needs a different layout, that is a new option in the library.
+
+| Variable | Use |
+|---|---|
+| `--ws-accent` | Links, focus rings, the Print button, radio buttons |
+| `--ws-band`, `--ws-band-text` | Section and day header bands |
+| `--ws-text`, `--ws-muted`, `--ws-bg`, `--ws-soft`, `--ws-border`, `--ws-rule` | Body text, hints, page, panels, borders, writing lines |
+| `--ws-font`, `--ws-mono` | Body and code fonts (load any web font you name; `check-fonts` runs on these pages) |
+
+Keep text at 7:1 contrast on `--ws-bg` and `--ws-band`. Existing themes:
+`Decks/CSP/worksheet-theme.css`.
+
+## Saving and storage
+
+Answers are one flat object of string values, saved as an opaque JSON string. The default
+adapter keeps it in `localStorage` under the worksheet id. To host the page somewhere that
+collects work (for example, a Buzz custom question on ActiveBits), call before
+`DOMContentLoaded`:
+
+```js
+Worksheet.useStorage({
+  load: () => blobFromHost,          // a string, a Promise of one, or null
+  save: (blob) => sendToHost(blob),  // called after every change
+});
+```
+
+`Worksheet.exportState()` returns the same string and `Worksheet.importState(blob)` replaces
+it and reloads. `Worksheet.get(key)` and `Worksheet.set(key, value)` read and write one value.
+The page dispatches `worksheet:ready` on `document` once components and fields are set up.
+
+Keys: any `input`, `textarea`, or `select` with `data-save="key"` is saved, and fields that
+share a key stay in sync (a Name box on every part). Radio buttons inside `<main>` save under
+their `name`. Prefix keys with the section's `data-ws` value (`ws3-4a`) so every key on the
+page is unique.
+
+## Structure
+
+| Markup | What it is |
+|---|---|
+| `<section class="ws" data-ws="ws1" data-print="Day 1 Worksheet">` | One worksheet; starts a new printed page; `data-ws` prefixes its keys |
+| `<h2>`, `<h3>` | Worksheet title band, section band (`A &middot; Title`) |
+| `<div class="q"><p><span class="num">1.</span>...</p> ... </div>` | One question |
+| `.ws-split` > two `.ws-col` | Two printed columns split by hand |
+| `.ws-page` | A single-column block in larger type on its own page (a practice set) |
+| `.name-row`, `.intro`, `.note` | Name line, instructions, small hint text |
+| `<div class="ws-blank" aria-hidden="true">` | A blank page printed only with "Everything" |
+
+## Components
+
+Each entry lists the markup an author writes. Components marked **JS** are built by
+`worksheet.js`; the rest are CSS only.
+
+### Answer row
+
+`<div class="ans"><label for="id">Label</label><input type="text" id="id" data-save="key" autocomplete="off"></div>`.
+Several label and input pairs can share a row. Use for short answers (a number, a word).
+
+### Ruled answer box
+
+`<textarea rows="4" data-lines="4" data-save="key" aria-label="..."></textarea>`.
+Prints as ruled lines; `data-lines` is 2 to 8 (3 by default). Put a
+`<label class="tlabel">` above it to name the box.
+
+### Multiple choice (JS: `mcq`)
+
+```html
+<div class="q mcq-q" data-q="11"><p><span class="num">11.</span>Question</p>
+  <ul class="mcq" data-opts="First|Second|Third|Fourth"></ul></div>
+```
+
+Builds lettered radio buttons A to D (up to H), saved as `<data-ws>-<data-q>`. `|` separates
+options; write `'` as `&#x27;`. Add `code-q` to the question and a `<pre class="code">`
+before the list to set the code beside stacked options. Vary the position of the correct
+answer, as in decks.
+
+### Ordering or labeling list
+
+`<ul class="order-list"><li><input type="text" data-save="key" maxlength="1" aria-label="..." autocomplete="off">Item text</li>...</ul>`.
+A one-character box before each item, for numbering steps or marking I or O. Add `two-col`
+for short items.
+
+### Code block
+
+`<pre class="code">` (keep the code flush left in the source). Add `numbered` and wrap each
+line in a `<span>` for line numbers. Use literal `←` and `≥`, not entities.
+
+### Memory table for tracing (JS: `memory-table`)
+
+`<div class="trace-row"><pre class="code">...</pre><table class="mem" data-mem="key" data-vars="a|b" data-rows="3"></table></div>`.
+One column per variable, `data-rows` boxes each, saved as `key-<var>-<row>` (rows count from 0). Give a column one
+box per assignment to that variable.
+
+### Pixel grid (JS: `pixel-grid`)
+
+`<div class="pixel-grid" data-save-grid="key" data-size="4x4"></div>`.
+Click a cell (cells are buttons, so Enter and Space work too) to shade it; saved as a string of 0s and 1s. Prints
+at 0.26in cells.
+
+### Place-value boxes (JS: `place-value`)
+
+`<div class="pv" data-places="32|16|8|4|2|1"></div>`.
+A row of place values over empty boxes for writing digits. Paper only; not saved.
+
+### Self-rating table (JS: `rating-table`)
+
+```html
+<table class="ws-rating" data-levels="I got this|With help|Not yet">
+  <thead><tr><th scope="col">Skill</th></tr></thead>
+  <tbody>
+    <tr class="band"><th scope="colgroup">Day 1 &middot; Topic</th></tr>
+    <tr data-skill="binary"><td class="skill">Skill name<span>What it covers.</span></td></tr>
+    <tr class="reflect" data-prompts="mistake-1=One mistake I corrected|practice-1=One thing I will practice"></tr>
+  </tbody>
+</table>
+```
+
+Adds a column per level and a radio per skill (saved as `skill-<id>`), stretches band rows,
+and turns each `key=Label` prompt into a labeled text box.
+
+## Optional checks
+
+- **Practice copied from a deck.** Wrap the questions in
+  `<div class="ws-page" data-practice-source="deck.html" data-practice-key="resonance:22:0">`
+  and `scripts/check-worksheet-sync.mjs` (CI) checks them against that activity's questions.
+  Pages without `data-practice-source` are skipped, so a worksheet that is not a copy of
+  online work needs nothing. Details in `printable-worksheets.md`.
+- **Printing.** `python3 .agent/tools/print_check.py <page>` prints each print-menu choice and
+  checks page counts and the right edge.
+
+## Adding a component
+
+1. Pick a class or data attribute as its hook, and make the markup readable without JS
+   where you can (the page should still print sensibly).
+2. Add a CSS block to section 4 of `worksheet.css`, with its print sizes in section 5, using
+   only `--ws-*` variables for color.
+3. If it needs behavior, register it at the end of `worksheet.js` with
+   `Worksheet.component(name, selector, function (el, ws) { ... })`. Save through `ws.set`
+   with a key built from `ws.prefix(el)` or an author-given attribute, so it works with any
+   storage adapter. A component used by one page only can be registered in that page after
+   the library script.
+4. Add an entry above, with the markup an author writes and how it saves.
+5. Check it on screen (save, reload, Clear) and with `print_check.py --out`.

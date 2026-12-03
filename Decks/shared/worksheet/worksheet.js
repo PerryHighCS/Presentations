@@ -1,0 +1,324 @@
+/* ================================================================
+   WORKSHEET LIBRARY: behavior
+   Shared by every fillable, printable document page. Published at
+   /shared/worksheet/worksheet.js; load it at the end of <body>.
+
+   What it does on DOMContentLoaded:
+     1. Loads the page's saved answers from the storage adapter.
+     2. Runs each registered component over its elements (multiple
+        choice, memory tables, pixel grids, ...). Components may create
+        fields.
+     3. Binds every field: inputs and textareas with data-save="key",
+        and radio buttons by their name. Fields that share a key stay in
+        step (two Name boxes).
+     4. Wires the top bar: the print menu (#print-what), Print
+        (#print-btn), and Clear (#clear-btn).
+
+   Saved answers are one flat object of string values, stored as an
+   opaque JSON string. The default adapter keeps it in localStorage under
+   the page's worksheet id: <meta name="worksheet-id" content="..."> if
+   present, otherwise the page path.
+
+   Hosting it elsewhere (for example, a Buzz question on ActiveBits):
+   call Worksheet.useStorage(adapter) before DOMContentLoaded, where
+     adapter.load()      returns the saved string (or a Promise of it,
+                         or null when there is nothing saved)
+     adapter.save(blob)  stores the string
+   Worksheet.exportState() and Worksheet.importState(blob) read and
+   replace the whole state as the same string.
+
+   Adding a question type: Worksheet.component(name, selector, init),
+   where init(el, ws) runs once per matching element. ws.get(key) and
+   ws.set(key, value) read and save a value; ws.prefix(el) gives the
+   enclosing section's data-ws prefix for unique keys. Register it in
+   this file (and list it in .agent/knowledge/worksheet-components.md)
+   when other pages can use it; a page-only component can be registered
+   in the page after this script loads.
+   ================================================================ */
+(function () {
+  'use strict';
+
+  var components = [];
+  var state = {};
+  var adapter = null;
+  var started = false;
+
+  function worksheetId() {
+    var meta = document.querySelector('meta[name="worksheet-id"]');
+    return meta ? meta.content : 'worksheet:' + location.pathname;
+  }
+
+  function localAdapter(key) {
+    return {
+      load: function () {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      },
+      save: function (blob) {
+        try { localStorage.setItem(key, blob); } catch (e) { /* private mode: keep working without saving */ }
+      }
+    };
+  }
+
+  function parse(blob) {
+    if (!blob) return {};
+    try {
+      var obj = JSON.parse(blob);
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function persist() { adapter.save(JSON.stringify(state)); }
+
+  var ws = {
+    get: function (key) { return Object.prototype.hasOwnProperty.call(state, key) ? state[key] : undefined; },
+    set: function (key, value) {
+      if (value === '' || value == null) delete state[key];
+      else state[key] = String(value);
+      persist();
+    },
+    prefix: function (el) {
+      var sec = el.closest('[data-ws]');
+      return sec ? sec.getAttribute('data-ws') : 'ws';
+    }
+  };
+
+  /* ─── Fields ─────────────────────────────────────────────────── */
+  function bindFields() {
+    var fields = Array.prototype.slice.call(document.querySelectorAll('input[data-save], textarea[data-save], select[data-save]'));
+    fields.forEach(function (field) {
+      var v = ws.get(field.dataset.save);
+      field.value = v === undefined ? '' : v;
+      field.addEventListener('input', function () {
+        ws.set(field.dataset.save, field.value);
+        fields.forEach(function (other) {
+          if (other !== field && other.dataset.save === field.dataset.save) other.value = field.value;
+        });
+      });
+    });
+    document.querySelectorAll('main input[type="radio"]').forEach(function (r) {
+      if (ws.get(r.name) === r.value) r.checked = true;
+    });
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.type === 'radio' && t.name && t.closest('main')) ws.set(t.name, t.value);
+    });
+  }
+
+  /* ─── Print menu ─────────────────────────────────────────────────
+     Every element with data-print="Label" is a printable part; the menu
+     gets "Everything" plus "Label only" for each. Applied on beforeprint,
+     so the browser's own Print command follows it too. A .ws-blank prints
+     only with Everything. */
+  function bindPrint() {
+    var pick = document.getElementById('print-what');
+    var parts = Array.prototype.slice.call(document.querySelectorAll('[data-print]'));
+    if (pick) {
+      pick.innerHTML = '';
+      var all = document.createElement('option');
+      all.value = 'all';
+      all.textContent = 'Everything';
+      pick.appendChild(all);
+      parts.forEach(function (part, i) {
+        var opt = document.createElement('option');
+        opt.value = part.getAttribute('data-print-id') || part.getAttribute('data-ws') || ('part-' + i);
+        part.setAttribute('data-print-id', opt.value);
+        opt.textContent = part.getAttribute('data-print') + ' only';
+        pick.appendChild(opt);
+      });
+    }
+    window.addEventListener('beforeprint', function () {
+      var what = pick ? pick.value : 'all';
+      if (what === 'all') return;
+      document.querySelectorAll('.ws-blank').forEach(function (b) { b.classList.add('print-skip'); });
+      parts.forEach(function (part) { part.classList.toggle('print-skip', part.getAttribute('data-print-id') !== what); });
+    });
+    window.addEventListener('afterprint', function () {
+      document.querySelectorAll('.print-skip').forEach(function (el) { el.classList.remove('print-skip'); });
+    });
+    var printBtn = document.getElementById('print-btn');
+    if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+    var clearBtn = document.getElementById('clear-btn');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      if (!confirm('Clear every answer on this page?')) return;
+      state = {};
+      persist();
+      location.reload();
+    });
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    if (!adapter) adapter = localAdapter(worksheetId());
+    Promise.resolve(adapter.load()).then(function (blob) {
+      state = parse(blob);
+      components.forEach(function (c) {
+        document.querySelectorAll(c.selector).forEach(function (el) { c.init(el, ws); });
+      });
+      bindFields();
+      bindPrint();
+      document.dispatchEvent(new CustomEvent('worksheet:ready'));
+    });
+  }
+
+  window.Worksheet = {
+    component: function (name, selector, init) {
+      components.push({ name: name, selector: selector, init: init });
+      if (started) document.querySelectorAll(selector).forEach(function (el) { init(el, ws); });
+    },
+    useStorage: function (a) { adapter = a; },
+    exportState: function () { return JSON.stringify(state); },
+    importState: function (blob) { state = parse(blob); persist(); location.reload(); },
+    get: ws.get,
+    set: ws.set
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else setTimeout(start, 0);
+})();
+
+/* ================================================================
+   COMPONENTS
+   Each block registers one question type. Markup and options are
+   documented in .agent/knowledge/worksheet-components.md.
+   ================================================================ */
+
+/* Multiple choice: <div class="q mcq-q" data-q="11"> ... <ul class="mcq"
+   data-opts="A|B|C|D"></ul>. Options are lettered A to D (up to H) and
+   saved under <section data-ws>-<data-q>. */
+Worksheet.component('mcq', '.mcq-q', function (q, ws) {
+  var list = q.querySelector('.mcq');
+  if (!list || list.children.length) return;
+  var name = ws.prefix(q) + '-' + q.getAttribute('data-q');
+  list.getAttribute('data-opts').split('|').forEach(function (text, i) {
+    var key = 'ABCDEFGH'.charAt(i);
+    var li = document.createElement('li');
+    var label = document.createElement('label');
+    var input = document.createElement('input');
+    input.type = 'radio';
+    input.name = name;
+    input.value = key;
+    var k = document.createElement('span');
+    k.className = 'k';
+    k.textContent = key + '.';
+    var t = document.createElement('span');
+    t.textContent = text;
+    label.appendChild(input);
+    label.appendChild(k);
+    label.appendChild(t);
+    li.appendChild(label);
+    list.appendChild(li);
+  });
+});
+
+/* Memory table for tracing: <table class="mem" data-mem="key"
+   data-vars="a|b" data-rows="4">. One column per variable and data-rows
+   empty boxes in each, saved as key-var-row. */
+Worksheet.component('memory-table', 'table.mem', function (t) {
+  var vars = t.getAttribute('data-vars').split('|');
+  var rows = +t.getAttribute('data-rows') || 4;
+  var key = t.getAttribute('data-mem');
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var html = '<thead><tr>' + vars.map(function (v) { return '<th scope="col">' + esc(v) + '</th>'; }).join('') + '</tr></thead><tbody>';
+  for (var r = 0; r < rows; r += 1) {
+    html += '<tr>' + vars.map(function (v) {
+      return '<td><input type="text" data-save="' + esc(key + '-' + v + '-' + r) + '" aria-label="' + esc(v) + ', value ' + (r + 1) + '" autocomplete="off"></td>';
+    }).join('') + '</tr>';
+  }
+  t.innerHTML = html + '</tbody>';
+  t.setAttribute('aria-label', 'Memory table for ' + vars.join(' and '));
+});
+
+/* Pixel grid: <div class="pixel-grid" data-save-grid="key" data-size="4x4">.
+   Click a cell to shade it; saved as a string of 0s and 1s, row by row. */
+Worksheet.component('pixel-grid', '[data-save-grid]', function (grid, ws) {
+  var size = (grid.getAttribute('data-size') || '4x4').split('x');
+  var cols = +size[0] || 4, rows = +size[1] || cols, n = cols * rows;
+  var key = grid.getAttribute('data-save-grid');
+  grid.style.setProperty('--cols', cols);
+  grid.setAttribute('role', grid.getAttribute('role') || 'group');
+  var bits = (ws.get(key) || '').split('');
+  for (var i = 0; i < n; i += 1) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Row ' + (Math.floor(i / cols) + 1) + ', pixel ' + (i % cols + 1));
+    var on = bits[i] === '1';
+    b.setAttribute('aria-pressed', on);
+    if (on) b.className = 'k';
+    grid.appendChild(b);
+  }
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var on = b.classList.toggle('k');
+    b.setAttribute('aria-pressed', on);
+    var s = Array.prototype.map.call(grid.children, function (c) { return c.classList.contains('k') ? '1' : '0'; }).join('');
+    ws.set(key, s.indexOf('1') === -1 ? '' : s);
+  });
+});
+
+/* Place-value boxes: <div class="pv" data-places="32|16|8|4|2|1"></div>.
+   A row of place values over empty boxes to write digits in (paper only). */
+Worksheet.component('place-value', '.pv[data-places]', function (pv) {
+  var places = pv.getAttribute('data-places').split('|');
+  pv.style.setProperty('--places', places.length);
+  pv.setAttribute('aria-hidden', 'true');
+  var html = '';
+  places.forEach(function (p, i) { html += '<span' + (i === places.length - 1 ? ' class="last"' : '') + '>' + p + '</span>'; });
+  places.forEach(function (p, i) { html += '<span class="box' + (i === places.length - 1 ? ' last' : '') + '"></span>'; });
+  pv.innerHTML = html;
+});
+
+/* Self-rating table: <table class="ws-rating" data-levels="I got this|With help|Not yet">.
+   Adds a header cell per level, a radio per level to each tr[data-skill]
+   (saved as skill-<id>), and builds tr.reflect[data-prompts="key=Label|key=Label"]
+   rows of labeled text boxes. */
+Worksheet.component('rating-table', 'table.ws-rating', function (table) {
+  var levels = (table.getAttribute('data-levels') || 'I got this|With help|Not yet').split('|');
+  var cols = levels.length + 1;
+  var head = table.querySelector('thead tr');
+  if (head && head.children.length === 1) {
+    levels.forEach(function (level) {
+      var th = document.createElement('th');
+      th.scope = 'col';
+      th.className = 'mark';
+      th.textContent = level;
+      head.appendChild(th);
+    });
+  }
+  table.querySelectorAll('tr.band > th').forEach(function (th) { th.colSpan = cols; });
+  table.querySelectorAll('tr[data-skill]').forEach(function (row) {
+    var id = row.getAttribute('data-skill');
+    var name = row.querySelector('.skill').firstChild.textContent.trim();
+    levels.forEach(function (level) {
+      var td = document.createElement('td');
+      td.className = 'mark';
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'skill-' + id;
+      input.value = level;
+      input.setAttribute('aria-label', name + ': ' + level);
+      td.appendChild(input);
+      row.appendChild(td);
+    });
+  });
+  table.querySelectorAll('tr.reflect[data-prompts]').forEach(function (row) {
+    var td = document.createElement('td');
+    td.colSpan = cols;
+    var grid = document.createElement('div');
+    grid.className = 'reflect-grid';
+    row.getAttribute('data-prompts').split('|').forEach(function (pair) {
+      var eq = pair.indexOf('=');
+      var label = document.createElement('label');
+      label.textContent = pair.slice(eq + 1);
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.setAttribute('data-save', pair.slice(0, eq));
+      label.appendChild(input);
+      grid.appendChild(label);
+    });
+    td.appendChild(grid);
+    row.appendChild(td);
+  });
+});

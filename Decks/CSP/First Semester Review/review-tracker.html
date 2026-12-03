@@ -4,316 +4,94 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="syncdeck-doc-type" content="document" />
+<meta name="worksheet-id" content="csp-s1-review-tracker">
 <title>Review Tracker</title>
+<link rel="stylesheet" href="../../shared/worksheet/worksheet.css">
+<link rel="stylesheet" href="../worksheet-theme.css">
 <style>
-  :root {
-    color-scheme: light;
-    --bg: #ffffff;
-    --text: #1b2330;
-    --muted: #4a5568;
-    --accent: #0b5cad;
-    --border: #c9d1dc;
-    --soft: #f3f6fa;
-    --day: #e6f4f1;
-    --day-text: #0d5c52;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
-  .bar {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 10px clamp(16px, 4vw, 40px);
-    background: var(--soft);
-    border-bottom: 1px solid var(--border);
-    font-size: 15px;
-  }
-  .bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
-  .bar a:hover { text-decoration: underline; }
-  .actions { display: flex; gap: 10px; align-items: center; }
-  .print-pick { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-  .print-pick select { font: inherit; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; }
-  .print-skip { display: none !important; }
-  .print-blank { display: none; }
-  button {
-    font: inherit;
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text);
-    cursor: pointer;
-  }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  main { max-width: 980px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 48px; }
-  h1 { font-size: 30px; margin: 0 0 6px; line-height: 1.2; }
-  .intro { color: var(--muted); margin: 0 0 18px; }
-  .name-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; font-weight: 600; }
-  .name-row input { flex: 1; max-width: 420px; }
-  input[type="text"] {
-    font: inherit;
-    border: 0;
-    border-bottom: 1.5px solid var(--muted);
-    padding: 4px 2px;
-    background: transparent;
-    color: var(--text);
-    min-width: 0;
-  }
-  input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: middle; }
-  thead th { background: var(--soft); font-size: 15px; text-align: center; }
-  thead th:first-child { text-align: left; }
-  .mark { width: 104px; text-align: center; }
-  .mark input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-  .skill { font-weight: 600; }
-  .skill span { display: block; font-weight: 400; color: var(--muted); font-size: 15px; line-height: 1.35; margin-top: 2px; }
-  tr.day th {
-    background: var(--day);
-    color: var(--day-text);
-    text-align: left;
-    font-size: 16px;
-    letter-spacing: 0.02em;
-  }
-  tr.reflect td { padding: 10px; background: #fcfdfe; }
-  .reflect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
-  .reflect-grid label { display: flex; flex-direction: column; font-size: 14px; color: var(--muted); font-weight: 600; }
-  .reflect-grid input { margin-top: 2px; }
-  .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
-
-  /* ─── Day worksheets: one section.ws per review day ────── */
-  .ws { margin-top: 40px; padding-top: 24px; border-top: 3px solid var(--border); }
-  .ws h2 { font-size: 26px; margin: 0 0 4px; }
-  .ws h3 { font-size: 17px; margin: 18px 0 6px; padding: 4px 10px; background: var(--day); color: var(--day-text); border-radius: 4px; }
-  .ws .q { margin: 0 0 12px; break-inside: avoid; }
-  .ws .q p { margin: 0 0 4px; }
-  .ws .num { font-weight: 700; margin-right: 4px; }
-  .ws code, .ws .bits { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-weight: 600; }
-  .ws .ans { display: flex; align-items: baseline; gap: 8px; margin: 4px 0; }
-  .ws .ans label, .ws .tlabel { color: var(--muted); font-size: 15px; white-space: nowrap; }
-  .ws .tlabel { display: block; margin-top: 6px; }
-  .ws .ans input { flex: 1; }
-  .ws textarea {
-    display: block; width: 100%; font: inherit; resize: vertical;
-    border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; margin-top: 4px;
-    background: linear-gradient(to bottom, transparent 22px, #d5dbe3 22px, #d5dbe3 23px, transparent 23px) 0 0 / 100% 24px repeat-y;
-    background-color: #fff;
-    line-height: 24px; color: var(--text);
-  }
-  .pv { display: inline-grid; grid-template-columns: repeat(6, 44px); border: 1px solid var(--muted); margin: 4px 0; }
-  .pv span { text-align: center; font-size: 14px; border-right: 1px solid var(--border); padding: 1px 0; }
-  .pv span:nth-child(6n) { border-right: 0; }
-  .pv .box { height: 26px; border-top: 1px solid var(--border); }
+  /* Page-only pieces: the ASCII table, the 4x4 image rows, and the network diagrams. */
   .ascii { border-collapse: collapse; width: auto; margin: 4px 0; font-size: 13px; }
-  .ascii td { border: 1px solid var(--border); padding: 1px 5px; text-align: center; }
-  .ascii td b { color: var(--day-text); }
+  .ascii td { border: 1px solid var(--ws-border); padding: 1px 5px; text-align: center; }
+  .ascii td b { color: var(--ws-band-text); }
   .img-row { display: flex; gap: 20px; align-items: flex-start; }
-  .rows { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; line-height: 1.4; margin: 0; padding: 4px 10px; border: 1px solid var(--border); background: var(--soft); }
-  .grid4 { display: grid; grid-template-columns: repeat(4, 30px); grid-auto-rows: 30px; border: 1.5px solid var(--text); }
-  .grid4 button { padding: 0; border: 1px solid #9aa5b4; border-radius: 0; background: #fff; }
-  .grid4 button.k { background: #1b2330; }
-  .mcq { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
-  .mcq label { display: flex; gap: 6px; align-items: baseline; font-size: 15px; line-height: 1.3; }
-  .mcq input { margin: 0; flex: 0 0 auto; accent-color: var(--accent); }
-  .mcq .k { font-weight: 700; }
+  .rows { font-family: var(--ws-mono); font-weight: 600; line-height: 1.4; margin: 0; padding: 4px 10px; border: 1px solid var(--ws-border); background: var(--ws-soft); }
   .netwrap { margin: 4px 0; }
   .netsvg { display: block; width: 100%; max-width: 420px; height: auto; }
   .netsvg line { stroke: #4a5568; stroke-width: 7; stroke-linecap: round; }
   .netsvg circle { fill: #fff; stroke: #0d5c52; stroke-width: 5; }
   .netsvg circle.end { stroke: #1b2330; stroke-width: 7; }
   .netsvg text { font: 700 40px system-ui, Arial, sans-serif; fill: #1b2330; text-anchor: middle; dominant-baseline: central; }
-  .order-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
-  .order-list li { display: flex; align-items: baseline; gap: 8px; }
-  .order-list input { width: 32px; flex: 0 0 auto; text-align: center; }
-  .io-list { grid-template-columns: 1fr 1fr; gap: 4px 16px; }
-  .ws pre.code { margin: 4px 0; padding: 4px 8px; border: 1px solid var(--border); background: var(--soft); font-size: 15px; line-height: 1.35; white-space: pre; overflow-x: auto; }
-  .ws pre.numbered { counter-reset: ln; }
-  .ws pre.numbered span { counter-increment: ln; }
-  .ws pre.numbered span::before { content: counter(ln); display: inline-block; width: 1.6em; color: var(--muted); }
-  /* Practice questions with code: code on the left, options stacked on the right. */
-  .code-q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
-  .code-q > p { grid-column: 1 / -1; }
-  .code-q > pre.code { margin-top: 2px; }
-  .code-q .mcq { grid-template-columns: 1fr; }
-  .ws .ans input.short { flex: 0 0 48px; }
-  .trace-row { display: flex; gap: 12px; align-items: flex-start; }
-  .trace-row pre.code { flex: 1 1 auto; min-width: 0; }
-  /* margin-right keeps the table's outer border inside the column: with
-     collapsed borders, half of the border is drawn outside the box, and in the
-     right column that half lands past the printable edge and is cut off. */
-  .mem { width: auto; border-collapse: collapse; flex: 0 0 auto; margin: 4px 4px 4px 0; }
-  .ws .mem th { text-align: center; font: 600 14px ui-monospace, Menlo, Consolas, monospace; padding: 1px 6px; border: 1.5px solid var(--text); background: var(--soft); text-transform: none; }
-  .mem td { padding: 0; border: 1px solid #9aa5b4; border-left-width: 1.5px; border-right-width: 1.5px; border-left-color: var(--text); border-right-color: var(--text); }
-  .mem tr:last-child td { border-bottom: 1.5px solid var(--text); }
-  .mem input[type="text"] { width: 64px; height: 26px; border: 0; text-align: center; padding: 0; }
-  .ws-page { margin-top: 18px; }
-  .ws-split, .ws-col { min-width: 0; }
-
-  @media (max-width: 640px) {
-    .mark { width: 64px; font-size: 13px; }
-    .reflect-grid { grid-template-columns: 1fr; }
-  }
-
   @media print {
-    @page { size: letter; margin: 0.4in; }
-    body { font-size: 10pt; line-height: 1.25; }
-    .bar, .note, .ws .screen-only { display: none; }
-    main { max-width: none; padding: 0; }
-    h1 { font-size: 16pt; margin-bottom: 3pt; }
-    .intro { font-size: 9pt; margin-bottom: 6pt; }
-    .name-row { margin-bottom: 6pt; }
-    /* A little short of full width, so the collapsed right border prints. */
-    .tracker-part table { width: calc(100% - 2pt); }
-    th, td { padding: 2.5pt 6pt; }
-    thead th { font-size: 9pt; }
-    .skill span { font-size: 8.5pt; line-height: 1.2; margin-top: 0; }
-    .mark { width: 0.8in; }
-    .mark input { width: 11pt; height: 11pt; }
-    tr.day th { font-size: 9.5pt; padding-top: 2pt; padding-bottom: 2pt; }
-    tr.reflect td { padding: 3pt 6pt; }
-    .reflect-grid { gap: 0 18pt; }
-    .reflect-grid label { flex-direction: row; align-items: flex-end; gap: 6pt; font-size: 8.5pt; white-space: nowrap; }
-    .reflect-grid input { flex: 1; height: 16pt; margin: 0; }
-    tr, .reflect-grid { break-inside: avoid; }
-    /* "Everything" prints a blank page 2, so the tracker has its own sheet
-       when printed double-sided and each day's two worksheet pages share
-       one sheet. The beforeprint handler hides it for the other choices. */
-    .print-blank { display: block; break-before: page; height: 1px; }
-    .ws { break-before: page; margin: 0; padding: 0; border: 0; font-size: 8.5pt; line-height: 1.2; }
-    .ws h2 { font-size: 13pt; }
-    .ws .intro { font-size: 8pt; margin-bottom: 4pt; }
-    /* Sections A to E: two columns, split by hand in the markup (.ws-col), so
-       the author decides what goes left and right, and a long column simply
-       continues on the next page instead of disappearing off the edge. */
-    .ws-split { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.3in; align-items: start; }
-    /* Section F: its own page, one full-width column. */
-    .ws-page { break-before: page; font-size: 11pt; line-height: 1.25; }
-    .ws-page .q { margin-bottom: 12pt; }
-    .ws-page .q p { margin-bottom: 3pt; }
-    .ws-page .mcq { gap: 2pt 12pt; }
-    .ws-page .mcq label { font-size: 10pt; line-height: 1.2; }
-    .ws-page .mcq input { width: 10pt; height: 10pt; }
-    .ws .ws-page h3 { font-size: 11pt; padding: 2pt 6pt; }
-    .ws-page .netsvg { max-width: 3in; }
-    .ws pre.code { font-size: 8.5pt; line-height: 1.25; padding: 2pt 5pt; margin: 2pt 0; overflow: visible; }
-    .ws-page pre.code { font-size: 9.5pt; }
-    .trace-row { gap: 8pt; }
-    .ws .mem th { font-size: 8.5pt; padding: 0 4pt; }
-    .mem { margin-right: 3pt; }
-    .mem input[type="text"] { width: 0.55in; height: 14pt; }
-    .ws h3 { font-size: 9pt; margin: 5pt 0 3pt; padding: 1pt 5pt; break-after: avoid; }
-    .ws .q { margin-bottom: 7pt; }
-    .ws .q p { margin-bottom: 1pt; }
-    .ws .ans { margin: 2pt 0; gap: 4pt; }
-    .ws .ans label, .ws .tlabel { font-size: 8pt; }
-    .ws .tlabel { margin-top: 3pt; }
-    .ws .ans input { height: 13pt; padding: 0 2pt; }
-    /* Writing lines for paper: one ruled line every --rule, drawn with a sized
-       gradient (Chrome prints repeating gradients unevenly). Height is lines x rule. */
-    .ws textarea {
-      --rule: 14pt; --lines: 3;
-      resize: none; overflow: hidden; border: 0; border-radius: 0; padding: 0 2pt; margin-top: 1pt;
-      height: calc(var(--rule) * var(--lines)); line-height: var(--rule);
-      background: linear-gradient(to bottom, transparent calc(var(--rule) - 1.5pt), #9aa5b4 calc(var(--rule) - 1.5pt), #9aa5b4 calc(var(--rule) - 0.75pt), transparent calc(var(--rule) - 0.75pt)) 0 0 / 100% var(--rule) repeat-y;
-    }
-    .pv { grid-template-columns: repeat(6, 0.42in); margin: 1pt 0; }
-    .pv span { font-size: 7.5pt; }
-    .pv .box { height: 14pt; }
     .ascii { font-size: 7.5pt; margin: 1pt 0; }
     .ascii td { padding: 0 2.5pt; }
-    .grid4 { grid-template-columns: repeat(4, 0.26in); grid-auto-rows: 0.26in; }
     .rows { font-size: 8.5pt; padding: 1pt 5pt; }
-    .mcq { gap: 0 8pt; }
-    .mcq label { font-size: 7.5pt; line-height: 1.15; gap: 3pt; }
-    .mcq input { width: 8pt; height: 8pt; }
     .netsvg { max-width: 2.4in; }
-    .order-list { gap: 1pt; }
-    .order-list input { width: 16pt; height: 12pt; }
-    /* Each worksheet runs over two pages (Section F on its own), so written answers get roomy lines. */
-    .ws textarea { --rule: 18pt; }
-    .ws textarea[data-lines="4"] { --lines: 4; }
-    .ws textarea[data-lines="5"] { --lines: 5; }
-    .ws textarea[data-lines="7"] { --lines: 7; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ws-page .netsvg { max-width: 3in; }
   }
 </style>
 </head>
 <body>
 
-<div class="bar">
+<div class="ws-bar">
   <a href="index.html">← Back to folder</a>
-  <div class="actions">
-    <label class="print-pick">Print <select id="print-what" aria-label="What to print">
-      <option value="all">Everything</option>
-      <option value="tracker">Tracker only</option>
-    </select></label>
+  <div class="ws-actions">
+    <label class="ws-print-pick">Print <select id="print-what" aria-label="What to print"></select></label>
     <button type="button" class="primary" id="print-btn">Print</button>
     <button type="button" id="clear-btn">Clear my answers</button>
   </div>
 </div>
 
 <main>
-  <div class="tracker-part">
+  <div class="tracker-part" data-print="Tracker" data-print-id="tracker" data-print-pages="1">
   <h1>CSP First Semester Review Tracker</h1>
-  <p class="intro">At the end of each review day, mark how well you can perform each skill in that day&rsquo;s rows: on your own (<strong>I got this</strong>), only with some help (<strong>With help</strong>), or <strong>Not yet</strong>. Then write one mistake you corrected and one specific thing you will practice before the final.</p>
-
   <div class="name-row">
     <label for="student-name">Name</label>
     <input type="text" id="student-name" data-save="name" autocomplete="off">
   </div>
 
-  <table id="tracker">
+  <p class="intro">At the end of each review day, mark how well you can perform each skill in that day&rsquo;s rows: on your own (<strong>I got this</strong>), only with some help (<strong>With help</strong>), or <strong>Not yet</strong>. Then write one mistake you corrected and one specific thing you will practice before the final.</p>
+
+  <table class="ws-rating" id="tracker" data-levels="I got this|With help|Not yet">
     <thead>
-      <tr><th scope="col">Skill</th><th scope="col" class="mark">I got this</th><th scope="col" class="mark">With help</th><th scope="col" class="mark">Not yet</th></tr>
+      <tr><th scope="col">Skill</th></tr>
     </thead>
     <tbody>
-      <tr class="day"><th colspan="4" scope="colgroup">Day 1 &middot; Data: Digital Information</th></tr>
+      <tr class="band"><th colspan="4" scope="colgroup">Day 1 &middot; Data: Digital Information</th></tr>
       <tr data-skill="binary"><td class="skill">Binary and digital representation<span>Convert binary numbers, count patterns, tell overflow from rounding, and decode text and images.</span></td></tr>
       <tr data-skill="compression"><td class="skill">Compression and intellectual property<span>Use run-length encoding, choose lossless or lossy, and decide when you have permission to reuse a work.</span></td></tr>
-      <tr class="reflect" data-day="1"></tr>
+      <tr class="reflect" data-prompts="mistake-1=Day 1: one mistake I corrected|practice-1=Day 1: one thing I will practice"></tr>
 
-      <tr class="day"><th colspan="4" scope="colgroup">Day 2 &middot; Network: The Internet</th></tr>
+      <tr class="band"><th colspan="4" scope="colgroup">Day 2 &middot; Network: The Internet</th></tr>
       <tr data-skill="networks"><td class="skill">Networks, packets, and redundancy<span>Trace routes, explain how redundancy helps, and put packets back together.</span></td></tr>
       <tr data-skill="dns-http"><td class="skill">DNS and HTTP<span>Explain what DNS does, what HTTP does, and the order of a web request.</span></td></tr>
-      <tr class="reflect" data-day="2"></tr>
+      <tr class="reflect" data-prompts="mistake-2=Day 2: one mistake I corrected|practice-2=Day 2: one thing I will practice"></tr>
 
-      <tr class="day"><th colspan="4" scope="colgroup">Day 3 &middot; Program: Events, Variables, and Loops</th></tr>
+      <tr class="band"><th colspan="4" scope="colgroup">Day 3 &middot; Program: Events, Variables, and Loops</th></tr>
       <tr data-skill="events"><td class="skill">App interfaces, events, and debugging<span>Find the inputs, outputs, and events in an app, and fix a wrong element ID.</span></td></tr>
       <tr data-skill="variables"><td class="skill">Variables and expressions<span>Trace assignments and updates one line at a time.</span></td></tr>
       <tr data-skill="random-repeat"><td class="skill">Random numbers and REPEAT n TIMES<span>List the values <code>randomNumber</code> can return, and trace a loop that runs a set number of times.</span></td></tr>
-      <tr data-skill="repeat-until"><td class="skill">REPEAT UNTIL loops<span>Trace a loop that stops when its condition becomes true.</span></td></tr>
-      <tr class="reflect" data-day="3"></tr>
+      <tr class="reflect" data-prompts="mistake-3=Day 3: one mistake I corrected|practice-3=Day 3: one thing I will practice"></tr>
 
-      <tr class="day"><th colspan="4" scope="colgroup">Day 4 &middot; Decisions: Conditionals and Functions</th></tr>
+      <tr class="band"><th colspan="4" scope="colgroup">Day 4 &middot; Decisions: Conditionals and Functions</th></tr>
       <tr data-skill="booleans"><td class="skill">Boolean expressions and branching<span>Evaluate AND, OR, and NOT, and trace <code>if</code>, <code>else if</code>, and <code>else</code>.</span></td></tr>
+      <tr data-skill="repeat-until"><td class="skill">REPEAT UNTIL loops<span>Trace a loop that stops when its condition becomes true.</span></td></tr>
       <tr data-skill="functions"><td class="skill">Functions and parameters<span>Trace a function call and the value each parameter gets.</span></td></tr>
-      <tr class="reflect" data-day="4"></tr>
+      <tr class="reflect" data-prompts="mistake-4=Day 4: one mistake I corrected|practice-4=Day 4: one thing I will practice"></tr>
 
-      <tr class="day"><th colspan="4" scope="colgroup">Day 5 &middot; Lists and Cumulative Review</th></tr>
+      <tr class="band"><th colspan="4" scope="colgroup">Day 5 &middot; Lists and Cumulative Review</th></tr>
       <tr data-skill="lists"><td class="skill">Lists, indexes, and changes<span>Access, change, insert, append, and remove elements, and keep track of the length.</span></td></tr>
       <tr data-skill="list-patterns"><td class="skill">List patterns and data abstraction<span>Pick a random element, move to the next element, scroll a list, and explain why a list helps.</span></td></tr>
       <tr data-skill="pseudocode"><td class="skill">Reading AP Pseudocode<span>Read assignment, IF, REPEAT, procedures, and lists on the exam reference sheet, where list indexes start at 1.</span></td></tr>
-      <tr class="reflect" data-day="5"></tr>
+      <tr class="reflect" data-prompts="mistake-5=Day 5: one mistake I corrected|practice-5=Day 5: one thing I will practice"></tr>
     </tbody>
   </table>
 
   <p class="note">Your answers are saved in this browser only. Print the page to hand it in or keep it in your packet.</p>
   </div>
 
-  <div class="print-blank" aria-hidden="true"></div>
+  <div class="ws-blank" aria-hidden="true"></div>
 
-  <section class="ws" data-ws="ws1" aria-labelledby="ws1-title">
+  <section class="ws" data-ws="ws1" data-print="Day 1 Worksheet" data-print-pages="2" aria-labelledby="ws1-title">
     <h2 id="ws1-title">Day 1 Worksheet: Digital Information</h2>
     <div class="name-row"><label for="ws1-name">Name</label><input type="text" id="ws1-name" data-save="name" autocomplete="off"></div>
     <p class="intro">Record your work here as the Day 1 review reaches each problem. Section F is independent practice: answer it on your own, without a partner.</p>
@@ -323,7 +101,7 @@
       <h3>A &middot; Bits and Patterns</h3>
       <div class="q">
         <p><span class="num">1.</span>Convert the binary number <span class="bits">101101</span> to decimal. Write each bit under its place value.</p>
-        <div class="pv" aria-hidden="true"><span>32</span><span>16</span><span>8</span><span>4</span><span>2</span><span>1</span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span></div>
+        <div class="pv" data-places="32|16|8|4|2|1"></div>
         <div class="ans"><label for="ws1-1">Decimal</label><input type="text" id="ws1-1" data-save="ws1-1" autocomplete="off"></div>
       </div>
       <div class="q">
@@ -358,7 +136,7 @@
 1001
 1001
 0110</pre>
-          <div class="grid4" data-save-grid="ws1-6" role="group" aria-label="A 4 by 4 grid of pixels to shade"></div>
+          <div class="pixel-grid" data-save-grid="ws1-6" data-size="4x4" role="group" aria-label="A 4 by 4 grid of pixels to shade"></div>
         </div>
       </div>
       <div class="q">
@@ -403,7 +181,7 @@
     </div>
   </section>
 
-  <section class="ws" data-ws="ws2" aria-labelledby="ws2-title">
+  <section class="ws" data-ws="ws2" data-print="Day 2 Worksheet" data-print-pages="2" aria-labelledby="ws2-title">
     <h2 id="ws2-title">Day 2 Worksheet: The Internet</h2>
     <div class="name-row"><label for="ws2-name">Name</label><input type="text" id="ws2-name" data-save="name" autocomplete="off"></div>
     <p class="intro">Record your work here as the Day 2 review reaches each problem. Section F is independent practice: answer it on your own, without a partner.</p>
@@ -487,7 +265,7 @@
       <div class="q mcq-q" data-q="17"><p><span class="num">17.</span>Why does adding a second route between two routers make a network more fault tolerant?</p><ul class="mcq" data-opts="If one route breaks, messages can still travel on the other route|Messages travel twice as fast on two routes|Every packet is guaranteed to arrive|Broken links repair themselves"></ul></div>
     </div>
   </section>
-  <section class="ws" data-ws="ws3" aria-labelledby="ws3-title">
+  <section class="ws" data-ws="ws3" data-print="Day 3 Worksheet" data-print-pages="2" aria-labelledby="ws3-title">
     <h2 id="ws3-title">Day 3 Worksheet: Programming Fundamentals</h2>
     <div class="name-row"><label for="ws3-name">Name</label><input type="text" id="ws3-name" data-save="name" autocomplete="off"></div>
     <p class="intro">Record your work here as the Day 3 review reaches each problem. In the memory tables, write each new value in the next empty box of its variable&rsquo;s column. Section F is independent practice: answer it on your own, without a partner.</p>
@@ -497,7 +275,7 @@
       <h3>A &middot; Inputs, Outputs, and Events</h3>
       <div class="q">
         <p><span class="num">1.</span>These are the element IDs in the RemindME app. Write <b>I</b> next to each input and <b>O</b> next to each output.</p>
-        <ul class="order-list io-list">
+        <ul class="order-list two-col">
           <li><input type="text" data-save="ws3-1a" aria-label="Input or output: rightButton" maxlength="1" autocomplete="off"><code>rightButton</code></li>
           <li><input type="text" data-save="ws3-1b" aria-label="Input or output: reminderOutput" maxlength="1" autocomplete="off"><code>reminderOutput</code></li>
           <li><input type="text" data-save="ws3-1c" aria-label="Input or output: leftButton" maxlength="1" autocomplete="off"><code>leftButton</code></li>
@@ -593,53 +371,39 @@ DISPLAY(n)</pre>
         </div>
         <div class="ans"><label for="ws3-9">Displayed</label><input type="text" id="ws3-9" data-save="ws3-9" autocomplete="off"></div>
       </div>
-      <div class="q">
-        <p><span class="num">10.</span>Trace this AP Pseudocode. What is displayed? Then suppose the first line were <code>count ← 12</code> instead. How many times would the loop body run?</p>
-        <div class="trace-row">
-<pre class="code">count ← 0
-REPEAT UNTIL (count ≥ 10)
-{
-   count ← count + 3
-}
-DISPLAY(count)</pre>
-          <table class="mem" data-mem="ws3-10" data-vars="count" data-rows="5"></table>
-        </div>
-        <div class="ans"><label for="ws3-10a">Displayed</label><input type="text" id="ws3-10a" data-save="ws3-10a" autocomplete="off"></div>
-        <div class="ans"><label for="ws3-10b">Starting at 12, the body runs</label><input type="text" id="ws3-10b" data-save="ws3-10b" autocomplete="off"></div>
-      </div>
       </div>
     </div>
 
-    <div class="ws-page" data-practice-source="day-3-programming-fundamentals.html" data-practice-key="resonance:21:0">
+    <div class="ws-page" data-practice-source="day-3-programming-fundamentals.html" data-practice-key="resonance:20:0">
       <h3>F &middot; Independent Practice</h3>
-      <div class="q mcq-q" data-q="11"><p><span class="num">11.</span>A weather app has a text box where the user types a city, a Search button, and a label where the program shows the temperature. Which elements are inputs?</p><ul class="mcq" data-opts="Only the label|Only the text box|The label and the Search button|The text box and the Search button"></ul></div>
-      <div class="q mcq-q code-q" data-q="12"><p><span class="num">12.</span>What value is stored in <code>q</code> after this code runs?</p>
+      <div class="q mcq-q" data-q="10"><p><span class="num">10.</span>A weather app has a text box where the user types a city, a Search button, and a label where the program shows the temperature. Which elements are inputs?</p><ul class="mcq" data-opts="Only the label|Only the text box|The label and the Search button|The text box and the Search button"></ul></div>
+      <div class="q mcq-q code-q" data-q="11"><p><span class="num">11.</span>What value is stored in <code>q</code> after this code runs?</p>
 <pre class="code">var p = 2;
 var q = p * 5;
 p = q - 3;
 q = p + q;</pre><ul class="mcq" data-opts="10|17|7|20"></ul></div>
-      <div class="q mcq-q code-q" data-q="13"><p><span class="num">13.</span>What is displayed when this AP Pseudocode runs?</p>
+      <div class="q mcq-q code-q" data-q="12"><p><span class="num">12.</span>What is displayed when this AP Pseudocode runs?</p>
 <pre class="code">a ← 3
 b ← a + 2
 a ← b * 2
 DISPLAY(a)
 DISPLAY(b)</pre><ul class="mcq" data-opts="6 then 5|10 then 10|10 then 5|6 then 8"></ul></div>
-      <div class="q mcq-q code-q" data-q="14"><p><span class="num">14.</span>This app has just started, and nobody has clicked anything yet. Which statement is true?</p>
+      <div class="q mcq-q code-q" data-q="13"><p><span class="num">13.</span>This app has just started, and nobody has clicked anything yet. Which statement is true?</p>
 <pre class="code">var taps = 0;
 onEvent("likeButton", "click", function() {
   taps = taps + 1;
   setText("tapsLabel", taps);
 });</pre><ul class="mcq" data-opts="taps is 1, because the handler runs once when the app starts|tapsLabel shows 1|taps is 0, and the code inside the handler has not run yet|The program is stopped at the onEvent line until the button is clicked"></ul></div>
-      <div class="q mcq-q" data-q="15"><p><span class="num">15.</span>A program runs <code>setText("scoreLable", score);</code>. The screen has a label with the ID <code>scoreLabel</code>, but the label never changes. What should the programmer check first?</p><ul class="mcq" data-opts="Whether score is a number|The spelling of the element ID|Whether setText needs a third argument|Whether the label is an input"></ul></div>
-      <div class="q mcq-q" data-q="16"><p><span class="num">16.</span>In AP Pseudocode, which values can <code>RANDOM(5, 8)</code> return?</p><ul class="mcq" data-opts="5, 6, 7, and 8|6 and 7|5, 6, and 7|6, 7, and 8"></ul></div>
-      <div class="q mcq-q code-q" data-q="17"><p><span class="num">17.</span>What is displayed when this AP Pseudocode runs?</p>
+      <div class="q mcq-q" data-q="14"><p><span class="num">14.</span>A program runs <code>setText("scoreLable", score);</code>. The screen has a label with the ID <code>scoreLabel</code>, but the label never changes. What should the programmer check first?</p><ul class="mcq" data-opts="Whether score is a number|The spelling of the element ID|Whether setText needs a third argument|Whether the label is an input"></ul></div>
+      <div class="q mcq-q" data-q="15"><p><span class="num">15.</span>In AP Pseudocode, which values can <code>RANDOM(5, 8)</code> return?</p><ul class="mcq" data-opts="5, 6, 7, and 8|6 and 7|5, 6, and 7|6, 7, and 8"></ul></div>
+      <div class="q mcq-q code-q" data-q="16"><p><span class="num">16.</span>What is displayed when this AP Pseudocode runs?</p>
 <pre class="code">total ← 0
 REPEAT 3 TIMES
 {
    total ← total + 4
 }
 DISPLAY(total)</pre><ul class="mcq" data-opts="4|7|16|12"></ul></div>
-      <div class="q mcq-q code-q" data-q="18"><p><span class="num">18.</span>What does the console show when this code runs?</p>
+      <div class="q mcq-q code-q" data-q="17"><p><span class="num">17.</span>What does the console show when this code runs?</p>
 <pre class="code">for (var i = 0; i &lt; 4; i++) {
   console.log(i);
 }</pre><ul class="mcq" data-opts="1 2 3 4|0 1 2 3 4|0 1 2 3|4"></ul></div>
@@ -647,154 +411,6 @@ DISPLAY(total)</pre><ul class="mcq" data-opts="4|7|16|12"></ul></div>
   </section>
 </main>
 
-<script>
-(function () {
-  var KEY = 'csp-s1-review-tracker';
-  var LEVELS = ['I got this', 'With help', 'Not yet'];
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
-  function store() {
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* private mode: keep working without saving */ }
-  }
-
-  // Rating cells: one radio per level for every skill row.
-  document.querySelectorAll('tr[data-skill]').forEach(function (row) {
-    var id = row.dataset.skill;
-    var name = row.querySelector('.skill').firstChild.textContent.trim();
-    LEVELS.forEach(function (level) {
-      var td = document.createElement('td');
-      td.className = 'mark';
-      var input = document.createElement('input');
-      input.type = 'radio';
-      input.name = 'skill-' + id;
-      input.value = level;
-      input.setAttribute('aria-label', name + ': ' + level);
-      input.checked = saved['skill-' + id] === level;
-      td.appendChild(input);
-      row.appendChild(td);
-    });
-  });
-
-  // Reflection rows: a corrected mistake and a practice task for each day.
-  document.querySelectorAll('tr.reflect').forEach(function (row) {
-    var day = row.dataset.day;
-    var td = document.createElement('td');
-    td.colSpan = 4;
-    td.innerHTML =
-      '<div class="reflect-grid">' +
-      '<label>Day ' + day + ': one mistake I corrected<input type="text" data-save="mistake-' + day + '" autocomplete="off"></label>' +
-      '<label>Day ' + day + ': one thing I will practice<input type="text" data-save="practice-' + day + '" autocomplete="off"></label>' +
-      '</div>';
-    row.appendChild(td);
-  });
-
-  // Worksheet multiple-choice questions: options come from data-opts, lettered A to D.
-  document.querySelectorAll('.mcq-q').forEach(function (q) {
-    var list = q.querySelector('.mcq');
-    list.dataset.opts.split('|').forEach(function (text, i) {
-      var key = 'ABCD'.charAt(i);
-      var li = document.createElement('li');
-      var label = document.createElement('label');
-      var input = document.createElement('input');
-      input.type = 'radio';
-      input.name = (q.closest('.ws').dataset.ws || 'ws1') + '-' + q.dataset.q;
-      input.value = key;
-      var k = document.createElement('span');
-      k.className = 'k';
-      k.textContent = key + '.';
-      var t = document.createElement('span');
-      t.textContent = text;
-      label.appendChild(input);
-      label.appendChild(k);
-      label.appendChild(t);
-      li.appendChild(label);
-      list.appendChild(li);
-    });
-  });
-
-  // Worksheet pixel grids: click a cell to shade it; saved as a string of 0s and 1s.
-  document.querySelectorAll('[data-save-grid]').forEach(function (grid) {
-    var key = grid.dataset.saveGrid;
-    var bits = (saved[key] || '0000000000000000').split('');
-    bits.forEach(function (bit, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('aria-label', 'Row ' + (Math.floor(i / 4) + 1) + ', pixel ' + (i % 4 + 1));
-      b.setAttribute('aria-pressed', bit === '1');
-      if (bit === '1') b.className = 'k';
-      b.addEventListener('click', function () {
-        var on = b.classList.toggle('k');
-        b.setAttribute('aria-pressed', on);
-        saved[key] = Array.prototype.map.call(grid.children, function (c) { return c.classList.contains('k') ? '1' : '0'; }).join('');
-        store();
-      });
-      grid.appendChild(b);
-    });
-  });
-
-  // Memory tables for tracing: one column per variable (data-vars, split on |),
-  // data-rows empty boxes in each, all saved like other text fields.
-  document.querySelectorAll('table.mem').forEach(function (t) {
-    var vars = t.dataset.vars.split('|');
-    var rows = +t.dataset.rows || 4;
-    var html = '<thead><tr>' + vars.map(function (v) { return '<th scope="col">' + v + '</th>'; }).join('') + '</tr></thead><tbody>';
-    for (var r = 0; r < rows; r += 1) {
-      html += '<tr>' + vars.map(function (v) {
-        return '<td><input type="text" data-save="' + t.dataset.mem + '-' + v + '-' + r + '" aria-label="' + v + ', value ' + (r + 1) + '" autocomplete="off"></td>';
-      }).join('') + '</tr>';
-    }
-    t.innerHTML = html + '</tbody>';
-    t.setAttribute('aria-label', 'Memory table for ' + vars.join(' and '));
-  });
-
-  document.querySelectorAll('input[type="radio"]').forEach(function (r) {
-    if (saved[r.name] === r.value) r.checked = true;
-  });
-
-  // Text fields; fields that share a key (the two Name boxes) stay in step.
-  var fields = document.querySelectorAll('input[data-save], textarea[data-save]');
-  fields.forEach(function (field) {
-    field.value = saved[field.dataset.save] || '';
-    field.addEventListener('input', function () {
-      saved[field.dataset.save] = field.value;
-      store();
-      fields.forEach(function (other) { if (other !== field && other.dataset.save === field.dataset.save) other.value = field.value; });
-    });
-  });
-  document.addEventListener('change', function (e) {
-    if (e.target.type === 'radio') { saved[e.target.name] = e.target.value; store(); }
-  });
-
-
-  // Print selector: Everything, the tracker only, or one day's worksheet.
-  // Applied on beforeprint, so the browser's own Print command follows it too.
-  var pick = document.getElementById('print-what');
-  document.querySelectorAll('section.ws').forEach(function (ws) {
-    var opt = document.createElement('option');
-    opt.value = ws.dataset.ws;
-    opt.textContent = ws.querySelector('h2').textContent.split(':')[0] + ' only';
-    pick.appendChild(opt);
-  });
-  window.addEventListener('beforeprint', function () {
-    var what = pick.value;
-    if (what === 'all') return;
-    document.querySelector('.print-blank').classList.add('print-skip');
-    document.querySelector('.tracker-part').classList.toggle('print-skip', what !== 'tracker');
-    document.querySelectorAll('section.ws').forEach(function (ws) { ws.classList.toggle('print-skip', ws.dataset.ws !== what); });
-  });
-  window.addEventListener('afterprint', function () {
-    document.querySelectorAll('.print-skip').forEach(function (el) { el.classList.remove('print-skip'); });
-  });
-  document.getElementById('print-btn').addEventListener('click', function () { window.print(); });
-  document.getElementById('clear-btn').addEventListener('click', function () {
-    if (!confirm('Clear every mark, note, and answer on the tracker and the worksheet?')) return;
-    saved = {};
-    store();
-    document.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
-    document.querySelectorAll('input[data-save], textarea[data-save]').forEach(function (i) { i.value = ''; });
-    document.querySelectorAll('[data-save-grid] button').forEach(function (b) { b.classList.remove('k'); b.setAttribute('aria-pressed', false); });
-  });
-})();
-</script>
+<script src="../../shared/worksheet/worksheet.js"></script>
 </body>
 </html>

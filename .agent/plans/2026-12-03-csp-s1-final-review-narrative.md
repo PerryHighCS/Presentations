@@ -221,6 +221,12 @@ updates because one function does it the same way every time.
 
 **Misconception slide:** "An `else if` checks every condition."
 
+**Built (2026-12-03):** `day-4-conditionals-and-functions.html`, 24 slides. `RETURN` is left out:
+Units 3 to 6 taught functions with parameters (3.12, 4.9, 4.11) but not return values, so the
+review does not introduce them. The PROCEDURE slide's notes say so. The troubleshooting moment
+is the "Find the Wrong Condition" widget (four suspect conditions, four tests). The Day 4
+worksheet in the review tracker is still to be built; slide 22 already points to its Section F. Reuse the REPEAT UNTIL trace cut from the Day 3 worksheet: `count ← 0`, `REPEAT UNTIL (count ≥ 10) { count ← count + 3 }`, `DISPLAY(count)` (displays 12), then "if the first line were `count ← 12`, how many times would the body run?" (zero).
+
 ---
 
 ## Day 5: Collection, then the whole stack. "Where the reminders live"
@@ -284,7 +290,7 @@ programming days as a recurring segment, not a separate day:
 | 3 | `a ← expression`, `DISPLAY(x)`, `RANDOM(a, b)`, procedure calls with arguments | The arrow reads "gets" (4.1's reading of `=`); there is no `var`; `RANDOM` includes both ends. Events (`onEvent`) have no pseudocode form, so event questions stay in App Lab. |
 | 4 | `IF (cond) { } ELSE { }`, `=` and `≠` as comparisons, `AND`, `OR`, `NOT`, `MOD`, `PROCEDURE name(param) { }`, `RETURN` | `=` compares in pseudocode but assigns in App Lab. There is no `else if` keyword: an `ELSE` holding an `IF` does the same job, so the separate `if` versus `else if` contrast needs a pseudocode version. |
 | 5 | `aList ← [ ]`, `aList[i]`, `LENGTH(aList)`, `APPEND`, `INSERT`, `REMOVE` | **Indexes start at 1.** This is the single most likely trap. Run one list round twice, once per language, on the same magnet: label the strip 0 to 6 on one side and 1 to 7 on the other (or with sticky notes), and flip it for the pseudocode round. Random element becomes `RANDOM(1, LENGTH(aList))`. |
-| 3 and 4 (loops) | Day 3: `REPEAT n TIMES { }`, then a first look at `REPEAT UNTIL (cond) { }` (pseudocode only; App Lab `while` loops have not been taught). Day 4: `REPEAT UNTIL` again, after Booleans | Loops are assessed. `REPEAT n TIMES` is easier to read than a JavaScript `for` loop, so lead with it. `REPEAT UNTIL` stops when the condition is true and may run zero times. No `FOR EACH` (traversals are out of scope). |
+| 3 and 4 (loops) | Day 3: `REPEAT n TIMES { }`. Day 4: `REPEAT UNTIL (cond) { }`, after Booleans (pseudocode only; App Lab `while` loops have not been taught) | Loops are assessed. `REPEAT n TIMES` is easier to read than a JavaScript `for` loop, so lead with it. `REPEAT UNTIL` stops when the condition is true and may run zero times. No `FOR EACH` (traversals are out of scope). |
 
 The Day 5 cumulative practice includes at least two pseudocode items: one list item that depends
 on 1-based indexing, and one conditional or procedure item.
@@ -305,7 +311,7 @@ on 1-based indexing, and one conditional or procedure item.
    Shared review styles (the layer stack, the RemindME mockup) go in a `review.css` beside them,
    loaded after `../theme.css`.
 3. **Scope.** No Unit 5. AP Pseudocode is on the final (strand above). Loops are assessed in the
-   `REPEAT n TIMES` and `REPEAT UNTIL` forms: counted loops on Day 3, plus a first, pseudocode-only look at `REPEAT UNTIL` (its tracker row moved to Day 3), which Day 4 revisits after Booleans.
+   `REPEAT n TIMES` and `REPEAT UNTIL` forms: counted loops on Day 3, and `REPEAT UNTIL` on Day 4 only, after Booleans (pseudocode only). The first look at `REPEAT UNTIL` was cut from Day 3 (teacher decision, 2026-12-03): Day 4 teaches it better, so its tracker row is back in Day 4.
 4. **Title stack diagram.** One shared SVG reused by all five decks, with the active layer
    highlighted by a class and earlier layers in a softer "already reviewed" color. It lives in
    `review.css` plus a shared markup snippet copied into each title slide.
