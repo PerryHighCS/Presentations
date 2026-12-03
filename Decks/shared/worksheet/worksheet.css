@@ -185,6 +185,41 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
 .reflect-grid label { display: flex; flex-direction: column; font-size: 14px; color: var(--ws-muted); font-weight: 600; }
 .reflect-grid input { margin-top: 2px; }
 
+/* Fill-in blank inside a sentence (note catchers):
+   <input class="blank" data-save="key" style="--w: 9ch" aria-label="..."> */
+.ws input.blank {
+  width: var(--w, 10ch); max-width: 100%; padding: 0 2px; margin: 0 2px;
+  border: 0; border-bottom: 1.5px solid var(--ws-text); border-radius: 0;
+  background: transparent; font: inherit; color: var(--ws-text); vertical-align: baseline;
+}
+.ws .cloze { line-height: 2; }   /* room above each blank for handwriting */
+
+/* Formula, set apart from the sentence around it: <p class="formula">F = P × A</p> */
+.ws .formula { margin: 6px 0; padding: 4px 10px; border-left: 3px solid var(--ws-accent); background: var(--ws-soft); font-weight: 600; }
+
+/* Labeled diagram: an SVG with answer boxes placed over it by percentage, so it
+   scales with the page and prints in place.
+   <div class="label-diagram" style="--ratio: 1360 / 345"><svg viewBox="0 0 1360 345">..</svg>
+     <input class="label-slot" data-save="key" style="--x: 27%; --y: 2%; --w: 13%" aria-label="..."></div>
+   --x and --y are the slot's top-left corner, --w its width, all as a share of the drawing. */
+.label-diagram { position: relative; width: 100%; aspect-ratio: var(--ratio, 4 / 1); margin: 6px 0; }
+.label-diagram > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ws .label-diagram .label-slot {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w, 14%);
+  height: auto; padding: 2px 4px; font: inherit; font-size: 14px; text-align: center;
+  border: 1.5px solid var(--ws-text); border-radius: 4px; background: #fff; color: var(--ws-text);
+}
+
+/* Fill-in table (compare two things, record a worked example):
+   <table class="fill-table" data-key="key" data-cols="Single-acting|Double-acting"
+          data-rows="Ports|What pushes the rod out" data-lines="1"></table>
+   Builds a header row and one writing box per cell, saved as key-row-col. */
+.fill-table { width: calc(100% - 2px); border-collapse: collapse; margin: 6px 0; }
+.ws .fill-table th, .ws .fill-table td { border: 1px solid var(--ws-border); padding: 4px 8px; vertical-align: top; text-align: left; }
+.ws .fill-table thead th { background: var(--ws-soft); font-size: 15px; }
+.ws .fill-table tbody th { font-weight: 600; font-size: 15px; width: 30%; }
+.ws .fill-table textarea { margin: 0; border: 0; padding: 0 2px; resize: none; }
+
 @media (max-width: 640px) {
   .ws-rating .mark { width: 64px; font-size: 13px; }
   .reflect-grid { grid-template-columns: 1fr; }
@@ -249,6 +284,7 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
     height: calc(var(--rule) * var(--lines)); line-height: var(--rule);
     background: linear-gradient(to bottom, transparent calc(var(--rule) - 1.5pt), var(--ws-rule) calc(var(--rule) - 1.5pt), var(--ws-rule) calc(var(--rule) - 0.75pt), transparent calc(var(--rule) - 0.75pt)) 0 0 / 100% var(--rule) repeat-y;
   }
+  .ws textarea[data-lines="1"] { --lines: 1; }
   .ws textarea[data-lines="2"] { --lines: 2; }
   .ws textarea[data-lines="4"] { --lines: 4; }
   .ws textarea[data-lines="5"] { --lines: 5; }
@@ -265,6 +301,13 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
 
   .order-list { gap: 1pt; }
   .order-list.two-col { gap: 1pt 12pt; }
+
+  /* Handwriting takes more room than typing: blanks print 1.5 times as wide. */
+  .ws input.blank { width: calc(var(--w, 10ch) * 1.5); border-bottom-width: 1pt; }
+  .ws .label-diagram .label-slot { font-size: 9pt; padding: 1pt 2pt; border-width: 1pt; }
+  .ws .fill-table th, .ws .fill-table td { padding: 2pt 4pt; }
+  .ws .fill-table thead th, .ws .fill-table tbody th { font-size: 9pt; }
+  .ws .formula { margin: 3pt 0; padding: 2pt 6pt; }
   .order-list input { width: 16pt; height: 12pt; }
 
   .ws pre.code { font-size: 8.5pt; line-height: 1.25; padding: 2pt 5pt; margin: 2pt 0; overflow: visible; }

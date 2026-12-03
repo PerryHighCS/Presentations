@@ -322,3 +322,25 @@ Worksheet.component('rating-table', 'table.ws-rating', function (table) {
     row.appendChild(td);
   });
 });
+
+/* Fill-in table: <table class="fill-table" data-key="key" data-cols="A|B"
+   data-rows="Row one|Row two" data-lines="1">. A header row of data-cols (after
+   an empty corner, or data-corner), then one row per data-rows label with a
+   writing box in each column, saved as key-<row>-<col> (counting from 0). */
+Worksheet.component('fill-table', 'table.fill-table', function (table) {
+  if (table.querySelector('tbody')) return;
+  var key = table.getAttribute('data-key');
+  var cols = table.getAttribute('data-cols').split('|');
+  var rows = table.getAttribute('data-rows').split('|');
+  var lines = table.getAttribute('data-lines') || '1';
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var html = '<thead><tr><th scope="col">' + esc(table.getAttribute('data-corner') || '') + '</th>' +
+    cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+  rows.forEach(function (r, i) {
+    html += '<tr><th scope="row">' + esc(r) + '</th>' + cols.map(function (c, j) {
+      return '<td><textarea rows="' + lines + '" data-lines="' + lines + '" data-save="' + esc(key + '-' + i + '-' + j) +
+        '" aria-label="' + esc(r + ', ' + c) + '"></textarea></td>';
+    }).join('') + '</tr>';
+  });
+  table.innerHTML = html + '</tbody>';
+});

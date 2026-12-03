@@ -140,6 +140,44 @@ Stacks `.ans` rows (or a memory table with its answer row under it) to the right
 instead of below it, which saves a row when a page is tight. With a memory table inside, the
 column keeps the table's width; with answers only, it takes the rest of the row.
 
+### Fill-in blank (note catchers)
+
+`<p class="cloze">A cylinder turns <input class="blank" type="text" data-save="key" style="--w: 11ch" aria-label="Blank 1" autocomplete="off"> into motion.</p>`.
+An underline inside a sentence. `--w` sets its width in characters for typing; blanks print 1.5
+times as wide, since handwriting takes more room. `.cloze` on the paragraph leaves room above
+each blank for handwriting. Reword the slide's idea rather than copying its sentence, blank out
+the words that carry it, and keep the items in slide order using only what the slides show (not
+the speaker notes). Example: `Decks/AR1/Fluid Power/4 - Pressure_Into_Motion_Worksheet.html`.
+
+### Formula
+
+`<p class="formula">Force: F = P &times; A</p>`. A formula set apart in a tinted bar with an
+accent rule, for the equations students will use in the exercises.
+
+### Labeled diagram
+
+```html
+<div class="label-diagram" style="--ratio: 1360 / 345" role="group" aria-label="...">
+  <svg viewBox="0 0 1360 345" aria-hidden="true">...</svg>
+  <input class="label-slot" type="text" data-save="key" style="--x: 27.3%; --y: 2.3%; --w: 12.5%" aria-label="...">
+</div>
+```
+
+An SVG drawing with answer boxes over it. `--ratio` is the drawing's width / height (its
+viewBox), and each slot's `--x`, `--y` (top-left corner) and `--w` are percentages of the
+drawing, so the boxes stay in place at any width and in print. To reuse a deck's drag-to-label
+activity, take its SVG and divide each slot's pixel `left`, `top`, and `width` by the viewBox
+size. Draw for paper: dark strokes and light fills, not the deck's dark-theme colors. Give each
+slot an `aria-label` that says where it points.
+
+### Fill-in table (JS: `fill-table`)
+
+`<table class="fill-table" data-key="key" data-cols="Single-acting|Double-acting" data-rows="How many ports it has|One advantage" data-lines="1"></table>`.
+A header row, a label for each row, and a ruled writing box in every cell (`data-lines` lines,
+1 to 8), saved as `key-<row>-<col>` counting from 0. `data-corner` fills the top-left cell. Use
+it to compare two things, or with `Work|Answer with units` columns to lay out a calculation
+step by step (give work cells 2 lines).
+
 ### Pixel grid (JS: `pixel-grid`)
 
 `<div class="pixel-grid" data-save-grid="key" data-size="4x4"></div>`.
