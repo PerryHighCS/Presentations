@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="syncdeck-permalink" content="lo72tu">
+<meta name="syncdeck-projects" content="readability">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Day 2: The Internet</title>
+
+<link rel="stylesheet" href="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="review.css">
+
+<style>
+/* ============================================================
+   DECK-SPECIFIC STYLES: Review Day 2, The Internet
+   (shared review styles live in review.css)
+   ============================================================ */
+.title-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 56px;
+  align-items: center;
+  width: 100%;
+}
+.title-grid .title-h1 { font-size: 88px; line-height: 1.02; }
+.title-sub { margin-top: var(--gap); max-width: 640px; }
+
+/* ─── Network diagram: phone C, routers A, B, D, server S ─────────── */
+.net { display: block; width: 100%; height: auto; overflow: visible; }
+.net .links line { stroke: #4f6f6a; stroke-width: 8; stroke-linecap: round; }
+.net .route { fill: none; stroke: var(--teal); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.net .route.alt { stroke: var(--amber); stroke-width: 8; opacity: 1; }
+.net .nd circle { fill: var(--bg-card); stroke: var(--teal); stroke-width: 4; }
+.net .nd.end circle { stroke: var(--amber); }
+.net .nd text { font-family: var(--font-display); font-size: 38px; font-weight: 700; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+.net .cap { font-family: var(--font-body); font-size: 28px; fill: var(--text-body); text-anchor: middle; }
+.net .cut circle { fill: var(--bg); stroke: var(--red); stroke-width: 4; }
+.net .cut path { stroke: var(--red); stroke-width: 7; stroke-linecap: round; fill: none; }
+.net .ip { font-family: var(--font-mono); font-size: 28px; font-weight: 600; fill: var(--gold); }
+.net .ip.end { text-anchor: end; }
+.net .pk rect { fill: var(--amber); }
+.net .pk text { font-family: var(--font-mono); font-size: 28px; font-weight: 700; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+@media (prefers-reduced-motion: reduce) { .net .pk-flow { display: none; } }
+.net-col { flex: 0 0 720px; }
+.reveal i.n { white-space: nowrap; } /* keep link names like B–S on one line */
+
+/* ─── Find the Broken Link (slide 7) ──────────────────────────────── */
+.nl-game { display: flex; gap: 48px; align-items: flex-start; margin-top: var(--gap); }
+.nl-game .net-col { flex: 0 0 780px; }
+.nl-game .nd { cursor: pointer; outline: none; }
+.nl-game .nd:hover circle, .nl-game .nd:focus-visible circle { stroke-width: 8; }
+.nl-game .nd.pick circle { fill: #3a3410; stroke: var(--amber); stroke-width: 8; }
+.nl-game .links line.hot { stroke: var(--teal); stroke-width: 14; }
+.nl-game .links line.dead { stroke: var(--red); stroke-dasharray: 16 14; }
+.nl-side { flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.nl-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.reveal p.nl-status { margin: 0; color: var(--text); }
+.reveal p.nl-status b { color: var(--gold); }
+.nl-log {
+  list-style: none; margin: 0; padding: 10px 18px;
+  height: 168px; overflow: hidden;
+  background: var(--bg-card); border: 1px solid var(--teal-border); border-radius: 6px;
+}
+.reveal .nl-log li { font-family: var(--font-mono); font-size: var(--code); line-height: 1.5; color: var(--text); white-space: nowrap; }
+.reveal .nl-log li.fail { color: var(--amber); }
+.reveal .nl-log li.empty { color: var(--text-faint); }
+.reveal p.nl-ask { margin: 0; color: var(--text); }
+.nl-links { display: flex; gap: 10px; }
+.nl-btn {
+  font-family: var(--font-body); font-size: 24px; font-weight: 600;
+  padding: 10px 16px; border-radius: 6px;
+  border: 2px solid var(--teal-border); background: var(--bg-card); color: var(--text);
+  cursor: pointer;
+}
+.nl-btn:hover, .nl-btn:focus-visible { border-color: var(--teal); }
+.nl-btn:disabled { cursor: default; opacity: 0.55; }
+.nl-btn.no { border-color: var(--amber); color: var(--amber); }
+.nl-btn.yes { border-color: var(--green); color: var(--green); opacity: 1; }
+.reveal p.nl-feedback { min-height: 135px; margin: 0; color: var(--text); }
+.reveal p.nl-feedback.ok { color: var(--green); }
+.reveal p.nl-feedback.bad { color: var(--amber); }
+
+/* ─── Put the steps in order (slide 12): drag or click cards into numbered slots ── */
+.ord { margin-top: var(--gap); }
+.ord-bank { display: flex; flex-wrap: nowrap; gap: 16px; align-items: center; height: 66px; }
+.ord-card, .ord-slot, .ord-reset {
+  font-family: var(--font-body); font-size: 28px; font-weight: 600;
+  border-radius: 6px; cursor: pointer; white-space: nowrap;
+}
+.ord-card {
+  padding: 10px 22px; border: 2px solid var(--teal-border);
+  background: var(--bg-card); color: var(--text); touch-action: none; cursor: grab;
+}
+.ord-card:hover, .ord-card:focus-visible { border-color: var(--teal); }
+.ord-card.selected { border-color: var(--amber); color: var(--amber); }
+.ord-card.dragging { opacity: 0.35; }
+.ord-card.used { display: none; }
+.ord-ghost { position: fixed; z-index: 9999; margin: 0; pointer-events: none; transform-origin: 0 0; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+.ord-reset { margin-left: auto; padding: 8px 18px; font-size: 24px; border: 2px solid var(--teal-border); background: transparent; color: var(--text); }
+.ord-reset:hover, .ord-reset:focus-visible { border-color: var(--teal); }
+.reveal p.ord-done { margin: 0; color: var(--green); display: none; }
+.ord.complete p.ord-done { display: block; }
+.ord-grid { display: grid; grid-template-columns: 40px 330px 1fr; gap: 14px 22px; align-items: center; margin-top: var(--gap); }
+.ord-grid p { margin: 0; line-height: 1.35; }
+.ord-num { font-family: var(--font-mono); font-size: 32px; font-weight: 700; color: var(--gold); text-align: right; }
+.ord-slot {
+  height: 64px; padding: 0 22px; text-align: left;
+  border: 2px dashed var(--text-faint); background: transparent; color: var(--text-faint);
+}
+.ord-slot.drag-over, .ord-slot:focus-visible { border-color: var(--amber); }
+.ord-slot.filled { border-style: solid; border-color: var(--green); background: rgba(105,219,124,0.08); color: var(--text); cursor: default; }
+.ord-slot.wrong { border-color: var(--red); animation: ord-shake 0.4s; }
+@keyframes ord-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .ord-slot.wrong { animation: none; } }
+
+/* ─── Digital divide causes (three cards) ─────────────────────────── */
+.dd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-top: var(--gap); max-width: 1400px; }
+.dd-grid .callout p { font-size: var(--body); }
+
+/* ─── Numbered packets ────────────────────────────────────────────── */
+.pkts { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.pkts .lbl { font-size: var(--small); color: var(--text-body); width: 150px; }
+.pkt {
+  display: inline-flex; align-items: stretch;
+  border: 2px solid var(--teal-border); border-radius: 6px; overflow: hidden;
+  background: var(--bg-card); font-family: var(--font-mono);
+}
+.pkt .num { background: rgba(0,201,177,0.12); color: #5fe6d4; font-size: 28px; font-weight: 700; padding: 10px 16px; }
+.pkt .data { color: var(--green); font-size: 36px; font-weight: 700; letter-spacing: 0.08em; padding: 8px 22px; }
+.pkt.missing { border-style: dashed; border-color: var(--text-faint); background: transparent; }
+.pkt.missing .num { background: transparent; color: var(--text-faint); }
+.pkt.missing .data { color: var(--text-faint); }
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- SLIDE 01 · TITLE -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="title-grid">
+          <div>
+            <span class="slide-tag">First Semester Review &middot; Day 2</span>
+            <h1 class="title-h1">The Internet</h1>
+            <p class="title-sub">What has to be true for one tap on the Reminder App to work? Before anyone can tap, the app has to reach the phone. Today&rsquo;s layer is <i class="c">the network</i>.</p>
+          </div>
+          <svg class="remindme" width="280" height="394" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen: a red screen with a title bar, a white box showing the reminder Study for the CSP final, left and right arrow buttons with the count 3 between them, a New reminder text box, and an Add button. A finger tap marks the right arrow.">
+            <rect width="320" height="450" fill="#eb5757"/>
+            <rect width="320" height="40" fill="#a53d3d"/>
+            <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+            <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+            <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+            <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+            <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+            <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+            <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+            <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+            <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+            <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+            <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+            <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+            <circle class="rm-tap" cx="282" cy="330" r="15"/>
+          </svg>
+          <ol class="layer-stack" aria-label="The five review layers. Day 1, Data, is done, and Day 2, Network, is today.">
+            <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-today"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:800px;height:800px;right:-220px;top:-200px;background:radial-gradient(circle,rgba(0,201,177,0.09),transparent 68%);"></div>
+      <div class="glow" style="width:400px;height:400px;left:-100px;bottom:-100px;background:radial-gradient(circle,rgba(255,212,59,0.08),transparent 70%);"></div>
+      <aside class="notes">Review Day 2 of 5. The bits layer is done; today is the network that carried the app from a server to the phone. The review comes first, then the article summary, which may run into the next period.</aside>
+    </section>
+
+    <!-- SLIDE 02 · WARMUP -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:2:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What is the binary number `110010` in decimal?","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"48","isCorrect":false},{"id":"q1b","text":"50","isCorrect":true},{"id":"q1c","text":"52","isCorrect":false},{"id":"q1d","text":"25","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"Which kind of compression throws away details you probably would not notice, so the file gets smaller?","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"Lossless compression","isCorrect":false},{"id":"q2b","text":"Run-length encoding","isCorrect":false},{"id":"q2c","text":"Any compression that can rebuild the exact original","isCorrect":false},{"id":"q2d","text":"Lossy compression","isCorrect":true}]},{"id":"q3","type":"multiple-choice","text":"What does a router do on the Internet?","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"It stores a copy of every website","isCorrect":false},{"id":"q3b","text":"It turns domain names into IP addresses","isCorrect":false},{"id":"q3c","text":"It forwards each message one step closer to its destination","isCorrect":true},{"id":"q3d","text":"It compresses messages so they travel faster","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Warmup &middot; No Notes</span>
+        <h2 style="margin-bottom:var(--gap);">Bits, Compression, and Routers</h2>
+        <div class="prompt-box">
+          <p>What is the binary number <i class="b">110010</i> in decimal?</p>
+          <p style="margin-top:var(--gap-sm);">Which kind of compression <i class="a">throws away details</i> you probably would not notice, so the file gets smaller?</p>
+          <p style="margin-top:var(--gap-sm);">What does a <i class="c">router</i> do on the Internet?</p>
+        </div>
+      </div>
+      <aside class="notes">Three to four minutes, from memory first. Two Day 1 items and one network item. Answers: 110010 is 32 + 16 + 2 = 50; lossy compression, which is why a lossy file cannot be rebuilt exactly (run-length encoding is lossless); a router forwards each message one step closer to its destination. Students who pick "turns domain names into IP addresses" are mixing up routers and DNS; that comes back later today. If the Day 1 exit ticket showed trouble with binary or compression, spend an extra minute on that answer.</aside>
+    </section>
+
+    <!-- SLIDE 03 · FROM THE SERVER TO THE PHONE -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">The Network Layer</span>
+        <h2 style="margin-bottom:var(--gap);">From the Server to the Phone</h2>
+        <div class="row row-top" style="gap:56px;">
+          <div class="net-col">
+            <svg class="net" viewBox="10 20 880 360" role="img" aria-label="A network diagram. The phone, C, connects only to router A. Router A connects to routers B and D, B and D connect to each other, and both B and D connect to the server, S. When shown, the phone has IP address 203.0.113.25 and the server has 198.51.100.7, and numbered packets flow from the server to the phone along different routes and arrive out of order.">
+              <g class="links">
+                <line x1="90" y1="200" x2="300" y2="200"/>
+                <line x1="300" y1="200" x2="540" y2="80"/>
+                <line x1="300" y1="200" x2="540" y2="320"/>
+                <line x1="540" y1="80" x2="540" y2="320"/>
+                <line x1="540" y1="80" x2="800" y2="200"/>
+                <line x1="540" y1="320" x2="800" y2="200"/>
+              </g>
+              <g class="pk-flow fragment" data-fragment-index="2" aria-hidden="true">
+              <g class="pk" opacity="0"><rect x="-24" y="-18" width="48" height="36" rx="6"/><text x="0" y="1">1</text>
+                <animateMotion path="M800,200 L540,80 L540,320 L300,200 L90,200" dur="6.0s" begin="0.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.669;1"/>
+                <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.669;0.679;1" dur="6.0s" begin="0.0s" repeatCount="indefinite"/>
+              </g>
+              <g class="pk" opacity="0"><rect x="-24" y="-18" width="48" height="36" rx="6"/><text x="0" y="1">2</text>
+                <animateMotion path="M800,200 L540,80 L300,200 L90,200" dur="6.0s" begin="0.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.509;1"/>
+                <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.509;0.519;1" dur="6.0s" begin="0.6s" repeatCount="indefinite"/>
+              </g>
+              <g class="pk" opacity="0"><rect x="-24" y="-18" width="48" height="36" rx="6"/><text x="0" y="1">3</text>
+                <animateMotion path="M800,200 L540,320 L300,200 L90,200" dur="6.0s" begin="1.2s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.509;1"/>
+                <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.509;0.519;1" dur="6.0s" begin="1.2s" repeatCount="indefinite"/>
+              </g>
+              <g class="pk" opacity="0"><rect x="-24" y="-18" width="48" height="36" rx="6"/><text x="0" y="1">4</text>
+                <animateMotion path="M800,200 L540,80 L300,200 L90,200" dur="6.0s" begin="1.8s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.509;1"/>
+                <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.509;0.519;1" dur="6.0s" begin="1.8s" repeatCount="indefinite"/>
+              </g>
+              </g>
+              <g class="nd end"><circle cx="90" cy="200" r="44"/><text x="90" y="200">C</text></g>
+              <g class="nd"><circle cx="300" cy="200" r="44"/><text x="300" y="200">A</text></g>
+              <g class="nd"><circle cx="540" cy="80" r="44"/><text x="540" y="80">B</text></g>
+              <g class="nd"><circle cx="540" cy="320" r="44"/><text x="540" y="320">D</text></g>
+              <g class="nd end"><circle cx="800" cy="200" r="44"/><text x="800" y="200">S</text></g>
+              <text class="cap" x="90" y="282">Phone</text>
+              <text class="cap" x="800" y="282">Server</text>
+              <g class="fragment" data-fragment-index="1">
+                <text class="ip" x="20" y="322">203.0.113.25</text>
+                <text class="ip end" x="880" y="322">198.51.100.7</text>
+              </g>
+            </svg>
+          </div>
+          <div class="grow">
+            <p>The RemindME app starts on a <i class="c">server</i>, S. Before anyone can tap it, its code has to cross the network to the <i class="c">phone</i>, C. A, B, and D are <i class="c">routers</i>.</p>
+            <div class="steps">
+              <p class="fragment fade-up" data-fragment-index="1">Every device has an <i class="c">IP address</i>, so a message can name where it is going.</p>
+              <p class="fragment fade-up" data-fragment-index="2">The code is split into <i class="c">packets</i>, and each router forwards a packet one step closer to its destination.</p>
+              <p class="fragment fade-up" data-fragment-index="3">There is more than one path from S to C. That extra path is called <i class="c">redundancy</i>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">This diagram is the model for the next several slides and for the worksheet, so give students a moment to read it. Links work in both directions in this simplified model. The numbered packets loop from S to C on three different routes; packet 1 takes the long way through B and D, so the packets arrive in the order 2, 1, 3, 4. Ask students to watch for that before the packets slide. Callbacks: building a network in 2.2, addresses in 2.3, routers and the router logs in 2.4, packets in 2.5. Ask before each reveal: what does the network need for this to work? The IP addresses come from ranges reserved for examples, so they do not belong to real devices. The packets start moving with the packets step.</aside>
+    </section>
+
+    <!-- SLIDE 04 · WHY ADDRESSES -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Addresses</span>
+        <h2 style="margin-bottom:var(--gap);">Why Do Devices Need Addresses?</h2>
+        <div class="prompt-box">
+          <p>The server needs to send the RemindME code to your phone and not to any other device on the network. Why does every device on a network need its own <i class="c">address</i>?</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Grab a whiteboard and a marker</i> for you and your partner. Write your answer and your reasoning on the whiteboard before any of the solution is shown.</p>
+        <div class="steps">
+          <p class="fragment fade-up">Remember the room where five other people shared your name. When someone called that name, nobody could tell who was meant.</p>
+          <p class="fragment fade-up">An <i class="c">IP address</i> is a number that names exactly one device on the network, so there is no confusion about who a message is for.</p>
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>An address <i class="c">identifies the destination</i>, so routers know where to deliver each message. The sender&rsquo;s address tells the reply where to come back.</p></div>
+        </div>
+      </div>
+      <aside class="notes">Routine for every practice slide today: pairs write on the whiteboard before you reveal anything, then check their reasoning against each step. Callback: "Same Name, Same Room" and the Group Scheduling protocol from 2.3. A strong answer mentions both directions: the request needs the server's address, and the response needs the phone's.</aside>
+    </section>
+
+    <!-- SLIDE 05 · TWO ROUTES -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Routes</span>
+        <h2 style="margin-bottom:var(--gap);">Two Routes to the Server</h2>
+        <div class="prompt-box">
+          <p>Trace two different routes a message could take from the phone, C, to the server, S. Write each route as a list of devices.</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Write both routes</i> on the whiteboard before the solution is shown.</p>
+        <div class="row row-top" style="gap:56px;margin-top:var(--gap);">
+          <div class="net-col">
+            <svg class="net" viewBox="10 20 880 360" role="img" aria-label="The same network: C connects to A; A connects to B and D; B and D connect to each other and to S.">
+              <g class="links">
+                <line x1="90" y1="200" x2="300" y2="200"/>
+                <line x1="300" y1="200" x2="540" y2="80"/>
+                <line x1="300" y1="200" x2="540" y2="320"/>
+                <line x1="540" y1="80" x2="540" y2="320"/>
+                <line x1="540" y1="80" x2="800" y2="200"/>
+                <line x1="540" y1="320" x2="800" y2="200"/>
+              </g>
+              <polyline class="route fragment" data-fragment-index="1" points="90,200 300,200 540,80 800,200"/>
+              <polyline class="route alt fragment" data-fragment-index="2" points="90,200 300,200 540,320 800,200"/>
+              <g class="nd end"><circle cx="90" cy="200" r="44"/><text x="90" y="200">C</text></g>
+              <g class="nd"><circle cx="300" cy="200" r="44"/><text x="300" y="200">A</text></g>
+              <g class="nd"><circle cx="540" cy="80" r="44"/><text x="540" y="80">B</text></g>
+              <g class="nd"><circle cx="540" cy="320" r="44"/><text x="540" y="320">D</text></g>
+              <g class="nd end"><circle cx="800" cy="200" r="44"/><text x="800" y="200">S</text></g>
+              <text class="cap" x="90" y="282">Phone</text>
+              <text class="cap" x="800" y="282">Server</text>
+            </svg>
+          </div>
+          <div class="grow steps" style="margin-top:0;">
+            <p class="fragment fade-up" data-fragment-index="1">One route goes through B: <i class="n">C, A, B, S</i>.</p>
+            <p class="fragment fade-up" data-fragment-index="2">Another goes through D: <i class="n">C, A, D, S</i>.</p>
+            <div class="answer fragment fade-up" data-fragment-index="3"><p><span class="ans-label">Answer</span>Any two different routes are correct. Longer ones such as <i class="n">C, A, B, D, S</i> also work.</p></div>
+            <p class="fragment fade-up" data-fragment-index="4">Every route starts with the <i class="n">C&ndash;A</i> link, because it is the phone&rsquo;s only link.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Callback: the router logs in 2.4, where students saw their own messages take different paths to the same router. The last step sets up the next slide; ask what would happen if that one link broke.</aside>
+    </section>
+
+    <!-- SLIDE 06 · WHEN A LINK BREAKS -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Redundancy</span>
+        <h2 style="margin-bottom:var(--gap);">When a Link Breaks</h2>
+        <div class="prompt-box">
+          <p>The <i class="n">A&ndash;B</i> link breaks. Can the phone, C, still reach the server, S? Then answer again for a different break: the <i class="n">C&ndash;A</i> link breaks instead.</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Write your answer for each break</i> on the whiteboard before the solution is shown.</p>
+        <div class="row row-top" style="gap:56px;margin-top:var(--gap);">
+          <div class="net-col">
+            <svg class="net" viewBox="10 20 880 360" role="img" aria-label="The same network. First the A to B link is marked broken and a route C, A, D, S is shown. Then the C to A link is marked broken.">
+              <g class="links">
+                <line x1="90" y1="200" x2="300" y2="200"/>
+                <line x1="300" y1="200" x2="540" y2="80"/>
+                <line x1="300" y1="200" x2="540" y2="320"/>
+                <line x1="540" y1="80" x2="540" y2="320"/>
+                <line x1="540" y1="80" x2="800" y2="200"/>
+                <line x1="540" y1="320" x2="800" y2="200"/>
+              </g>
+              <polyline class="route fragment fade-in-then-out" data-fragment-index="1" points="90,200 300,200 540,320 800,200"/>
+              <g class="nd end"><circle cx="90" cy="200" r="44"/><text x="90" y="200">C</text></g>
+              <g class="nd"><circle cx="300" cy="200" r="44"/><text x="300" y="200">A</text></g>
+              <g class="nd"><circle cx="540" cy="80" r="44"/><text x="540" y="80">B</text></g>
+              <g class="nd"><circle cx="540" cy="320" r="44"/><text x="540" y="320">D</text></g>
+              <g class="nd end"><circle cx="800" cy="200" r="44"/><text x="800" y="200">S</text></g>
+              <text class="cap" x="90" y="282">Phone</text>
+              <text class="cap" x="800" y="282">Server</text>
+              <g class="cut fragment fade-in-then-out" data-fragment-index="1"><circle cx="420" cy="140" r="24"/><path d="M409 129 L431 151 M431 129 L409 151"/></g>
+              <g class="cut fragment" data-fragment-index="2"><circle cx="195" cy="200" r="24"/><path d="M184 189 L206 211 M206 189 L184 211"/></g>
+            </svg>
+          </div>
+          <div class="grow steps" style="margin-top:0;">
+            <div class="answer fragment fade-up" data-fragment-index="1"><p><span class="ans-label">A&ndash;B breaks</span>Yes. Messages go around it on <i class="n">C, A, D, S</i>.</p></div>
+            <div class="answer fragment fade-up" data-fragment-index="2"><p><span class="ans-label">C&ndash;A breaks</span>No. Every route from C starts with <i class="n">C&ndash;A</i>, so there is no way around it.</p></div>
+            <p class="fragment fade-up" data-fragment-index="3">A second path makes a network <i class="c">fault tolerant</i>, but redundancy only helps where a second path exists.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Vocabulary from 2.4: redundancy is having more than one path; fault tolerance is the network still working when something fails. The misconception to target: redundancy does not protect against every failure. A device with only one link, like this phone, is cut off when that link fails. Ask where you would add one link to fix that (a second link from C to any other router).</aside>
+    </section>
+
+    <!-- SLIDE 07 · FIND THE BROKEN LINK -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Troubleshooting</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Find the Broken Link</h2>
+        <p class="lead">One link in this network is down. <i class="a">Click a device, then another</i>, to send a test message between them. Each message takes the shortest working path, so two neighbors talk straight across their link unless it is down.</p>
+        <div class="nl-game">
+          <div class="net-col">
+            <svg class="net" viewBox="10 20 880 360" role="group" aria-label="The network. Choose two devices to send a test message between them.">
+              <g class="links">
+                <line data-link="CA" x1="90" y1="200" x2="300" y2="200"/>
+                <line data-link="AB" x1="300" y1="200" x2="540" y2="80"/>
+                <line data-link="AD" x1="300" y1="200" x2="540" y2="320"/>
+                <line data-link="BD" x1="540" y1="80" x2="540" y2="320"/>
+                <line data-link="BS" x1="540" y1="80" x2="800" y2="200"/>
+                <line data-link="DS" x1="540" y1="320" x2="800" y2="200"/>
+              </g>
+              <g class="nd end" data-node="C" tabindex="0" role="button" aria-label="Phone C"><circle cx="90" cy="200" r="44"/><text x="90" y="200">C</text></g>
+              <g class="nd" data-node="A" tabindex="0" role="button" aria-label="Router A"><circle cx="300" cy="200" r="44"/><text x="300" y="200">A</text></g>
+              <g class="nd" data-node="B" tabindex="0" role="button" aria-label="Router B"><circle cx="540" cy="80" r="44"/><text x="540" y="80">B</text></g>
+              <g class="nd" data-node="D" tabindex="0" role="button" aria-label="Router D"><circle cx="540" cy="320" r="44"/><text x="540" y="320">D</text></g>
+              <g class="nd end" data-node="S" tabindex="0" role="button" aria-label="Server S"><circle cx="800" cy="200" r="44"/><text x="800" y="200">S</text></g>
+              <text class="cap" x="90" y="282">Phone</text>
+              <text class="cap" x="800" y="282">Server</text>
+            </svg>
+          </div>
+          <div class="nl-side">
+            <div class="nl-top">
+              <p class="nl-status">Tests left: <b>4</b></p>
+              <button type="button" class="nl-btn" data-act="new">New fault</button>
+            </div>
+            <ol class="nl-log" aria-label="Test messages, newest first" aria-live="polite"></ol>
+            <p class="nl-ask">Which link is down?</p>
+            <div class="nl-links">
+              <button type="button" class="nl-btn" data-guess="CA">C&ndash;A</button>
+              <button type="button" class="nl-btn" data-guess="AB">A&ndash;B</button>
+              <button type="button" class="nl-btn" data-guess="AD">A&ndash;D</button>
+              <button type="button" class="nl-btn" data-guess="BD">B&ndash;D</button>
+              <button type="button" class="nl-btn" data-guess="BS">B&ndash;S</button>
+              <button type="button" class="nl-btn" data-guess="DS">D&ndash;S</button>
+            </div>
+            <p class="nl-feedback" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Troubleshooting from evidence, with the router logs from 2.4 as the callback. Every copy of the slide hides its own broken link, and New fault deals the next one from a shuffled deck, so all six links come up before any repeats. Each test shows the path the message took and highlights it on the diagram. Teach the reasoning: every link on a working path is fine, and a message between neighbors that does not go straight across means that link is down. A careful pair needs at most 3 of the 4 tests; testing every link one at a time does not fit. A strong opening test is C to S, which checks three links at once. If C-A is down, nothing gets out of the phone, which repeats the lesson from the last slide.</aside>
+    </section>
+
+    <!-- SLIDE 08 · CHECK: CAN THE MESSAGE GET THROUGH -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:8:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"![A network: C connects to A; A connects to B and D; B and D connect to each other and to S. The link between A and B is marked broken.](media/network-ab-broken-thumb.png)\n\nA network has these links: C to A, A to B, A to D, B to D, B to S, and D to S. The link between A and B breaks. Can C still send a message to S?","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"No, because every path from C to S uses the A to B link","isCorrect":false},{"id":"q1b","text":"Yes, through A, then D, then S","isCorrect":true},{"id":"q1c","text":"Yes, but only through B","isCorrect":false},{"id":"q1d","text":"No, because a broken link stops the whole network","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"![The same network with the link between C and A marked broken.](media/network-ca-broken-thumb.png)\n\nIn the same network (links C to A, A to B, A to D, B to D, B to S, and D to S), the link between C and A breaks instead. Can C still send a message to S?","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"No, because C to A is the only link C has","isCorrect":true},{"id":"q2b","text":"Yes, through B and then S","isCorrect":false},{"id":"q2c","text":"Yes, through D and then S","isCorrect":false},{"id":"q2d","text":"Yes, because the network has redundancy","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"![A network: C connects to A; A connects to B and D; B and D connect to each other and to S.](media/network-thumb.png)\n\nWhich statement best describes redundancy in a network?","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"Every message follows one fixed path","isCorrect":false},{"id":"q3b","text":"Routers keep a copy of every message they forward","isCorrect":false},{"id":"q3c","text":"There is more than one path between devices, so messages can get around a broken link","isCorrect":true},{"id":"q3d","text":"No message can ever be lost","isCorrect":false}]}]}'>
+      <div class="slide-inner wide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Can the Message Get Through?</h2>
+        <div class="row" style="gap:56px;">
+        <div class="net-col">
+          <svg class="net" viewBox="10 20 880 360" role="img" aria-label="The network: C connects to A; A connects to B and D; B and D connect to each other and to S.">
+            <g class="links">
+              <line x1="90" y1="200" x2="300" y2="200"/>
+              <line x1="300" y1="200" x2="540" y2="80"/>
+              <line x1="300" y1="200" x2="540" y2="320"/>
+              <line x1="540" y1="80" x2="540" y2="320"/>
+              <line x1="540" y1="80" x2="800" y2="200"/>
+              <line x1="540" y1="320" x2="800" y2="200"/>
+            </g>
+            <g class="nd end"><circle cx="90" cy="200" r="44"/><text x="90" y="200">C</text></g>
+            <g class="nd"><circle cx="300" cy="200" r="44"/><text x="300" y="200">A</text></g>
+            <g class="nd"><circle cx="540" cy="80" r="44"/><text x="540" y="80">B</text></g>
+            <g class="nd"><circle cx="540" cy="320" r="44"/><text x="540" y="320">D</text></g>
+            <g class="nd end"><circle cx="800" cy="200" r="44"/><text x="800" y="200">S</text></g>
+            <text class="cap" x="90" y="282">Phone</text>
+            <text class="cap" x="800" y="282">Server</text>
+          </svg>
+        </div>
+        <div class="prompt-box grow">
+          <p>The network has links <i class="n">C&ndash;A</i>, <i class="n">A&ndash;B</i>, <i class="n">A&ndash;D</i>, <i class="n">B&ndash;D</i>, <i class="n">B&ndash;S</i>, and <i class="n">D&ndash;S</i>.</p>
+          <p style="margin-top:var(--gap-sm);">If <i class="n">A&ndash;B</i> breaks, can C still reach S? What if <i class="n">C&ndash;A</i> breaks instead?</p>
+          <p style="margin-top:var(--gap-sm);">Which statement best describes <i class="c">redundancy</i>?</p>
+        </div>
+        </div>
+      </div>
+      <aside class="notes">Answers: yes, through A, D, and S; no, because C-A is C's only link; redundancy means more than one path. "Yes, because the network has redundancy" on the second question is the misconception to address: the network has redundancy, but the phone does not.</aside>
+    </section>
+
+    <!-- SLIDE 09 · PUT THE MESSAGE BACK TOGETHER -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Packets</span>
+        <h2 style="margin-bottom:var(--gap);">Put the Message Back Together</h2>
+        <div class="prompt-box">
+          <p>A message was split into numbered packets, and they took different routes across the network. They arrive in the order below. What was the original message?</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Write the message and how you rebuilt it</i> on the whiteboard before the solution is shown.</p>
+        <div class="pkts" style="margin-top:var(--gap);">
+          <span class="lbl">Arrived</span>
+          <span class="pkt"><span class="num">3</span><span class="data">NET</span></span>
+          <span class="pkt"><span class="num">1</span><span class="data">IN</span></span>
+          <span class="pkt"><span class="num">2</span><span class="data">TER</span></span>
+        </div>
+        <div class="pkts fragment fade-up" style="margin-top:var(--gap);">
+          <span class="lbl">Sorted</span>
+          <span class="pkt"><span class="num">1</span><span class="data">IN</span></span>
+          <span class="pkt"><span class="num">2</span><span class="data">TER</span></span>
+          <span class="pkt"><span class="num">3</span><span class="data">NET</span></span>
+        </div>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="s">INTERNET</i>. The packets arrived out of order, but their <i class="c">numbers</i> let the receiver put them back in order.</p></div>
+        </div>
+      </div>
+      <aside class="notes">Callback: the packet-sending activity in 2.5. Packets that take different routes can arrive in any order, and the final message does not change as long as the receiver can sort them. Ask: what would the message be if the receiver ignored the numbers? (NETINTER.)</aside>
+    </section>
+
+    <!-- SLIDE 10 · A PACKET GOES MISSING -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Packets</span>
+        <h2 style="margin-bottom:var(--gap);">A Packet Goes Missing</h2>
+        <div class="prompt-box">
+          <p>The same message is sent again, but only packets 1 and 3 arrive. Does the receiver have the complete message? What can happen next?</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Write your answer to both questions</i> on the whiteboard before the solution is shown.</p>
+        <div class="pkts" style="margin-top:var(--gap);">
+          <span class="pkt"><span class="num">1</span><span class="data">IN</span></span>
+          <span class="pkt missing" aria-label="Packet 2 is missing"><span class="num">2</span><span class="data">???</span></span>
+          <span class="pkt"><span class="num">3</span><span class="data">NET</span></span>
+        </div>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>No. The numbers jump from 1 to 3, so the receiver can tell that packet 2 is missing.</p></div>
+          <p class="fragment fade-up">What happens next depends on the <i class="c">protocol</i>.</p>
+        </div>
+      </div>
+      <aside class="notes">Pairs should notice that the packet numbers are what make the gap visible. Let them guess what the receiver can do about it before moving on; the next slide shows the two protocols from 2.5.</aside>
+    </section>
+
+    <!-- SLIDE 11 · UDP AND TCP -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Packets &middot; Protocols</span>
+        <h2 style="margin-bottom:var(--gap);">UDP and TCP</h2>
+        <p class="lead">Packet 2 never arrived. What happens next depends on the <i class="c">protocol</i> the sender and receiver agreed to use. Each one is the right choice for different kinds of data.</p>
+        <div class="compare" style="margin-top:var(--gap-lg);">
+          <div class="callout accent-amber fragment fade-up">
+            <h3>UDP</h3>
+            <p>Never checks, so packet 2 stays missing, but delivery is <i class="a">fast</i>. That works for <i class="a">streaming video</i>, where a few missing pixels go unnoticed.</p>
+          </div>
+          <div class="callout accent-green fragment fade-up">
+            <h3>TCP</h3>
+            <p>The receiver <i class="a">asks for packet 2 again</i>, and the sender resends it. It is slower, but <i class="a">web pages and files</i> need it, because one missing piece breaks the whole thing.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Callback: "Moving the Library" from 2.5. Clearing out the shelves fast is UDP; numbering every book and checking that each one arrived is TCP. Students' own Protocol 2 rules looked a lot like TCP. Live video and games often use UDP, because a late packet is no use anyway; web pages and files use TCP.</aside>
+    </section>
+
+    <!-- SLIDE 12 · LOADING A WEB PAGE -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; The Web</span>
+        <h2 style="margin-bottom:var(--gap);">Loading a Web Page</h2>
+        <div class="prompt-box">
+          <p>You type a web address into a browser for the first time. <i class="a">Drag the four steps into the order they happen</i>, or click a step and then its place.</p>
+        </div>
+        <div class="ord" data-prevent-swipe>
+          <div class="ord-bank">
+            <button type="button" class="ord-card" data-step="3">HTTP response</button>
+            <button type="button" class="ord-card" data-step="1">DNS lookup</button>
+            <button type="button" class="ord-card" data-step="4">Page displayed</button>
+            <button type="button" class="ord-card" data-step="2">HTTP GET request</button>
+            <p class="ord-done" aria-live="polite"></p>
+            <button type="button" class="ord-reset">Start over</button>
+          </div>
+          <div class="ord-grid">
+            <span class="ord-num">1</span><button type="button" class="ord-slot" data-accept="1" aria-label="Step 1, empty">Drop a step here</button>
+            <p class="fragment fade-up">The computer asks <i class="c">DNS</i> for the server&rsquo;s IP address, because it cannot send anything without an address.</p>
+            <span class="ord-num">2</span><button type="button" class="ord-slot" data-accept="2" aria-label="Step 2, empty">Drop a step here</button>
+            <p class="fragment fade-up">The browser asks the server for the page with an <i class="c">HTTP GET request</i>.</p>
+            <span class="ord-num">3</span><button type="button" class="ord-slot" data-accept="3" aria-label="Step 3, empty">Drop a step here</button>
+            <p class="fragment fade-up">The server sends the page back in an <i class="c">HTTP response</i>.</p>
+            <span class="ord-num">4</span><button type="button" class="ord-slot" data-accept="4" aria-label="Step 4, empty">Drop a step here</button>
+            <p class="fragment fade-up">The browser reads the response and <i class="a">displays the page</i>.</p>
+          </div>
+        </div>
+        <p class="fragment fade-up" style="margin-top:var(--gap);">HTTP is the protocol of the <i class="c">World Wide Web</i>. The Web is one service that runs on the <i class="c">Internet</i>; email and video calls use other protocols to communicate across the Internet.</p>
+      </div>
+      <aside class="notes">Pairs order the steps on a device (or the class does it together on the projector); a step dropped in the wrong place bounces back. Once the order is complete, advance the fragments to explain each step beside its place. Callback: the HTTP and DNS activity in 2.6, where students played client, DNS, and server roles. "For the first time" matters: once a computer has looked up an address, it may remember it and skip the DNS step. The last step targets the misconception that the Web and the Internet are the same thing.</aside>
+    </section>
+
+    <!-- SLIDE 13 · DNS OR HTTP -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; DNS and HTTP</span>
+        <h2 style="margin-bottom:var(--gap);">Which System Helps?</h2>
+        <div class="prompt-box">
+          <p>A student knows the domain name <i class="s">code.org</i>, but their computer needs the server&rsquo;s IP address. Which system helps, <i class="c">DNS</i> or <i class="c">HTTP</i>? What does the other one do?</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Write your answer and what each system does</i> on the whiteboard before the solution is shown.</p>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="c">DNS</i>. It translates a domain name into an IP address.</p></div>
+        </div>
+        <div class="compare" style="margin-top:var(--gap);">
+          <div class="callout fragment fade-up">
+            <h3>DNS</h3>
+            <p>Answers the question &ldquo;What is the IP address for this name?&rdquo; It <i class="a">does not send the page</i>.</p>
+          </div>
+          <div class="callout accent-amber fragment fade-up">
+            <h3>HTTP</h3>
+            <p>The protocol for <i class="a">requesting and sending</i> web pages. The browser asks for a page, and the server responds with it.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">The exit ticket asks students to tell DNS and HTTP apart, so make sure every pair can say one sentence for each. Callback: "Asking the DNS" in 2.6. No single DNS server knows every domain name; DNS is a whole network of servers, which is how it scales.</aside>
+    </section>
+
+    <!-- SLIDE 14 · CHECK: DNS AND HTTP -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:14:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"A computer knows a website&#39;s domain name but needs the IP address of its server. Which system provides it?","order":0,"responseTimeLimitMs":40000,"options":[{"id":"q1a","text":"HTTP","isCorrect":false},{"id":"q1b","text":"TCP","isCorrect":false},{"id":"q1c","text":"UDP","isCorrect":false},{"id":"q1d","text":"DNS","isCorrect":true}]},{"id":"q2","type":"multiple-choice","text":"A browser has just gotten a website&#39;s IP address from DNS. What happens next?","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"The browser displays the page","isCorrect":false},{"id":"q2b","text":"The browser sends an HTTP GET request for the page to the server at that address","isCorrect":true},{"id":"q2c","text":"DNS sends the web page to the browser","isCorrect":false},{"id":"q2d","text":"The server asks DNS for the browser&#39;s domain name","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">DNS and HTTP</h2>
+        <div class="prompt-box">
+          <p>A computer knows a website&rsquo;s domain name but needs the IP address of its server. Which system provides it?</p>
+          <p style="margin-top:var(--gap-sm);">A browser has just gotten a website&rsquo;s IP address from DNS. What happens next?</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: DNS; then the browser sends an HTTP GET request to the server at that address. Students who choose TCP or UDP on the first question are matching "protocol" words without their jobs; point back to the DNS and HTTP comparison. On the second question, "DNS sends the web page" is the misconception that DNS delivers the content, and "the browser displays the page" skips the request and response.</aside>
+    </section>
+
+    <!-- SLIDE 15 · WHAT IS THE DIGITAL DIVIDE -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Internet Dilemmas</span>
+        <h2 style="margin-bottom:var(--gap);">What Is the Digital Divide?</h2>
+        <p class="lead">Everything today has depended on having a working connection. The <i class="c">digital divide</i> is the gap between people who have reliable, affordable access to the Internet and the skills to use it, and people who do not.</p>
+        <p class="lead" style="margin-top:var(--gap-sm);">The gap can open for several reasons, and one community can face more than one of them.</p>
+        <div class="dd-grid">
+          <div class="callout fragment fade-up">
+            <h3>Cost</h3>
+            <p>A home connection and a device cost money every month, so some families <i class="a">go without</i> or share one phone.</p>
+          </div>
+          <div class="callout accent-amber fragment fade-up">
+            <h3>Infrastructure</h3>
+            <p>Running cables to <i class="a">rural areas</i> with few customers is expensive, so some places only have slow service or none.</p>
+          </div>
+          <div class="callout accent-green fragment fade-up">
+            <h3>Skills</h3>
+            <p>A connection helps only if people know <i class="a">how to use it</i> to search, apply, and stay safe online.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Callback: the Internet dilemmas in 2.7, where the digital divide was one of the issues. Keep this to two or three minutes. The question on the next slide asks for a consequence of the gap, so do not list consequences here; ask students to think about what someone without access would miss out on. Point out that the divide can exist inside one town, not only between countries.</aside>
+    </section>
+
+    <!-- SLIDE 16 · THE DIGITAL DIVIDE -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:16:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"free-response","text":"Two communities have very different access to the Internet. In one, most homes have fast, affordable connections. In the other, many homes have a slow connection or none at all. Describe one consequence of this difference, and explain how the difference in access causes it.","order":0,"responseTimeLimitMs":180000}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Internet Dilemmas</span>
+        <h2 style="margin-bottom:var(--gap);">The Digital Divide</h2>
+        <div class="prompt-box">
+          <p>Two communities have very different access to the Internet. In one, most homes have fast, affordable connections. In the other, many homes have a slow connection or none at all.</p>
+          <p style="margin-top:var(--gap-sm);">Describe <i class="a">one consequence</i> of this difference, and explain <i class="a">how the difference in access causes it</i>.</p>
+        </div>
+      </div>
+      <aside class="notes">Callback: the Internet dilemmas in 2.7. Strong answers name a specific consequence (homework that must be done online, job applications, telehealth, banking, news) and connect it to the access gap with "because" or "so". Share two or three anonymous responses and ask the class which one explains the cause most clearly. Weak answers state a fact ("they have slower Internet") without a consequence.</aside>
+    </section>
+
+    <!-- SLIDE 17 · MISTAKES TO AVOID -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Before You Practice</span>
+        <h2 style="margin-bottom:var(--gap);">Five Mistakes to Avoid</h2>
+        <ul class="bullets">
+          <li>The Web is not the whole Internet. It is <i class="c">one service</i> that runs on the Internet.</li>
+          <li><i class="c">DNS</i> finds the IP address. It does not deliver the page; <i class="c">HTTP</i> does that.</li>
+          <li>Routers do not send every packet on one fixed path. Packets can take <i class="c">different routes</i>.</li>
+          <li><i class="c">Redundancy</i> helps only where there is a second path. It does not prevent every failure.</li>
+          <li>Whether a lost packet is resent depends on the <i class="c">protocol</i>: TCP resends it, and UDP does not.</li>
+        </ul>
+      </div>
+      <aside class="notes">Thirty-second recap of the day's misconceptions before independent work. If the exit ticket shows trouble with one of these, open the Day 3 warmup with it.</aside>
+    </section>
+
+    <!-- SLIDE 18 · INDEPENDENT PRACTICE -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:18:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What is the main purpose of an IP address?","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"To store a website&#39;s files","isCorrect":false},{"id":"q1b","text":"To encrypt messages so no one else can read them","isCorrect":false},{"id":"q1c","text":"To identify a device so messages can be delivered to it","isCorrect":true},{"id":"q1d","text":"To give a website a name that is easy to remember","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"![A network: P connects to R1 and R2. R1 and R2 both connect to R3. R3 connects to R4 by a single link. R4 connects to Q and to R5, and R5 also connects to Q.](media/network-pq-thumb.png)\n\nA network has these links: P to R1, P to R2, R1 to R3, R2 to R3, R3 to R4, R4 to Q, R4 to R5, and R5 to Q. Which single broken link would stop every message from P to Q?","order":1,"responseTimeLimitMs":75000,"options":[{"id":"q2a","text":"P to R1","isCorrect":false},{"id":"q2b","text":"R3 to R4","isCorrect":true},{"id":"q2c","text":"R4 to Q","isCorrect":false},{"id":"q2d","text":"R2 to R3","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"A message is split into numbered packets. They arrive as 3:`ERS`, 1:`ROU`, 2:`T`. What was the original message?","order":2,"responseTimeLimitMs":60000,"options":[{"id":"q3a","text":"`ROUTERS`","isCorrect":true},{"id":"q3b","text":"`ERSROUT`","isCorrect":false},{"id":"q3c","text":"`TROUERS`","isCorrect":false},{"id":"q3d","text":"The message cannot be rebuilt, because the packets arrived out of order","isCorrect":false}]},{"id":"q4","type":"multiple-choice","text":"A message is sent with TCP, and one of its packets never arrives. What happens?","order":3,"responseTimeLimitMs":60000,"options":[{"id":"q4a","text":"The receiver shows the message with that part missing","isCorrect":false},{"id":"q4b","text":"A router rebuilds the missing packet from the other packets","isCorrect":false},{"id":"q4c","text":"The whole Internet connection resets","isCorrect":false},{"id":"q4d","text":"The receiver notices the missing number and asks the sender to resend that packet","isCorrect":true}]},{"id":"q5","type":"multiple-choice","text":"Which statement about DNS is true?","order":4,"responseTimeLimitMs":60000,"options":[{"id":"q5a","text":"DNS sends the content of a web page to the browser","isCorrect":false},{"id":"q5b","text":"DNS translates a domain name into the IP address of a server","isCorrect":true},{"id":"q5c","text":"DNS decides which route each packet takes","isCorrect":false},{"id":"q5d","text":"DNS compresses web pages so they load faster","isCorrect":false}]},{"id":"q6","type":"multiple-choice","text":"You type the address of a website you have never visited. What happens first?","order":5,"responseTimeLimitMs":60000,"options":[{"id":"q6a","text":"The server sends the web page","isCorrect":false},{"id":"q6b","text":"The browser sends an HTTP request to the server","isCorrect":false},{"id":"q6c","text":"The browser displays the page","isCorrect":false},{"id":"q6d","text":"The computer asks DNS for the IP address of the server","isCorrect":true}]},{"id":"q7","type":"multiple-choice","text":"Which statement about the Internet and the World Wide Web is true?","order":6,"responseTimeLimitMs":60000,"options":[{"id":"q7a","text":"They are two names for the same thing","isCorrect":false},{"id":"q7b","text":"The Internet is one service that runs on the Web","isCorrect":false},{"id":"q7c","text":"The Web is one service that runs on the Internet, along with others such as email","isCorrect":true},{"id":"q7d","text":"The Web can be used without the Internet","isCorrect":false}]},{"id":"q8","type":"multiple-choice","text":"Why does adding a second route between two routers make a network more fault tolerant?","order":7,"responseTimeLimitMs":60000,"options":[{"id":"q8a","text":"If one route breaks, messages can still travel on the other route","isCorrect":true},{"id":"q8b","text":"Messages travel twice as fast on two routes","isCorrect":false},{"id":"q8c","text":"Every packet is guaranteed to arrive","isCorrect":false},{"id":"q8d","text":"Broken links repair themselves","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Independent Practice</span>
+        <h2 style="margin-bottom:var(--gap);">On Your Own</h2>
+        <div class="prompt-box">
+          <p>Answer the <i class="v">8</i> questions on your own, <i class="a">without a partner</i>. Sketch the network on scratch paper for any question that describes one.</p>
+          <p style="margin-top:var(--gap-sm);">If devices are not in use, answer <i class="a">Section F</i> of the worksheet instead. It has the same questions.</p>
+        </div>
+      </div>
+      <aside class="notes">Ten minutes, exam conditions. Answers: (1) to identify a device so messages can be delivered to it; (2) R3 to R4, because every path from P to Q crosses it; (3) ROUTERS; (4) the receiver asks for the missing packet again; (5) DNS translates a domain name into an IP address; (6) the DNS lookup; (7) the Web is one service on the Internet; (8) if one route breaks, messages use the other. Look for clusters: P to R1, R4 to Q, or R2 to R3 on question 2 means students did not check for a second path around that link; "every packet is guaranteed to arrive" on question 8 is the redundancy over-reach.</aside>
+    </section>
+
+    <!-- SLIDE 19 · EXIT TICKET -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:19:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"Which statement correctly describes the jobs of DNS and HTTP?","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"DNS sends the web page, and HTTP finds the IP address","isCorrect":false},{"id":"q1b","text":"DNS and HTTP both find IP addresses","isCorrect":false},{"id":"q1c","text":"DNS finds the IP address of the server, and HTTP requests and sends the web page","isCorrect":true},{"id":"q1d","text":"DNS and HTTP both send the content of web pages","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"A school adds a second route between its network and its Internet provider. How does this improve fault tolerance?","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"The school no longer needs IP addresses","isCorrect":false},{"id":"q2b","text":"If one route fails, messages can still travel along the other route","isCorrect":true},{"id":"q2c","text":"Every packet is now guaranteed to arrive","isCorrect":false},{"id":"q2d","text":"The school network no longer needs routers","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Exit Ticket</span>
+        <h2 style="margin-bottom:var(--gap);">Before You Go</h2>
+        <div class="prompt-box">
+          <p>Which statement correctly describes the jobs of <i class="c">DNS</i> and <i class="c">HTTP</i>?</p>
+          <p style="margin-top:var(--gap-sm);">A school adds a second route between its network and its Internet provider. How does this improve <i class="c">fault tolerance</i>?</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: DNS finds the server's IP address, and HTTP requests and sends the page; if one route fails, messages can still use the other. "Every packet is now guaranteed to arrive" is the over-reach to watch for. Use the results to choose the network item for the Day 3 warmup.</aside>
+    </section>
+
+    <!-- SLIDE 20 · CLOSING -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="row" style="justify-content:center;gap:80px;">
+          <div style="max-width:760px;">
+            <span class="slide-tag">Day 2 Review Complete</span>
+            <h2 style="margin-bottom:var(--gap);">The App Reached the Phone</h2>
+            <p>DNS found the server&rsquo;s address, HTTP asked for the app, and its <i class="c">packets</i> crossed the network on whatever routes were working.</p>
+            <p style="margin-top:var(--gap);">On the review tracker, mark the two Day 2 rows: <i class="a">networks, packets, and redundancy</i>, and <i class="a">DNS and HTTP</i>.</p>
+            <p style="margin-top:var(--gap);">Next, today&rsquo;s reading. On the next review day: the tap itself, an <i class="c">event</i> that runs code.</p>
+          </div>
+          <ol class="layer-stack" aria-label="The five review layers. Day 1, Data, and Day 2, Network, are done; Day 3, Program, is next.">
+            <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:700px;height:700px;right:-180px;top:-180px;background:radial-gradient(circle,rgba(0,201,177,0.08),transparent 68%);"></div>
+      <aside class="notes">Students fill in the two Day 2 tracker rows and the reflection line, then move straight into the article. If the period is nearly over, start the reading next period from Step 1.</aside>
+    </section>
+
+
+    <!-- SLIDE 21 · TODAY'S READING -->
+    <section>
+      <div class="slide-inner">
+        <span class="slide-tag">Reading</span>
+        <h2 style="margin-bottom:var(--gap);">Today&rsquo;s Reading</h2>
+        <p class="lead">Everyone reads the same article and writes a summary of it. Then you trade summaries with a classmate and score each other&rsquo;s work with the rubric.</p>
+        <div class="article-card" style="margin-top:var(--gap);">
+          <p class="art-title">&ldquo;How the Internet Works&rdquo;</p>
+          <p class="byline">Jonathan Cook</p>
+        </div>
+        <div class="ask">As you read, look for connections to the <i class="c">network</i> layer we just reviewed. The article is on paper, and the sentence starters and rubric are attached to it.</div>
+      </div>
+      <aside class="notes">Hand out the article packet: the article, the sentence starters, and the peer-review rubric. This part may run into the next period; if it does, restart from Step 1 or Step 2 as needed.</aside>
+    </section>
+
+    <!-- SLIDE 22 · STEP 1: PREVIEW -->
+    <section>
+      <div class="slide-inner">
+        <div class="step-header"><span class="step-badge">1</span><h2 class="step-title">Preview the Text</h2></div>
+        <p class="lead">Before you read closely, skim the whole article. Look at the title, the headings, any tables, and any words in <strong style="color:var(--text);">bold</strong> or <em>italics</em>.</p>
+        <div class="ask">What do you think the article will be about? What do you already know about how information travels across the Internet? Jot your prediction at the top of the article.</div>
+      </div>
+      <aside class="notes">Two or three minutes. The prediction gives students a purpose for the first read.</aside>
+    </section>
+
+    <!-- SLIDE 23 · STEP 2: READ AND ANNOTATE -->
+    <section>
+      <div class="slide-inner">
+        <div class="step-header"><span class="step-badge">2</span><h2 class="step-title">Read and Annotate</h2></div>
+        <p class="lead">Read the article once just to understand it. On your second read, mark it up with these symbols so you can find the important parts again.</p>
+        <div class="mark-grid">
+          <div class="mark-card">
+            <span class="mark-symbol">!</span>
+            <p>Anything that supports the <i class="c">main idea</i> of the article.</p>
+          </div>
+          <div class="mark-card">
+            <span class="mark-symbol underline">abc</span>
+            <p>Underline anything that is a <i class="c">supporting detail</i>, such as an example or a reason.</p>
+          </div>
+          <div class="mark-card">
+            <span class="mark-symbol">?</span>
+            <p>Anything that is <i class="c">confusing</i>, and any vocabulary you do not know.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Allow about 12 to 15 minutes for both reads. Circulate and look for question marks; vocabulary that many students mark is worth a quick whole-class definition.</aside>
+    </section>
+
+    <!-- SLIDE 24 · STEP 3: GIST -->
+    <section>
+      <div class="slide-inner">
+        <div class="step-header"><span class="step-badge">3</span><h2 class="step-title">Identify the Gist</h2></div>
+        <p class="lead">The <i class="c">gist</i> is what the article is mostly about, stated in one sentence. It is not a list of facts; it is the big idea that all of those facts support.</p>
+        <div class="ask">Write a one-sentence gist statement at the bottom of the article. If you are stuck, try finishing this sentence: &ldquo;This article is mostly about&hellip;&rdquo;</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 25 · STEP 4: DRAFT THE SUMMARY -->
+    <section>
+      <div class="slide-inner">
+        <div class="step-header"><span class="step-badge">4</span><h2 class="step-title">Draft Your Summary</h2></div>
+        <p class="lead">Write a summary of <i class="c">4 to 6 sentences</i>. Your first sentence should name the article&rsquo;s title, in quotation marks, and its author.</p>
+        <p class="lead" style="margin-top:var(--gap-sm);">Use <i class="c">2 or 3 of the sentence starters</i> provided with the article. You may reword a starter so it fits your own sentence.</p>
+        <div class="ask">Build your summary from your gist and the details you marked with ! and underlines. Leave out the small details that do not support the main idea.</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 26 · STEP 5: CHECK YOUR SUMMARY -->
+    <section>
+      <div class="slide-inner">
+        <div class="step-header"><span class="step-badge">5</span><h2 class="step-title">Check Your Summary</h2></div>
+        <p class="lead">Before you trade, check your own summary against this list and fix anything that is missing.</p>
+        <ul class="check-list">
+          <li>Your first sentence includes the article&rsquo;s title in quotation marks and its author. <i class="a">Highlight</i> the title and author.</li>
+          <li>You used 2 or 3 of the sentence starters. <i class="a">Highlight</i> each starter you used.</li>
+          <li>Your summary is 4 to 6 sentences long.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 27 · STEP 6: SWAP AND SCORE -->
+    <section>
+      <div class="slide-inner">
+        <div class="step-header"><span class="step-badge">6</span><h2 class="step-title">Swap and Score</h2></div>
+        <p class="lead">Trade summaries with a classmate. Detach the rubric attached to your article and use it to score the summary you were given.</p>
+        <div class="ask">Write your name on the rubric so you get credit for your review. Because you both read the same article, you can tell whether the summary left out anything important. When you finish, return the summary and the rubric to its writer.</div>
+      </div>
+      <aside class="notes">Collect the summaries with their completed rubrics once students have read their feedback.</aside>
+    </section>
+
+  </div>
+</div>
+
+<div id="storyboard" class="storyboard" aria-hidden="true">
+  <div id="storyboard-track" class="storyboard-track"></div>
+</div>
+
+<script src="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.js"></script>
+<script>
+/* Find the Broken Link: each .nl-game hides one broken link, dealt from a
+   shuffled deck of all six so "New fault" shows every link before repeats.
+   Click two devices to send a test; the message takes the shortest working
+   path (ties go to the alphabetically first router, so results are stable),
+   which is logged and highlighted. Four tests per fault. Clicks inside the
+   SyncDeck storyboard clones are ignored. */
+(function () {
+  var LINKS = ['CA', 'AB', 'AD', 'BD', 'BS', 'DS'];
+  var BUDGET = 4;
+  var NAME = { C: 'the phone, C', A: 'router A', B: 'router B', D: 'router D', S: 'the server, S' };
+  var SOLVED = {
+    CA: 'Right, C\u2013A is down. It is the phone\u2019s only link, so nothing gets in or out.',
+    AB: 'Right, A\u2013B is down. Messages went around it through D.',
+    AD: 'Right, A\u2013D is down. Messages went around it through B.',
+    BD: 'Right, B\u2013D is down. Messages went around it through A or S.',
+    BS: 'Right, B\u2013S is down. Messages went around it through D.',
+    DS: 'Right, D\u2013S is down. Messages went around it through B.'
+  };
+  function dash(k) { return k.charAt(0) + '–' + k.charAt(1); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function neighbors(node, broken) {
+    var out = [];
+    LINKS.forEach(function (k) {
+      if (k === broken) return;
+      if (k.charAt(0) === node) out.push(k.charAt(1));
+      else if (k.charAt(1) === node) out.push(k.charAt(0));
+    });
+    return out.sort();
+  }
+  function route(from, to, broken) {
+    var prev = {}, queue = [from];
+    prev[from] = null;
+    while (queue.length) {
+      var n = queue.shift();
+      if (n === to) break;
+      neighbors(n, broken).forEach(function (m) { if (!(m in prev)) { prev[m] = n; queue.push(m); } });
+    }
+    if (!(to in prev)) return null;
+    var path = [];
+    for (var p = to; p !== null; p = prev[p]) path.unshift(p);
+    return path;
+  }
+  function deal(root) {
+    if (!root._bag || !root._bag.length) root._bag = shuffle(LINKS.slice());
+    if (root._bag[0] === root._broken && root._bag.length > 1) root._bag.push(root._bag.shift());
+    root._broken = root._bag.shift();
+    root._tests = BUDGET;
+    root._log = [];
+    root._pick = null;
+    root._hot = [];
+    root._done = false;
+    root._wrong = 0;
+    root.querySelectorAll('[data-guess]').forEach(function (b) { b.classList.remove('no', 'yes'); b.disabled = false; });
+    say(root, '', '');
+    render(root);
+  }
+  function say(root, text, cls) {
+    var fb = root.querySelector('.nl-feedback');
+    fb.textContent = text;
+    fb.className = 'nl-feedback' + (cls ? ' ' + cls : '');
+  }
+  function render(root) {
+    root.querySelector('.nl-status b').textContent = root._tests;
+    var log = root.querySelector('.nl-log');
+    log.innerHTML = '';
+    for (var i = 0; i < BUDGET; i++) {
+      var li = document.createElement('li');
+      var entry = root._log[i];
+      if (entry) { li.textContent = entry.text; if (entry.fail) li.className = 'fail'; }
+      else { li.textContent = i === 0 && !root._log.length ? 'No tests sent yet' : ' '; li.className = 'empty'; }
+      log.appendChild(li);
+    }
+    root.querySelectorAll('.nd').forEach(function (g) { g.classList.toggle('pick', g.dataset.node === root._pick); });
+    root.querySelectorAll('.links line').forEach(function (l) {
+      l.classList.toggle('hot', root._hot.indexOf(l.dataset.link) !== -1);
+      l.classList.toggle('dead', root._done && l.dataset.link === root._broken);
+    });
+  }
+  function pickNode(root, node) {
+    if (root._done) return;
+    if (!root._pick) {
+      if (root._tests === 0) { say(root, 'No tests left. Name the broken link from your evidence.', 'bad'); return; }
+      root._pick = node;
+      say(root, 'Sending from ' + NAME[node] + '. Click the device to send to.', '');
+    } else if (root._pick === node) {
+      root._pick = null;
+      say(root, '', '');
+    } else {
+      var from = root._pick, path = route(from, node, root._broken);
+      root._pick = null;
+      root._tests--;
+      root._hot = [];
+      if (path) {
+        for (var i = 1; i < path.length; i++) {
+          var a = path[i - 1], b = path[i];
+          root._hot.push(LINKS.indexOf(a + b) !== -1 ? a + b : b + a);
+        }
+        root._log.unshift({ text: from + ' to ' + node + ': ' + path.join(', ') });
+      } else {
+        root._log.unshift({ text: from + ' to ' + node + ': no path', fail: true });
+      }
+      say(root, root._tests === 0 ? 'That was your last test. Name the broken link from your evidence.' : '', '');
+    }
+    render(root);
+  }
+  function guess(root, btn) {
+    if (root._done || btn.disabled) return;
+    var k = btn.dataset.guess;
+    if (k === root._broken) {
+      root._done = true;
+      btn.classList.add('yes');
+      root.querySelectorAll('[data-guess]').forEach(function (b) { b.disabled = true; });
+      var used = BUDGET - root._tests;
+      say(root, SOLVED[k] + ' You used ' + used + (used === 1 ? ' test.' : ' tests.'), 'ok');
+    } else {
+      root._wrong++;
+      btn.classList.add('no');
+      btn.disabled = true;
+      say(root, 'Not ' + dash(k) + '. Look for a test that failed, or that did not go straight between neighbors.', 'bad');
+    }
+    render(root);
+  }
+  function rootOf(el) {
+    if (!el || !el.closest || el.closest('#storyboard')) return null;
+    return el.closest('.nl-game');
+  }
+  document.querySelectorAll('.nl-game').forEach(deal);
+  document.addEventListener('click', function (e) {
+    var root = rootOf(e.target);
+    if (!root) return;
+    var nd = e.target.closest('.nd'), gb = e.target.closest('[data-guess]'), act = e.target.closest('[data-act="new"]');
+    if (nd) pickNode(root, nd.dataset.node);
+    else if (gb) guess(root, gb);
+    else if (act) deal(root);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var root = rootOf(e.target);
+    var nd = root && e.target.closest('.nd');
+    if (!nd) return;
+    e.preventDefault();
+    e.stopPropagation();
+    pickNode(root, nd.dataset.node);
+  }, true);
+})();
+
+/* Put the steps in order: each .ord has a bank of .ord-card[data-step] buttons
+   and .ord-slot[data-accept] places. Drag a card (pointer events, so mouse,
+   pen, and touch all work) or click a card and then a slot. A card in the
+   wrong slot bounces back; the right one fills it. Start over reshuffles.
+   Only live slides are wired, not the storyboard clones. */
+(function () {
+  function shuffle(bank) {
+    var cards = Array.prototype.slice.call(bank.querySelectorAll('.ord-card'));
+    var anchor = bank.querySelector('.ord-done');
+    for (var i = cards.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = cards[i]; cards[i] = cards[j]; cards[j] = t; }
+    cards.forEach(function (c) { bank.insertBefore(c, anchor); });
+  }
+  function init(root) {
+    var bank = root.querySelector('.ord-bank');
+    var cards = Array.prototype.slice.call(root.querySelectorAll('.ord-card'));
+    var slots = Array.prototype.slice.call(root.querySelectorAll('.ord-slot'));
+    var doneEl = root.querySelector('.ord-done');
+    var selected = null, misses = 0, suppressClick = false;
+    function select(card) {
+      if (selected) selected.classList.remove('selected');
+      selected = card && card !== selected ? card : null;
+      if (selected) selected.classList.add('selected');
+    }
+    function finish() {
+      var placed = slots.filter(function (s) { return s.classList.contains('filled'); }).length;
+      var done = placed === slots.length;
+      root.classList.toggle('complete', done);
+      doneEl.textContent = done ? 'All four steps are in order' + (misses === 0 ? ' on the first try.' : ', with ' + misses + (misses === 1 ? ' wrong try.' : ' wrong tries.')) : '';
+    }
+    function place(card, slot) {
+      if (!card || slot.classList.contains('filled')) return;
+      select(null);
+      if (slot.dataset.accept === card.dataset.step) {
+        slot.textContent = card.textContent;
+        slot.classList.add('filled');
+        slot.setAttribute('aria-label', 'Step ' + slot.dataset.accept + ': ' + card.textContent);
+        card.classList.add('used');
+      } else {
+        misses++;
+        slot.classList.remove('wrong'); void slot.offsetWidth; slot.classList.add('wrong');
+        setTimeout(function () { slot.classList.remove('wrong'); }, 450);
+      }
+      finish();
+    }
+    function slotAt(x, y) {
+      var el = document.elementFromPoint(x, y);
+      var slot = el && el.closest ? el.closest('.ord-slot') : null;
+      return slot && root.contains(slot) ? slot : null;
+    }
+    function startDrag(card, e) {
+      if (card.classList.contains('used') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      var pid = e.pointerId, sx = e.clientX, sy = e.clientY, r = card.getBoundingClientRect();
+      var offX = e.clientX - r.left, offY = e.clientY - r.top, ghost = null, hover = null;
+      function move(ev) {
+        if (ev.pointerId !== pid) return;
+        ev.stopPropagation();
+        if (!ghost) {
+          if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+          ghost = card.cloneNode(true);
+          ghost.classList.add('ord-ghost');
+          ghost.classList.remove('selected');
+          ghost.style.transform = 'scale(' + (Reveal.getScale ? Reveal.getScale() : 1) + ')';
+          document.body.appendChild(ghost);
+          card.classList.add('dragging');
+          select(null);
+        }
+        ghost.style.left = (ev.clientX - offX) + 'px';
+        ghost.style.top = (ev.clientY - offY) + 'px';
+        var over = slotAt(ev.clientX, ev.clientY);
+        if (over !== hover) {
+          if (hover) hover.classList.remove('drag-over');
+          hover = over && !over.classList.contains('filled') ? over : null;
+          if (hover) hover.classList.add('drag-over');
+        }
+      }
+      function end(ev) {
+        if (ev.pointerId !== undefined && ev.pointerId !== pid) return;
+        window.removeEventListener('pointermove', move, true);
+        window.removeEventListener('pointerup', end, true);
+        window.removeEventListener('pointercancel', end, true);
+        window.removeEventListener('blur', end);
+        if (hover) hover.classList.remove('drag-over');
+        if (!ghost) return;
+        ghost.parentNode.removeChild(ghost);
+        card.classList.remove('dragging');
+        // Skip only the click this drag itself produces (if any), never a later one.
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 0);
+        var target = ev.type === 'pointerup' ? slotAt(ev.clientX, ev.clientY) : null;
+        if (target) place(card, target);
+      }
+      window.addEventListener('pointermove', move, true);
+      window.addEventListener('pointerup', end, true);
+      window.addEventListener('pointercancel', end, true);
+      window.addEventListener('blur', end);
+    }
+    cards.forEach(function (card) {
+      card.addEventListener('click', function () { if (suppressClick) { suppressClick = false; return; } select(card); });
+      card.addEventListener('pointerdown', function (e) { e.stopPropagation(); startDrag(card, e); });
+      card.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    });
+    slots.forEach(function (slot) {
+      slot.dataset.empty = slot.textContent;
+      slot.addEventListener('click', function () { if (selected) place(selected, slot); });
+    });
+    root.querySelector('.ord-reset').addEventListener('click', function () {
+      slots.forEach(function (s) { s.textContent = s.dataset.empty; s.classList.remove('filled', 'wrong'); s.setAttribute('aria-label', 'Step ' + s.dataset.accept + ', empty'); });
+      cards.forEach(function (c) { c.classList.remove('used', 'selected'); });
+      selected = null; misses = 0;
+      shuffle(bank);
+      finish();
+    });
+    shuffle(bank);
+  }
+  document.querySelectorAll('.ord').forEach(function (root) {
+    if (!root.closest('#storyboard')) init(root);
+  });
+})();
+
+initSyncDeckReveal({
+  deckId: 'csp-review-day-2-the-internet',
+  afterInit: function (Reveal) {
+    // Restart the packet animation on slide 3 each time its fragment appears,
+    // so the packets start at the server instead of partway across.
+    Reveal.on('fragmentshown', function (e) {
+      var g = e.fragment;
+      if (g.classList && g.classList.contains('pk-flow') && g.ownerSVGElement) g.ownerSVGElement.setCurrentTime(0);
+    });
+  },
+  standaloneHosting: {
+    activeBitsOrigin: 'https://bits.mycode.run',
+  },
+  revealOverrides: {
+    hash: true,
+    hashOneBasedIndex: true,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'none',
+    center: false,
+    controls: true,
+    controlsLayout: 'edges',
+    progress: true,
+    slideNumber: 'c/t',
+    keyboard: true,
+    touch: true,
+    fragments: true,
+    width: 1600,
+    height: 900,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 2.5,
+  },
+});
+</script>
+</body>
+</html>

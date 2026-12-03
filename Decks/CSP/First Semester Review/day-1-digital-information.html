@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="syncdeck-permalink" content="ys4rh1">
+<meta name="syncdeck-projects" content="readability">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Day 1: Digital Information</title>
+
+<link rel="stylesheet" href="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="review.css">
+
+<style>
+/* ============================================================
+   DECK-SPECIFIC STYLES: Review Day 1, Digital Information
+   (shared review styles live in review.css)
+   ============================================================ */
+.title-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 56px;
+  align-items: center;
+  width: 100%;
+}
+.title-grid .title-h1 { font-size: 88px; line-height: 1.02; }
+.title-sub { margin-top: var(--gap); max-width: 640px; }
+.byte-row { display: flex; align-items: center; justify-content: center; gap: var(--gap); margin: 6px 0 var(--gap); }
+.color-bytes { display: grid; justify-content: start; grid-template-columns: auto auto auto; gap: 8px 22px; align-items: baseline; font-family: var(--font-mono); }
+.color-bytes .ch { font-size: var(--code); font-weight: 700; }
+.color-bytes .dec { font-size: var(--code); color: var(--gold); text-align: right; }
+.color-bytes .bin { font-size: var(--code); color: var(--gold); letter-spacing: 0.06em; }
+.swatch { width: 150px; height: 150px; border-radius: 8px; background: #eb5757; border: 2px solid rgba(255,255,255,0.3); flex: 0 0 auto; }
+/* ─── Pixel puzzle (slide 11): click cells to build a bitmap from rows of bits ── */
+.pix-puzzle { display: flex; gap: 40px; align-items: flex-start; }
+.pz-grid .pz-cell {
+  width: var(--cell, 64px); height: var(--cell, 64px);
+  padding: 0; margin: 0; border: 0; border-radius: 0;
+  background: #111; cursor: pointer;
+  outline: none; position: relative;
+}
+.pz-grid .pz-cell.on { background: #fff; }
+.pz-grid .pz-cell:focus-visible { box-shadow: inset 0 0 0 4px var(--teal); }
+.pz-grid .pz-cell.wrong { box-shadow: inset 0 0 0 5px var(--amber); }
+.pz-side { display: flex; flex-direction: column; gap: var(--gap); width: 420px; }
+.pz-controls { display: flex; flex-wrap: wrap; gap: 12px; }
+.pz-btn {
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 6px;
+  border: 2px solid var(--teal-border);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+}
+.pz-btn:hover, .pz-btn:focus-visible { border-color: var(--teal); }
+.pz-btn.pz-primary { background: var(--amber); border-color: var(--amber); color: var(--bg); }
+.reveal p.pz-feedback { min-height: 135px; margin: 0; color: var(--text); }
+.reveal p.pz-feedback.ok { color: var(--green); }
+.reveal p.pz-feedback.bad { color: var(--amber); }
+.rle {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- SLIDE 01 · TITLE -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="title-grid">
+          <div>
+            <span class="slide-tag">First Semester Review &middot; Day 1</span>
+            <h1 class="title-h1">Digital Information</h1>
+            <p class="title-sub">What has to be true for one tap on the Reminder App to work? Today we start at the bottom layer: <i class="c">the bits</i>.</p>
+          </div>
+          <svg class="remindme" width="280" height="394" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen: a red screen with a title bar, a white box showing the reminder Study for the CSP final, left and right arrow buttons with the count 3 between them, a New reminder text box, and an Add button. A finger tap marks the right arrow.">
+            <rect width="320" height="450" fill="#eb5757"/>
+            <rect width="320" height="40" fill="#a53d3d"/>
+            <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+            <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+            <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+            <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+            <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+            <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+            <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+            <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+            <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+            <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+            <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+            <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+            <circle class="rm-tap" cx="282" cy="330" r="15"/>
+          </svg>
+          <ol class="layer-stack" aria-label="The five review layers. Day 1, Data, is today.">
+            <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-today"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:800px;height:800px;right:-220px;top:-200px;background:radial-gradient(circle,rgba(0,201,177,0.09),transparent 68%);"></div>
+      <div class="glow" style="width:400px;height:400px;left:-100px;bottom:-100px;background:radial-gradient(circle,rgba(255,212,59,0.08),transparent 70%);"></div>
+      <aside class="notes">Review Day 1 of 5. Every review day opens on this same app and this same stack of layers, with the day's layer highlighted. Today is the bottom layer, Data.</aside>
+    </section>
+
+    <!-- SLIDE 02 · THE LAYERS UNDER ONE TAP -->
+    <section>
+      <div class="slide-inner wide-inner top-inner">
+        <span class="slide-tag">This Week</span>
+        <h2 style="margin-bottom:var(--gap);">The Layers Under One Tap</h2>
+        <div class="row row-top">
+          <div style="text-align:center;">
+            <svg class="remindme" width="300" height="422" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen with a finger tap on the right arrow button.">
+              <rect width="320" height="450" fill="#eb5757"/>
+              <rect width="320" height="40" fill="#a53d3d"/>
+              <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+              <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+              <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+              <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+              <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+              <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+              <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+              <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+              <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+              <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+              <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+              <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+              <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+              <circle class="rm-tap" cx="282" cy="330" r="15"/>
+            </svg>
+            <p class="rm-caption">The Reminder App from 6.4</p>
+          </div>
+          <div class="grow">
+            <p style="margin-bottom:var(--gap);">This week we review the semester by following <i class="a">one tap</i> on the right arrow of the Reminder App. Each day looks at one layer of what has to be true for that tap to work.</p>
+            <ol class="layer-stack wide" aria-label="The five review layers, Day 5 at the top and Day 1 at the bottom.">
+              <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span><span class="layer-desc">The reminders live in a list, and an index picks one.</span></li>
+              <li class="layer"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span><span class="layer-desc">A condition decides if there is a next reminder.</span></li>
+              <li class="layer"><span class="layer-day">Day 3</span><span class="layer-name">Program</span><span class="layer-desc">The tap is an event that runs code.</span></li>
+              <li class="layer"><span class="layer-day">Day 2</span><span class="layer-name">Network</span><span class="layer-desc">The app traveled from a server to the phone.</span></li>
+              <li class="layer is-today"><span class="layer-day">Day 1</span><span class="layer-name">Data</span><span class="layer-desc">The text, the colors, and the icons are all bits.</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Frame the week in about a minute. Each review day zooms into one layer of this one tap, from the bottom up, in the same order the units were taught. Students only need to recognize the app; nothing about how it was built is assumed. Today: the bits that make up everything on the screen.</aside>
+    </section>
+
+    <!-- SLIDE 03 · WARMUP -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:3:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What is the binary number `101101` in decimal?","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"44","isCorrect":false},{"id":"q1b","text":"54","isCorrect":false},{"id":"q1c","text":"45","isCorrect":true},{"id":"q1d","text":"41","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"How many different patterns can 5 bits make?","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"10","isCorrect":false},{"id":"q2b","text":"25","isCorrect":false},{"id":"q2c","text":"31","isCorrect":false},{"id":"q2d","text":"32","isCorrect":true}]},{"id":"q3","type":"multiple-choice","text":"What is the largest number that 5 bits can represent as an unsigned (zero or positive) binary number?","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"31","isCorrect":true},{"id":"q3b","text":"32","isCorrect":false},{"id":"q3c","text":"16","isCorrect":false},{"id":"q3d","text":"63","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Warmup &middot; No Notes</span>
+        <h2 style="margin-bottom:var(--gap);">Bits and Patterns</h2>
+        <div class="prompt-box">
+          <p>What is the binary number <i class="b">101101</i> in decimal?</p>
+          <p style="margin-top:var(--gap-sm);">How many different patterns can <i class="v">5</i> bits make? What is the largest unsigned number they can represent?</p>
+        </div>
+      </div>
+      <aside class="notes">Three to four minutes, from memory first. Answers: 101101 is 45; 5 bits make 32 patterns; the largest unsigned value is 31. Students who choose 32 for the largest value forgot that one pattern is used for zero. Students who choose 54 or 41 usually misread a place value.</aside>
+    </section>
+
+    <!-- SLIDE 04 · WARMUP ANSWERS -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Warmup Answers</span>
+        <h2 style="margin-bottom:var(--gap);">Reading Place Values</h2>
+        <p class="lead">Each place in binary is worth <i class="c">twice</i> the place to its right. To convert, <i class="a">add the places that hold a 1</i>.</p>
+        <div class="pv-strip" style="margin-top:var(--gap);">
+          <div class="pv on"><span class="pv-place">32</span><span class="pv-bit">1</span></div>
+          <div class="pv"><span class="pv-place">16</span><span class="pv-bit">0</span></div>
+          <div class="pv on"><span class="pv-place">8</span><span class="pv-bit">1</span></div>
+          <div class="pv on"><span class="pv-place">4</span><span class="pv-bit">1</span></div>
+          <div class="pv"><span class="pv-place">2</span><span class="pv-bit">0</span></div>
+          <div class="pv on"><span class="pv-place">1</span><span class="pv-bit">1</span></div>
+        </div>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="v">32</i> + <i class="v">8</i> + <i class="v">4</i> + <i class="v">1</i> = <i class="v">45</i></p></div>
+          <p class="fragment fade-up">Every bit you add <i class="c">doubles</i> the number of patterns, so 5 bits make 2 &times; 2 &times; 2 &times; 2 &times; 2 = <i class="v">32</i> patterns.</p>
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="v">32</i> patterns. They count from <i class="v">0</i> up to <i class="v">31</i>, because one of the patterns, <i class="b">00000</i>, stands for zero.</p></div>
+        </div>
+      </div>
+      <aside class="notes">This is the worked example for the binary skill; keep it brisk. Callback: the Flippy-Do from 1.4. If many students answered 32 for the largest value, pause on the last fragment: 32 patterns, but the first one is zero, so the largest is 31.</aside>
+    </section>
+
+    <!-- SLIDE 05 · WHAT DOES 01000001 MEAN? -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Interpreting Bits</span>
+        <h2 style="margin-bottom:var(--gap-sm);">What Does 01000001 Mean?</h2>
+        <div class="byte-row"><span class="byte">01000001</span></div>
+        <div class="read-grid">
+          <div class="read-card fragment fade-up">
+            <h3>As a number</h3>
+            <span class="read-big" style="color:var(--gold);">65</span>
+            <p>Places <i class="v">64</i> and <i class="v">1</i> hold a 1.</p>
+          </div>
+          <div class="read-card fragment fade-up">
+            <h3>As text</h3>
+            <span class="read-big" style="color:var(--green);">A</span>
+            <p>In ASCII, code <i class="v">65</i> is the letter A.</p>
+          </div>
+          <div class="read-card fragment fade-up">
+            <h3>As pixels</h3>
+            <div class="pix" style="--cols:8;--cell:38px;margin:14px 0;"><span class="k"></span><span></span><span class="k"></span><span class="k"></span><span class="k"></span><span class="k"></span><span class="k"></span><span></span></div>
+            <p>A row of pixels, if <i class="b">1</i> means white.</p>
+          </div>
+        </div>
+        <p class="mantra fragment fade-up" style="margin-top:var(--gap);">Bits mean nothing until we agree how to read them.</p>
+      </div>
+      <aside class="notes">Ask before each reveal: what could these 8 bits be? None of the three readings is the "real" one. The program that reads the bits decides. Callback: the two-answer devices in 1.2 only worked because both partners agreed what each state meant. Have students say the last line out loud; it comes back on Day 1's practice and exit questions.</aside>
+    </section>
+
+    <!-- SLIDE 06 · OVERFLOW AND ROUNDING -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Representation Limits</span>
+        <h2 style="margin-bottom:var(--gap);">Overflow and Rounding</h2>
+        <p class="lead">A computer stores every number in a <i class="c">fixed number of bits</i>, so some numbers do not fit. There are two different ways a number can fail to fit.</p>
+        <div class="compare" style="margin-top:var(--gap);">
+          <div class="callout">
+            <h3>Overflow</h3>
+            <p>The number is <i class="a">too big</i> for the bits. Four bits can only count up to <i class="v">15</i>, so 16 does not fit.</p>
+            <p style="margin-top:var(--gap-sm);">Pac-Man stores the level number in one byte, which holds <i class="v">0</i> to <i class="v">255</i>. Level <i class="v">256</i> would need a ninth bit, so the byte overflows back to <i class="v">0</i>. The code that draws the fruit counter then breaks and fills half the screen with garbage, ending the game.</p>
+          </div>
+          <div class="callout accent-amber">
+            <h3>Rounding</h3>
+            <p>The number is <i class="a">too precise</i> for the bits. The computer stores the closest value it can.</p>
+            <p style="margin-top:var(--gap-sm);">A candy shop scale stores weights as 4-bit whole numbers. A bowl of gummy bears weighs <i class="v">3.3</i> pounds, but the scale can only store <i class="b">0011</i> (3) or <i class="b">0100</i> (4). Either way, <i class="v">0.3</i> pound is lost, and the shop or the customer pays for the difference.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Two-minute reminder; both examples come from 1.5. The contrast to land: overflow is a number too big for the bits; rounding is a number too precise for the bits. Both come from using a fixed number of bits.</aside>
+    </section>
+
+    <!-- SLIDE 07 · D1-B1 OVERFLOW -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Predict First</span>
+        <h2 style="margin-bottom:var(--gap-sm);">A Number Too Big for the Bits</h2>
+        <p class="lead" style="margin-bottom:var(--gap);"><i class="a">Grab a whiteboard and a marker</i> for you and your partner. Write your answer and your reasoning on the whiteboard before any of the solution is shown.</p>
+        <div class="prompt-box">
+          <p>An unsigned <i class="v">4</i>-bit field must store the number <i class="v">19</i>. What limitation occurs, and why?</p>
+        </div>
+        <div class="steps">
+          <p class="fragment fade-up">The largest 4-bit pattern is <i class="b">1111</i>, which is 8 + 4 + 2 + 1 = <i class="v">15</i>.</p>
+          <p class="fragment fade-up">Writing 19 in binary takes <i class="v">5</i> bits: <i class="b">10011</i>.</p>
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><i class="c">Overflow</i>, because 19 is larger than 15, the most that 4 bits can hold.</p></div>
+          <p class="fragment fade-up">What happens next depends on the system. Unless a question tells you, do not assume the number wraps around to a particular value.</p>
+        </div>
+      </div>
+      <aside class="notes">Routine for every practice slide today: pairs write a prediction on the whiteboard before you reveal anything. Then reveal one step at a time and have pairs check their reasoning, not just their answer. The last fragment heads off a common over-reach: the exam only asks what overflow means unless it describes the behavior.</aside>
+    </section>
+
+    <!-- SLIDE 08 · D1-B2 ROUNDING -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Predict First</span>
+        <h2 style="margin-bottom:var(--gap-sm);">A Number Too Precise for the Bits</h2>
+        <p class="lead" style="margin-bottom:var(--gap);"><i class="a">Write your answer and your reasoning</i> on the whiteboard before any of the solution is shown.</p>
+        <div class="prompt-box">
+          <p>A measurement of <i class="v">3.147</i> is stored with only two decimal places. What is stored, and what is lost?</p>
+        </div>
+        <div class="steps">
+          <p class="fragment fade-up">Two decimal places can show <i class="v">3.14</i> or <i class="v">3.15</i>, but nothing in between.</p>
+          <p class="fragment fade-up">The closest one is <i class="v">3.15</i>, which is off by <i class="v">0.003</i>.</p>
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>It stores <i class="v">3.15</i>. This is a <i class="c">rounding</i> error: the value fits, but some <i class="c">precision</i> is lost.</p></div>
+        </div>
+      </div>
+      <aside class="notes">Contrast with the overflow problem. Here the number is not too big; it has more detail than the storage can hold. Ask: is 3.15 "wrong"? It is the closest value available, which is why rounding errors are usually small but can add up over many calculations.</aside>
+    </section>
+
+    <!-- SLIDE 09 · CHECK: OVERFLOW OR ROUNDING -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:9:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"A program stores the fraction 1/3 as `0.3333333`. Which kind of error is this?","order":0,"responseTimeLimitMs":40000,"options":[{"id":"q1a","text":"Overflow error","isCorrect":false},{"id":"q1b","text":"Rounding error","isCorrect":true},{"id":"q1c","text":"No error","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"An unsigned 4-bit field stores the number 15. Which kind of error is this?","order":1,"responseTimeLimitMs":40000,"options":[{"id":"q2a","text":"Overflow error","isCorrect":false},{"id":"q2b","text":"Rounding error","isCorrect":false},{"id":"q2c","text":"No error","isCorrect":true}]},{"id":"q3","type":"multiple-choice","text":"A game stores its score in 8 bits. The score is 255, and the player earns one more point. Which kind of error happens?","order":2,"responseTimeLimitMs":40000,"options":[{"id":"q3a","text":"Overflow error","isCorrect":true},{"id":"q3b","text":"Rounding error","isCorrect":false},{"id":"q3c","text":"No error","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Overflow, Rounding, or Neither?</h2>
+        <div class="prompt-box">
+          <p>A program stores the fraction 1/3 as <i class="v">0.3333333</i>.</p>
+          <p style="margin-top:var(--gap-sm);">An unsigned 4-bit field stores the number <i class="v">15</i>.</p>
+          <p style="margin-top:var(--gap-sm);">A game stores its score in 8 bits. The score is <i class="v">255</i>, and the player earns one more point.</p>
+        </div>
+        <ul class="mcq-opts">
+          <li><span class="opt-key">A</span>Overflow error</li>
+          <li><span class="opt-key">B</span>Rounding error</li>
+          <li><span class="opt-key">C</span>No error</li>
+        </ul>
+      </div>
+      <aside class="notes">Answers: 1/3 as 0.3333333 is rounding; 15 in 4 bits is no error, because 15 is exactly the largest value; 255 plus one in 8 bits is overflow. The 15 question tests the boundary: students who say overflow are treating "the largest value" as "too big".</aside>
+    </section>
+
+    <!-- SLIDE 10 · D1-C1 TEXT -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Text Is Numbers</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Decode a Reminder</h2>
+        <p class="lead" style="margin-bottom:var(--gap);"><i class="a">Write your answer and your reasoning</i> on the whiteboard before any of the solution is shown.</p>
+        <div class="row row-top">
+          <div class="grow">
+            <div class="prompt-box">
+              <p>A reminder in RemindME is stored as these three bytes. Use the table to decode it.</p>
+              <p style="margin-top:var(--gap-sm);"><i class="b">01000111</i> &nbsp; <i class="b">01011001</i> &nbsp; <i class="b">01001101</i></p>
+            </div>
+            <div class="steps">
+              <p class="fragment fade-up">First <i class="a">convert each byte to decimal</i>: <i class="v">71</i>, <i class="v">89</i>, and <i class="v">77</i>.</p>
+              <p class="fragment fade-up">Then <i class="a">look up each number</i> in the table.</p>
+              <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>The reminder says <i class="s">GYM</i>. Every character is stored as a number, and every number is stored as bits.</p></div>
+            </div>
+          </div>
+          <table class="mini-table ascii" aria-label="ASCII codes for the capital letters A to Z">
+            <tr><th>Code</th><th>Char</th><th class="grp">Code</th><th>Char</th><th class="grp">Code</th><th>Char</th></tr>
+            <tr><td>65</td><td>A</td><td class="grp">74</td><td>J</td><td class="grp">83</td><td>S</td></tr>
+            <tr><td>66</td><td>B</td><td class="grp">75</td><td>K</td><td class="grp">84</td><td>T</td></tr>
+            <tr><td>67</td><td>C</td><td class="grp">76</td><td>L</td><td class="grp">85</td><td>U</td></tr>
+            <tr><td>68</td><td>D</td><td class="grp">77</td><td>M</td><td class="grp">86</td><td>V</td></tr>
+            <tr><td>69</td><td>E</td><td class="grp">78</td><td>N</td><td class="grp">87</td><td>W</td></tr>
+            <tr><td>70</td><td>F</td><td class="grp">79</td><td>O</td><td class="grp">88</td><td>X</td></tr>
+            <tr><td>71</td><td>G</td><td class="grp">80</td><td>P</td><td class="grp">89</td><td>Y</td></tr>
+            <tr><td>72</td><td>H</td><td class="grp">81</td><td>Q</td><td class="grp">90</td><td>Z</td></tr>
+            <tr><td>73</td><td>I</td><td class="grp">82</td><td>R</td><td class="grp"></td><td></td></tr>
+          </table>
+        </div>
+      </div>
+      <aside class="notes">Students never need to memorize character codes; the exam supplies a table when it needs one. The table shows all 26 capital letters so the lookup is a real search, not a three-item match. Callback: "Every Character Gets a Number" from 1.6. Working: 01000111 is 64 + 4 + 2 + 1 = 71 (G); 01011001 is 64 + 16 + 8 + 1 = 89 (Y); 01001101 is 64 + 8 + 4 + 1 = 77 (M).</aside>
+    </section>
+
+    <!-- SLIDE 11 · D1-C2 BITMAP -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Images Are Bits</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Decode a Bitmap</h2>
+        <p class="lead" style="margin-bottom:var(--gap);">With your partner, <i class="a">click each pixel</i> to switch it between black and white. Every pixel starts as <i class="b">0</i>, which is black. Press <i class="a">Check</i> when you think the image is right.</p>
+        <div class="prompt-box">
+          <p>Build the 4 &times; 4 image from the rows of bits on your screen. Each row of bits is one row of pixels, read left to right, and <i class="b">1</i> means white.</p>
+        </div>
+        <div class="row row-top" style="margin-top:var(--gap);gap:64px;">
+          <div class="pix-puzzle" data-random="1">
+            <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">rows</span></div><div class="code-body"><pre><code class="pz-rows">0110
+1001
+1001
+0110</code></pre></div></div>
+            <div class="pix pz-grid" role="group" aria-label="A 4 by 4 grid of pixels to build"></div>
+            <div class="pz-side">
+              <div class="pz-controls">
+                <button type="button" class="pz-btn pz-primary" data-act="check">Check</button>
+                <button type="button" class="pz-btn" data-act="answer">Show answer</button>
+                <button type="button" class="pz-btn" data-act="clear">Clear</button>
+                <button type="button" class="pz-btn" data-act="new">New puzzle</button>
+              </div>
+              <p class="pz-feedback" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Callback: the black and white pixelation widget from 1.7. Every copy of this slide deals its own random puzzle, so neighbors have different images: a named shape (ring, X, frame, checkerboard, arrow, stairs, L) or random bits. New puzzle deals another. Check outlines any wrong pixels in amber without fixing them; Show answer fills in the solution. On the projector, deal a puzzle and build it with the class first. The agreement (1 means white, as in 1.7, rows top to bottom) is what makes the bits an image; flip the agreement and you get the opposite picture.</aside>
+    </section>
+
+    <!-- SLIDE 12 · D1-C3 COLOR -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Color Images</span>
+        <h2 style="margin-bottom:var(--gap-sm);">How Many Bits for a Color Image?</h2>
+        <div class="row" style="gap:var(--gap-lg);margin-bottom:var(--gap);">
+          <div class="swatch" role="img" aria-label="The red background color from RemindME"></div>
+          <div>
+            <p style="margin-bottom:10px;">The red background color from RemindME is three bytes, one each for <i class="c">red, green, and blue</i>:</p>
+            <div class="color-bytes">
+              <span class="ch" style="color:#ff8a8a;">R</span><span class="dec">235</span><span class="bin">11101011</span>
+              <span class="ch" style="color:var(--green);">G</span><span class="dec">87</span><span class="bin">01010111</span>
+              <span class="ch" style="color:#8ab4ff;">B</span><span class="dec">87</span><span class="bin">01010111</span>
+            </div>
+          </div>
+        </div>
+        <p class="lead" style="margin:var(--gap) 0 var(--gap-sm);"><i class="a">Write your answer and your work</i> on the whiteboard before the solution is shown.</p>
+        <div class="prompt-box">
+          <p>A 4 &times; 4 image uses <i class="v">24</i> bits for each pixel. How many bits does it take to store the pixels, not counting metadata?</p>
+        </div>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>4 &times; 4 = <i class="v">16</i> pixels, and 16 &times; 24 = <i class="v">384</i> bits.</p></div>
+          <p class="fragment fade-up">The RemindME screen is 320 &times; 450 = <i class="v">144,000</i> pixels, so its pixels alone take <i class="v">3,456,000</i> bits.</p>
+        </div>
+      </div>
+      <aside class="notes">Callback: the color pixelation widget from 1.8. Check the bytes if asked: 235 is 128 + 64 + 32 + 8 + 2 + 1; 87 is 64 + 16 + 4 + 2 + 1. The common mistake is counting pixels and stopping at 16, or adding 4 + 4. The last fragment motivates compression, which is next.</aside>
+    </section>
+
+    <!-- SLIDE 13 · D1-D1 RUN-LENGTH -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Compression</span>
+        <h2 style="margin-bottom:var(--gap);">Lossless Compression</h2>
+        <div class="prompt-box">
+          <p>Encode <i class="b">AAAABBCCCC</i> using <i class="c">run-length encoding</i>, which writes each run of a repeated character as a count followed by the character, so <i class="b">AAA</i> becomes <i class="b">3A</i>. Then use only your encoding to rebuild the original.</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Write your encoding and your rebuilt text</i> on the whiteboard before the solution is shown.</p>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span><span class="rle" style="color:var(--gold);">4A2B4C</span>, for four As, two Bs, and four Cs.</p></div>
+          <p class="fragment fade-up">Reading each count and character back gives <i class="b">AAAABBCCCC</i>, exactly the original, with nothing missing.</p>
+          <p class="fragment fade-up">Because the original comes back <i class="a">exactly</i>, run-length encoding is <i class="c">lossless</i> compression.</p>
+          <p class="fragment fade-up">Ten characters became six. How many bits that saves depends on how the counts themselves are stored.</p>
+        </div>
+      </div>
+      <aside class="notes">Callback: the text compression widget and the Aloe Blacc video from 1.9. The test for lossless is whether you can rebuild the original exactly, not whether the result is smaller.</aside>
+    </section>
+
+    <!-- SLIDE 14 · D1-D2 LOSSLESS OR LOSSY -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Compression</span>
+        <h2 style="margin-bottom:var(--gap);">Lossless or Lossy?</h2>
+        <div class="prompt-box">
+          <p>Choose a compression type for each file and explain why: the <i class="a">source code</i> of the Reminder App, and a small <i class="a">preview photo</i> on a website.</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Write your choice and your reason for each file</i> on the whiteboard before the solution is shown.</p>
+        <div class="compare" style="margin-top:var(--gap);">
+          <div class="callout accent-green fragment fade-up">
+            <h3>Source code: lossless</h3>
+            <p>Every character matters. A single missing letter in an element ID breaks the program, so it must come back <i class="a">exactly</i>.</p>
+          </div>
+          <div class="callout accent-amber fragment fade-up">
+            <h3>Preview photo: lossy is fine</h3>
+            <p><i class="c">Lossy</i> compression throws away detail people are unlikely to notice. For a small preview, a smaller file can be worth a little lost quality.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Callback: the lossy compression widget from 1.10. Lossy is a choice, not a mistake: it trades quality for size, and the lost data cannot be recovered. Ask for a file where lossy would be a bad choice (a bank statement, a medical scan, the source code).</aside>
+    </section>
+
+    <!-- SLIDE 15 · D1-E1 INTELLECTUAL PROPERTY -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; Intellectual Property</span>
+        <h2 style="margin-bottom:var(--gap);">Who Made the Icons?</h2>
+        <p class="lead">The arrow and list icons on the RemindME screen were drawn by someone else. App Lab&rsquo;s built-in icons come from the <i class="c">Font Awesome</i> library.</p>
+        <div class="prompt-box" style="margin-top:var(--gap);">
+          <p>A student finds a better arrow image online and wants to publish it in the app. Is the fact that anyone can view the image online enough permission to use it?</p>
+        </div>
+        <p class="lead" style="margin-top:var(--gap-sm);"><i class="a">Write your answer and your reason</i> on the whiteboard before the solution is shown.</p>
+        <div class="steps">
+          <div class="answer fragment fade-up"><p><span class="ans-label">Answer</span>No. Being <i class="c">publicly viewable</i> is not the same as permission to reuse.</p></div>
+          <p class="fragment fade-up">The student needs to check for a <i class="c">license</i> or ask the creator, and then follow its terms. A <i class="c">Creative Commons</i> license such as CC BY allows reuse when you <i class="a">give credit</i>.</p>
+          <p class="fragment fade-up">Font Awesome shares its free icons under CC BY, which is why App Lab can include them.</p>
+        </div>
+      </div>
+      <aside class="notes">Callback: Thing #17240 and the Creative Commons discussion from 1.11. The misconception to target: publicly accessible does not automatically mean free to reuse. Copyright applies as soon as a work is created; a license is how the creator grants permission in advance.</aside>
+    </section>
+
+    <!-- SLIDE 16 · MISTAKES TO AVOID -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Before You Practice</span>
+        <h2 style="margin-bottom:var(--gap);">Five Mistakes to Avoid</h2>
+        <ul class="bullets">
+          <li>A bit pattern has no meaning of its own; <i class="c">the program decides</i> how to read it.</li>
+          <li>Adding one bit <i class="c">doubles</i> the number of patterns, and the largest value is one less than the number of patterns.</li>
+          <li><i class="c">Overflow</i> means too big for the bits; <i class="c">rounding</i> means too precise for the bits.</li>
+          <li>Compression is not always lossy. <i class="c">Lossless</i> compression gives back the exact original.</li>
+          <li>Being able to view something online does not give you <i class="c">permission</i> to reuse it.</li>
+        </ul>
+      </div>
+      <aside class="notes">Thirty-second recap of the day's misconceptions before independent work. If the exit ticket shows trouble with one of these, open the next review day's warmup with it.</aside>
+    </section>
+
+    <!-- SLIDE 17 · INDEPENDENT PRACTICE -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:17:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"Each of 40 students needs a different binary ID number. What is the fewest number of bits that can give every student a different pattern?","order":0,"responseTimeLimitMs":75000,"options":[{"id":"q1a","text":"5","isCorrect":false},{"id":"q1b","text":"6","isCorrect":true},{"id":"q1c","text":"7","isCorrect":false},{"id":"q1d","text":"40","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"An unsigned 8-bit counter holds 255. The program adds 1, and the computer keeps only 8 bits, so the counter now shows 0. What is this called?","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"Rounding error","isCorrect":false},{"id":"q2b","text":"Lossy compression","isCorrect":false},{"id":"q2c","text":"Lossless compression","isCorrect":false},{"id":"q2d","text":"Overflow error","isCorrect":true}]},{"id":"q3","type":"multiple-choice","text":"What is the binary number `11001` in decimal?","order":2,"responseTimeLimitMs":60000,"options":[{"id":"q3a","text":"25","isCorrect":true},{"id":"q3b","text":"19","isCorrect":false},{"id":"q3c","text":"21","isCorrect":false},{"id":"q3d","text":"41","isCorrect":false}]},{"id":"q4","type":"multiple-choice","text":"A 10 by 10 image uses 8 bits for each pixel. How many bits does it take to store the pixels, not counting metadata?","order":3,"responseTimeLimitMs":75000,"options":[{"id":"q4a","text":"100","isCorrect":false},{"id":"q4b","text":"160","isCorrect":false},{"id":"q4c","text":"800","isCorrect":true},{"id":"q4d","text":"1,000","isCorrect":false}]},{"id":"q5","type":"multiple-choice","text":"Using run-length encoding, `AAAABBCCCC` is encoded as `4A2B4C`. How is `WWWWWWBBBW` encoded?","order":4,"responseTimeLimitMs":60000,"options":[{"id":"q5a","text":"`6W3B`","isCorrect":false},{"id":"q5b","text":"`6W3B1W`","isCorrect":true},{"id":"q5c","text":"`7W3B`","isCorrect":false},{"id":"q5d","text":"`6W4B`","isCorrect":false}]},{"id":"q6","type":"multiple-choice","text":"Which file should be compressed with a lossless method?","order":5,"responseTimeLimitMs":60000,"options":[{"id":"q6a","text":"A song streamed to a phone","isCorrect":false},{"id":"q6b","text":"A thumbnail photo in a search result","isCorrect":false},{"id":"q6c","text":"A spreadsheet of student grades","isCorrect":true},{"id":"q6d","text":"A video clip posted to social media","isCorrect":false}]},{"id":"q7","type":"multiple-choice","text":"A student wants to use a photo from a stock photo site, such as Shutterstock, in an app. On the site, the photo is shown with a watermark across it. What does the student need before using the photo?","order":6,"responseTimeLimitMs":60000,"options":[{"id":"q7a","text":"Nothing, because anyone can view the photo online","isCorrect":false},{"id":"q7b","text":"Nothing, as long as the watermark is left in the image","isCorrect":false},{"id":"q7c","text":"Nothing, as long as the watermark is cropped out","isCorrect":false},{"id":"q7d","text":"A license for the photo, usually by buying it, and to follow the license terms","isCorrect":true}]},{"id":"q8","type":"multiple-choice","text":"A file contains the bits `01000010`. What do these bits represent?","order":7,"responseTimeLimitMs":60000,"options":[{"id":"q8a","text":"It depends on how a program reads them: the number 66, the letter B, or something else","isCorrect":true},{"id":"q8b","text":"Only the number 66","isCorrect":false},{"id":"q8c","text":"Only the letter B","isCorrect":false},{"id":"q8d","text":"Nothing, because 8 bits are too few to mean anything","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Independent Practice</span>
+        <h2 style="margin-bottom:var(--gap);">On Your Own</h2>
+        <div class="prompt-box">
+          <p>Answer the <i class="v">8</i> questions on your own, <i class="a">without a partner</i>. Show your work on scratch paper for any question that needs a calculation.</p>
+          <p style="margin-top:var(--gap-sm);">If devices are not in use, answer <i class="a">Section F</i> of the worksheet instead. It has the same questions.</p>
+        </div>
+      </div>
+      <aside class="notes">Twelve minutes, exam conditions. Answers: (1) 6 bits, because 5 bits make only 32 patterns; (2) overflow error; (3) 25; (4) 800; (5) 6W3B1W; (6) the spreadsheet of grades; (7) a license for the stock photo, usually bought, with its terms followed; (8) it depends on how a program reads them. Look for clusters: 5 on question 1 means students stopped at 2^5; 6W3B on question 5 dropped the last W, which would make the compression lossy.</aside>
+    </section>
+
+    <!-- SLIDE 18 · EXIT TICKET -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:18:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What is the largest number that 6 bits can represent as an unsigned binary number?","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"64","isCorrect":false},{"id":"q1b","text":"63","isCorrect":true},{"id":"q1c","text":"32","isCorrect":false},{"id":"q1d","text":"127","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"A text file is compressed and sent to a friend, who needs every character back exactly as it was. Which statement is correct?","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"Lossy compression keeps every character, so the text comes back exactly","isCorrect":false},{"id":"q2b","text":"Every kind of compression gives back the exact original, so the type does not matter","isCorrect":false},{"id":"q2c","text":"Lossless compression should be used, because it lets the exact original be rebuilt","isCorrect":true},{"id":"q2d","text":"Lossy compression should be used, because text files need to be as small as possible","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Exit Ticket</span>
+        <h2 style="margin-bottom:var(--gap);">Before You Go</h2>
+        <div class="prompt-box">
+          <p>What is the largest number that <i class="v">6</i> bits can represent as an unsigned binary number?</p>
+          <p style="margin-top:var(--gap-sm);">A text file is compressed and sent to a friend, who needs every character back <i class="a">exactly</i> as it was. Which statement about <i class="c">lossless</i> and <i class="c">lossy</i> compression is correct?</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: 63, because 6 bits make 64 patterns and one of them is zero. Question 2: lossless compression, because it rebuilds the exact original. Students who pick "every kind of compression gives back the exact original" think compression is always reversible; students who pick lossy for size are trading away the one thing the friend needs. Use the results to choose the binary or compression item for the Day 2 warmup.</aside>
+    </section>
+
+    <!-- SLIDE 19 · CLOSING -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="row" style="justify-content:center;gap:80px;">
+          <div style="max-width:760px;">
+            <span class="slide-tag">Day 1 Complete</span>
+            <h2 style="margin-bottom:var(--gap);">Everything on the Screen Is Bits</h2>
+            <p>The reminder text, the red background, and the arrow icons are all <i class="c">bits plus an agreement</i> about how to read them.</p>
+            <p style="margin-top:var(--gap);">On the review tracker, mark the two Day 1 rows: <i class="a">binary and digital representation</i>, and <i class="a">compression and intellectual property</i>.</p>
+            <p style="margin-top:var(--gap);">Next review day: how the app travels across the <i class="c">network</i> to reach the phone.</p>
+          </div>
+          <ol class="layer-stack" aria-label="The five review layers. Day 1, Data, is done; Day 2, Network, is next.">
+            <li class="layer"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:700px;height:700px;right:-180px;top:-180px;background:radial-gradient(circle,rgba(0,201,177,0.08),transparent 68%);"></div>
+      <aside class="notes">Students fill in the tracker rows (Independent, With help, Not yet) and write down one mistake they corrected today and one thing to practice.</aside>
+    </section>
+
+  </div>
+</div>
+
+<div id="storyboard" class="storyboard" aria-hidden="true">
+  <div id="storyboard-track" class="storyboard-track"></div>
+</div>
+
+<script src="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.js"></script>
+<script>
+/* Pixel puzzle: <div class="pix-puzzle" data-rows="0110,1001,..."> builds a
+   grid of clickable cells (all 0, black, to start; 1 is white). With
+   data-random="1" each copy deals its own puzzle from SHAPES or random bits,
+   shows its rows in the .pz-rows code block, and New puzzle deals another.
+   Check marks wrong cells, Show answer fills the solution, Clear resets.
+   Clicks inside the SyncDeck storyboard clones are ignored. */
+(function () {
+  var SHAPES = [
+    { name: 'a white ring', rows: '0110,1001,1001,0110' },
+    { name: 'a white X', rows: '1001,0110,0110,1001' },
+    { name: 'a white frame', rows: '1111,1001,1001,1111' },
+    { name: 'a checkerboard', rows: '1010,0101,1010,0101' },
+    { name: 'an arrow pointing up', rows: '0110,1111,0110,0110' },
+    { name: 'a staircase', rows: '1000,1100,1110,1111' },
+    { name: 'a white L', rows: '1000,1000,1000,1111' }
+  ];
+  function randomRows() {
+    while (true) {
+      var rows = [], ones = 0;
+      for (var r = 0; r < 4; r++) {
+        var row = '';
+        for (var c = 0; c < 4; c++) { var bit = Math.random() < 0.5 ? '1' : '0'; ones += +bit; row += bit; }
+        rows.push(row);
+      }
+      if (ones >= 5 && ones <= 11) return rows.join(',');
+    }
+  }
+  function deal(root) {
+    var last = root.dataset.rows, pick;
+    do {
+      pick = Math.random() < 0.6
+        ? SHAPES[Math.floor(Math.random() * SHAPES.length)]
+        : { name: '', rows: randomRows() };
+    } while (pick.rows === last);
+    root.dataset.rows = pick.rows;
+    root.dataset.shape = pick.name;
+  }
+  function build(root) {
+    var rows = root.dataset.rows.split(',');
+    var grid = root.querySelector('.pz-grid');
+    var code = root.querySelector('.pz-rows');
+    if (code) code.textContent = rows.join('\n');
+    grid.innerHTML = '';
+    grid.style.setProperty('--cols', rows[0].length);
+    rows.forEach(function (row, r) {
+      row.split('').forEach(function (bit, c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pz-cell';
+        b.dataset.want = bit;
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-label', 'Row ' + (r + 1) + ', column ' + (c + 1));
+        grid.appendChild(b);
+      });
+    });
+    say(root, '');
+  }
+  function setup(root) {
+    if (root.dataset.built) return;
+    root.dataset.built = '1';
+    if (root.dataset.random) deal(root);
+    build(root);
+  }
+  function cells(root) { return Array.prototype.slice.call(root.querySelectorAll('.pz-cell')); }
+  function setCell(cell, on) {
+    cell.classList.toggle('on', !!on);
+    cell.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  function say(root, text, kind) {
+    var fb = root.querySelector('.pz-feedback');
+    fb.textContent = text || '';
+    fb.classList.toggle('ok', kind === 'ok');
+    fb.classList.toggle('bad', kind === 'bad');
+  }
+  function shapeText(root, lead) {
+    var n = root.querySelector('.pz-grid').children.length;
+    var name = root.dataset.shape;
+    return lead === 'solved'
+      ? 'All ' + n + ' pixels are right.' + (name ? ' The bits make ' + name + '.' : ' Every pixel matches its bit.')
+      : 'Here is the answer' + (name ? ': ' + name + '.' : '. Compare each row of pixels with its row of bits.');
+  }
+  document.querySelectorAll('.pix-puzzle').forEach(setup);
+  document.addEventListener('click', function (e) {
+    var root = e.target.closest('.pix-puzzle');
+    if (!root || root.closest('#storyboard')) return;
+    var cell = e.target.closest('.pz-cell');
+    var btn = e.target.closest('.pz-btn');
+    if (cell) {
+      setCell(cell, !cell.classList.contains('on'));
+      cells(root).forEach(function (c) { c.classList.remove('wrong'); });
+      say(root, '');
+    } else if (btn) {
+      var act = btn.dataset.act;
+      if (act === 'check') {
+        var wrong = 0;
+        cells(root).forEach(function (c) {
+          var bad = (c.classList.contains('on') ? '1' : '0') !== c.dataset.want;
+          c.classList.toggle('wrong', bad);
+          if (bad) wrong++;
+        });
+        if (wrong === 0) say(root, shapeText(root, 'solved'), 'ok');
+        else if (wrong === 1) say(root, '1 pixel is not right yet. Check the outlined pixel against its row of bits.', 'bad');
+        else say(root, wrong + ' pixels are not right yet. Check the outlined pixels against their rows of bits.', 'bad');
+      } else if (act === 'answer') {
+        cells(root).forEach(function (c) { setCell(c, c.dataset.want === '1'); c.classList.remove('wrong'); });
+        say(root, shapeText(root, 'answer'), 'ok');
+      } else if (act === 'clear') {
+        cells(root).forEach(function (c) { setCell(c, false); c.classList.remove('wrong'); });
+        say(root, '');
+      } else if (act === 'new' && root.dataset.random) {
+        deal(root);
+        build(root);
+      }
+    }
+  });
+})();
+</script>
+<script>
+initSyncDeckReveal({
+  deckId: 'csp-review-day-1-digital-information',
+  standaloneHosting: {
+    activeBitsOrigin: 'https://bits.mycode.run',
+  },
+  revealOverrides: {
+    hash: true,
+    hashOneBasedIndex: true,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'none',
+    center: false,
+    controls: true,
+    controlsLayout: 'edges',
+    progress: true,
+    slideNumber: 'c/t',
+    keyboard: true,
+    touch: true,
+    fragments: true,
+    width: 1600,
+    height: 900,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 2.5,
+  },
+});
+</script>
+</body>
+</html>

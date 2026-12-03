@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="syncdeck-doc-type" content="document" />
+<title>Review Tracker</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #1b2330;
+    --muted: #4a5568;
+    --accent: #0b5cad;
+    --border: #c9d1dc;
+    --soft: #f3f6fa;
+    --day: #e6f4f1;
+    --day-text: #0d5c52;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px clamp(16px, 4vw, 40px);
+    background: var(--soft);
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .bar a:hover { text-decoration: underline; }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .print-pick { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .print-pick select { font: inherit; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; }
+  .print-skip { display: none !important; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 48px; }
+  h1 { font-size: 30px; margin: 0 0 6px; line-height: 1.2; }
+  .intro { color: var(--muted); margin: 0 0 18px; }
+  .name-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; font-weight: 600; }
+  .name-row input { flex: 1; max-width: 420px; }
+  input[type="text"] {
+    font: inherit;
+    border: 0;
+    border-bottom: 1.5px solid var(--muted);
+    padding: 4px 2px;
+    background: transparent;
+    color: var(--text);
+    min-width: 0;
+  }
+  input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: middle; }
+  thead th { background: var(--soft); font-size: 15px; text-align: center; }
+  thead th:first-child { text-align: left; }
+  .mark { width: 104px; text-align: center; }
+  .mark input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .skill { font-weight: 600; }
+  .skill span { display: block; font-weight: 400; color: var(--muted); font-size: 15px; line-height: 1.35; margin-top: 2px; }
+  tr.day th {
+    background: var(--day);
+    color: var(--day-text);
+    text-align: left;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+  }
+  tr.reflect td { padding: 10px; background: #fcfdfe; }
+  .reflect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+  .reflect-grid label { display: flex; flex-direction: column; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .reflect-grid input { margin-top: 2px; }
+  .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+  /* ─── Day worksheets (page 2 is Day 1, page 3 is Day 2) ────── */
+  .ws { margin-top: 40px; padding-top: 24px; border-top: 3px solid var(--border); }
+  .ws h2 { font-size: 26px; margin: 0 0 4px; }
+  .ws h3 { font-size: 17px; margin: 18px 0 6px; padding: 4px 10px; background: var(--day); color: var(--day-text); border-radius: 4px; }
+  .ws .q { margin: 0 0 12px; break-inside: avoid; }
+  .ws .q p { margin: 0 0 4px; }
+  .ws .num { font-weight: 700; margin-right: 4px; }
+  .ws code, .ws .bits { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-weight: 600; }
+  .ws .ans { display: flex; align-items: baseline; gap: 8px; margin: 4px 0; }
+  .ws .ans label, .ws .tlabel { color: var(--muted); font-size: 15px; white-space: nowrap; }
+  .ws .tlabel { display: block; margin-top: 6px; }
+  .ws .ans input { flex: 1; }
+  .ws textarea {
+    display: block; width: 100%; font: inherit; resize: vertical;
+    border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; margin-top: 4px;
+    background: linear-gradient(to bottom, transparent 22px, #d5dbe3 22px, #d5dbe3 23px, transparent 23px) 0 0 / 100% 24px repeat-y;
+    background-color: #fff;
+    line-height: 24px; color: var(--text);
+  }
+  .pv { display: inline-grid; grid-template-columns: repeat(6, 44px); border: 1px solid var(--muted); margin: 4px 0; }
+  .pv span { text-align: center; font-size: 14px; border-right: 1px solid var(--border); padding: 1px 0; }
+  .pv span:nth-child(6n) { border-right: 0; }
+  .pv .box { height: 26px; border-top: 1px solid var(--border); }
+  .ascii { border-collapse: collapse; width: auto; margin: 4px 0; font-size: 13px; }
+  .ascii td { border: 1px solid var(--border); padding: 1px 5px; text-align: center; }
+  .ascii td b { color: var(--day-text); }
+  .img-row { display: flex; gap: 20px; align-items: flex-start; }
+  .rows { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; line-height: 1.4; margin: 0; padding: 4px 10px; border: 1px solid var(--border); background: var(--soft); }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 30px); grid-auto-rows: 30px; border: 1.5px solid var(--text); }
+  .grid4 button { padding: 0; border: 1px solid #9aa5b4; border-radius: 0; background: #fff; }
+  .grid4 button.k { background: #1b2330; }
+  .mcq { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
+  .mcq label { display: flex; gap: 6px; align-items: baseline; font-size: 15px; line-height: 1.3; }
+  .mcq input { margin: 0; flex: 0 0 auto; accent-color: var(--accent); }
+  .mcq .k { font-weight: 700; }
+  .netwrap { margin: 4px 0; }
+  .netsvg { display: block; width: 100%; max-width: 420px; height: auto; }
+  .netsvg line { stroke: #4a5568; stroke-width: 7; stroke-linecap: round; }
+  .netsvg circle { fill: #fff; stroke: #0d5c52; stroke-width: 5; }
+  .netsvg circle.end { stroke: #1b2330; stroke-width: 7; }
+  .netsvg text { font: 700 40px system-ui, Arial, sans-serif; fill: #1b2330; text-anchor: middle; dominant-baseline: central; }
+  .order-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+  .order-list li { display: flex; align-items: baseline; gap: 8px; }
+  .order-list input { width: 32px; flex: 0 0 auto; text-align: center; }
+  .ws-page { margin-top: 18px; }
+  .ws-split, .ws-col { min-width: 0; }
+
+  @media (max-width: 640px) {
+    .mark { width: 64px; font-size: 13px; }
+    .reflect-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    @page { size: letter; margin: 0.4in; }
+    body { font-size: 10pt; line-height: 1.25; }
+    .bar, .note, .ws .screen-only { display: none; }
+    main { max-width: none; padding: 0; }
+    h1 { font-size: 16pt; margin-bottom: 3pt; }
+    .intro { font-size: 9pt; margin-bottom: 6pt; }
+    .name-row { margin-bottom: 6pt; }
+    th, td { padding: 2.5pt 6pt; }
+    thead th { font-size: 9pt; }
+    .skill span { font-size: 8.5pt; line-height: 1.2; margin-top: 0; }
+    .mark { width: 0.8in; }
+    .mark input { width: 11pt; height: 11pt; }
+    tr.day th { font-size: 9.5pt; padding-top: 2pt; padding-bottom: 2pt; }
+    tr.reflect td { padding: 3pt 6pt; }
+    .reflect-grid { gap: 0 18pt; }
+    .reflect-grid label { flex-direction: row; align-items: flex-end; gap: 6pt; font-size: 8.5pt; white-space: nowrap; }
+    .reflect-grid input { flex: 1; height: 16pt; margin: 0; }
+    tr, .reflect-grid { break-inside: avoid; }
+    .ws { break-before: page; margin: 0; padding: 0; border: 0; font-size: 8.5pt; line-height: 1.2; }
+    .ws h2 { font-size: 13pt; }
+    .ws .intro { font-size: 8pt; margin-bottom: 4pt; }
+    /* Sections A to E: two columns, split by hand in the markup (.ws-col), so
+       the author decides what goes left and right, and a long column simply
+       continues on the next page instead of disappearing off the edge. */
+    .ws-split { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.3in; align-items: start; }
+    /* Section F: its own page, one full-width column. */
+    .ws-page { break-before: page; font-size: 11pt; line-height: 1.25; }
+    .ws-page .q { margin-bottom: 12pt; }
+    .ws-page .q p { margin-bottom: 3pt; }
+    .ws-page .mcq { gap: 2pt 12pt; }
+    .ws-page .mcq label { font-size: 10pt; line-height: 1.2; }
+    .ws-page .mcq input { width: 10pt; height: 10pt; }
+    .ws .ws-page h3 { font-size: 11pt; padding: 2pt 6pt; }
+    .ws-page .netsvg { max-width: 3in; }
+    .ws h3 { font-size: 9pt; margin: 5pt 0 3pt; padding: 1pt 5pt; break-after: avoid; }
+    .ws .q { margin-bottom: 7pt; }
+    .ws .q p { margin-bottom: 1pt; }
+    .ws .ans { margin: 2pt 0; gap: 4pt; }
+    .ws .ans label, .ws .tlabel { font-size: 8pt; }
+    .ws .tlabel { margin-top: 3pt; }
+    .ws .ans input { height: 13pt; padding: 0 2pt; }
+    /* Writing lines for paper: one ruled line every --rule, drawn with a sized
+       gradient (Chrome prints repeating gradients unevenly). Height is lines x rule. */
+    .ws textarea {
+      --rule: 14pt; --lines: 3;
+      resize: none; overflow: hidden; border: 0; border-radius: 0; padding: 0 2pt; margin-top: 1pt;
+      height: calc(var(--rule) * var(--lines)); line-height: var(--rule);
+      background: linear-gradient(to bottom, transparent calc(var(--rule) - 1.5pt), #9aa5b4 calc(var(--rule) - 1.5pt), #9aa5b4 calc(var(--rule) - 0.75pt), transparent calc(var(--rule) - 0.75pt)) 0 0 / 100% var(--rule) repeat-y;
+    }
+    .pv { grid-template-columns: repeat(6, 0.42in); margin: 1pt 0; }
+    .pv span { font-size: 7.5pt; }
+    .pv .box { height: 14pt; }
+    .ascii { font-size: 7.5pt; margin: 1pt 0; }
+    .ascii td { padding: 0 2.5pt; }
+    .grid4 { grid-template-columns: repeat(4, 0.26in); grid-auto-rows: 0.26in; }
+    .rows { font-size: 8.5pt; padding: 1pt 5pt; }
+    .mcq { gap: 0 8pt; }
+    .mcq label { font-size: 7.5pt; line-height: 1.15; gap: 3pt; }
+    .mcq input { width: 8pt; height: 8pt; }
+    .netsvg { max-width: 2.4in; }
+    .order-list { gap: 1pt; }
+    .order-list input { width: 16pt; height: 12pt; }
+    /* Each worksheet runs over two pages (Section F on its own), so written answers get roomy lines. */
+    .ws textarea { --rule: 18pt; }
+    .ws textarea[data-lines="4"] { --lines: 4; }
+    .ws textarea[data-lines="5"] { --lines: 5; }
+    .ws textarea[data-lines="7"] { --lines: 7; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a href="index.html">&larr; Back to folder</a>
+  <div class="actions">
+    <label class="print-pick">Print <select id="print-what" aria-label="What to print">
+      <option value="all">Everything</option>
+      <option value="tracker">Tracker only</option>
+    </select></label>
+    <button type="button" class="primary" id="print-btn">Print</button>
+    <button type="button" id="clear-btn">Clear my answers</button>
+  </div>
+</div>
+
+<main>
+  <div class="tracker-part">
+  <h1>CSP First Semester Review Tracker</h1>
+  <p class="intro">At the end of each review day, mark how well you can perform each skill in that day&rsquo;s rows: on your own (<strong>I got this</strong>), only with some help (<strong>With help</strong>), or <strong>Not yet</strong>. Then write one mistake you corrected and one specific thing you will practice before the final.</p>
+
+  <div class="name-row">
+    <label for="student-name">Name</label>
+    <input type="text" id="student-name" data-save="name" autocomplete="off">
+  </div>
+
+  <table id="tracker">
+    <thead>
+      <tr><th scope="col">Skill</th><th scope="col" class="mark">I got this</th><th scope="col" class="mark">With help</th><th scope="col" class="mark">Not yet</th></tr>
+    </thead>
+    <tbody>
+      <tr class="day"><th colspan="4" scope="colgroup">Day 1 &middot; Data: Digital Information</th></tr>
+      <tr data-skill="binary"><td class="skill">Binary and digital representation<span>Convert binary numbers, count patterns, tell overflow from rounding, and decode text and images.</span></td></tr>
+      <tr data-skill="compression"><td class="skill">Compression and intellectual property<span>Use run-length encoding, choose lossless or lossy, and decide when you have permission to reuse a work.</span></td></tr>
+      <tr class="reflect" data-day="1"></tr>
+
+      <tr class="day"><th colspan="4" scope="colgroup">Day 2 &middot; Network: The Internet</th></tr>
+      <tr data-skill="networks"><td class="skill">Networks, packets, and redundancy<span>Trace routes, explain how redundancy helps, and put packets back together.</span></td></tr>
+      <tr data-skill="dns-http"><td class="skill">DNS and HTTP<span>Explain what DNS does, what HTTP does, and the order of a web request.</span></td></tr>
+      <tr class="reflect" data-day="2"></tr>
+
+      <tr class="day"><th colspan="4" scope="colgroup">Day 3 &middot; Program: Events and Variables</th></tr>
+      <tr data-skill="events"><td class="skill">App interfaces, events, and debugging<span>Find the inputs, outputs, and events in an app, and fix a wrong element ID.</span></td></tr>
+      <tr data-skill="variables"><td class="skill">Variables and expressions<span>Trace assignments and updates one line at a time.</span></td></tr>
+      <tr data-skill="random-repeat"><td class="skill">Random numbers and REPEAT n TIMES<span>List the values <code>randomNumber</code> can return, and trace a loop that runs a set number of times.</span></td></tr>
+      <tr class="reflect" data-day="3"></tr>
+
+      <tr class="day"><th colspan="4" scope="colgroup">Day 4 &middot; Decisions: Conditionals, Loops, and Functions</th></tr>
+      <tr data-skill="booleans"><td class="skill">Boolean expressions and branching<span>Evaluate AND, OR, and NOT, and trace <code>if</code>, <code>else if</code>, and <code>else</code>.</span></td></tr>
+      <tr data-skill="repeat-until"><td class="skill">REPEAT UNTIL loops<span>Trace a loop that stops when its condition becomes true.</span></td></tr>
+      <tr data-skill="functions"><td class="skill">Functions and parameters<span>Trace a function call and the value each parameter gets.</span></td></tr>
+      <tr class="reflect" data-day="4"></tr>
+
+      <tr class="day"><th colspan="4" scope="colgroup">Day 5 &middot; Lists and Cumulative Review</th></tr>
+      <tr data-skill="lists"><td class="skill">Lists, indexes, and changes<span>Access, change, insert, append, and remove elements, and keep track of the length.</span></td></tr>
+      <tr data-skill="list-patterns"><td class="skill">List patterns and data abstraction<span>Pick a random element, move to the next element, scroll a list, and explain why a list helps.</span></td></tr>
+      <tr data-skill="pseudocode"><td class="skill">Reading AP Pseudocode<span>Read assignment, IF, REPEAT, procedures, and lists on the exam reference sheet, where list indexes start at 1.</span></td></tr>
+      <tr class="reflect" data-day="5"></tr>
+    </tbody>
+  </table>
+
+  <p class="note">Your answers are saved in this browser only. Print the page to hand it in or keep it in your packet.</p>
+  </div>
+
+  <section class="ws" data-ws="ws1" aria-labelledby="ws1-title">
+    <h2 id="ws1-title">Day 1 Worksheet: Digital Information</h2>
+    <div class="name-row"><label for="ws1-name">Name</label><input type="text" id="ws1-name" data-save="name" autocomplete="off"></div>
+    <p class="intro">Record your work here as the Day 1 review reaches each problem. Section F is independent practice: answer it on your own, without a partner.</p>
+
+    <div class="ws-split">
+      <div class="ws-col">
+      <h3>A &middot; Bits and Patterns</h3>
+      <div class="q">
+        <p><span class="num">1.</span>Convert the binary number <span class="bits">101101</span> to decimal. Write each bit under its place value.</p>
+        <div class="pv" aria-hidden="true"><span>32</span><span>16</span><span>8</span><span>4</span><span>2</span><span>1</span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span></div>
+        <div class="ans"><label for="ws1-1">Decimal</label><input type="text" id="ws1-1" data-save="ws1-1" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">2.</span>How many different patterns can 5 bits make? What is the largest unsigned number they can represent?</p>
+        <div class="ans"><label for="ws1-2a">Patterns</label><input type="text" id="ws1-2a" data-save="ws1-2a" autocomplete="off"><label for="ws1-2b">Largest</label><input type="text" id="ws1-2b" data-save="ws1-2b" autocomplete="off"></div>
+      </div>
+
+      <h3>B &middot; Overflow and Rounding</h3>
+      <div class="q">
+        <p><span class="num">3.</span>An unsigned 4-bit field must store the number 19. What limitation occurs, and why?</p>
+        <textarea rows="4" data-lines="4" data-save="ws1-3" aria-label="Answer to problem 3"></textarea>
+      </div>
+      <div class="q">
+        <p><span class="num">4.</span>A measurement of 3.147 is stored with only two decimal places. What is stored, and what is lost?</p>
+        <textarea rows="4" data-lines="4" data-save="ws1-4" aria-label="Answer to problem 4"></textarea>
+      </div>
+
+      <h3>C &middot; Text and Images</h3>
+      <div class="q">
+        <p><span class="num">5.</span>A reminder is stored as the bytes <span class="bits">01000111 01011001 01001101</span>. Convert each byte to decimal, then use the table to decode it.</p>
+        <table class="ascii" aria-label="ASCII codes for the capital letters A to Z">
+          <tr><td>65 <b>A</b></td><td>66 <b>B</b></td><td>67 <b>C</b></td><td>68 <b>D</b></td><td>69 <b>E</b></td><td>70 <b>F</b></td><td>71 <b>G</b></td><td>72 <b>H</b></td><td>73 <b>I</b></td></tr>
+          <tr><td>74 <b>J</b></td><td>75 <b>K</b></td><td>76 <b>L</b></td><td>77 <b>M</b></td><td>78 <b>N</b></td><td>79 <b>O</b></td><td>80 <b>P</b></td><td>81 <b>Q</b></td><td>82 <b>R</b></td></tr>
+          <tr><td>83 <b>S</b></td><td>84 <b>T</b></td><td>85 <b>U</b></td><td>86 <b>V</b></td><td>87 <b>W</b></td><td>88 <b>X</b></td><td>89 <b>Y</b></td><td>90 <b>Z</b></td><td></td></tr>
+        </table>
+        <div class="ans"><label for="ws1-5a">Decimals</label><input type="text" id="ws1-5a" data-save="ws1-5a" autocomplete="off"><label for="ws1-5b">Text</label><input type="text" id="ws1-5b" data-save="ws1-5b" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">6.</span>Build the 4 &times; 4 image. Each row of bits is one row of pixels, read left to right. <b>1</b> means white and <b>0</b> means black.<span class="screen-only"> Click a pixel to shade it.</span></p>
+        <div class="img-row">
+          <pre class="rows">0110
+1001
+1001
+0110</pre>
+          <div class="grid4" data-save-grid="ws1-6" role="group" aria-label="A 4 by 4 grid of pixels to shade"></div>
+        </div>
+      </div>
+      <div class="q">
+        <p><span class="num">7.</span>A 4 &times; 4 image uses 24 bits for each pixel. How many bits does it take to store the pixels, not counting metadata? Show your work.</p>
+        <div class="ans"><label for="ws1-7">Bits</label><input type="text" id="ws1-7" data-save="ws1-7" autocomplete="off"></div>
+      </div>
+
+      </div>
+      <div class="ws-col">
+      <h3>D &middot; Compression</h3>
+      <div class="q">
+        <p><span class="num">8.</span>Run-length encoding writes each run of a repeated character as a count followed by the character, so <code>AAA</code> becomes <code>3A</code>. Encode <code>AAAABBCCCC</code>, then rebuild the original from only your encoding. Is this compression lossless or lossy?</p>
+        <div class="ans"><label for="ws1-8a">Encoding</label><input type="text" id="ws1-8a" data-save="ws1-8a" autocomplete="off"><label for="ws1-8b">Rebuilt</label><input type="text" id="ws1-8b" data-save="ws1-8b" autocomplete="off"></div>
+        <div class="ans"><label for="ws1-8c">Lossless or lossy, and why</label><input type="text" id="ws1-8c" data-save="ws1-8c" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">9.</span>Choose lossless or lossy compression for each file, and explain why: the source code of the Reminder App, and a small preview photo on a website.</p>
+        <label class="tlabel" for="ws1-9a">Source code</label>
+        <textarea id="ws1-9a" rows="3" data-save="ws1-9a" aria-label="Problem 9, source code"></textarea>
+        <label class="tlabel" for="ws1-9b">Preview photo</label>
+        <textarea id="ws1-9b" rows="3" data-save="ws1-9b" aria-label="Problem 9, preview photo"></textarea>
+      </div>
+
+      <h3>E &middot; Intellectual Property</h3>
+      <div class="q">
+        <p><span class="num">10.</span>A student finds a better arrow image online and wants to publish it in an app. Is the fact that anyone can view the image online enough permission to use it? What should the student do?</p>
+        <textarea rows="5" data-lines="5" data-save="ws1-10" aria-label="Answer to problem 10"></textarea>
+      </div>
+      </div>
+    </div>
+
+    <div class="ws-page" data-practice-source="day-1-digital-information.html" data-practice-key="resonance:17:0">
+      <h3>F &middot; Independent Practice</h3>
+      <div class="q mcq-q" data-q="11"><p><span class="num">11.</span>Each of 40 students needs a different binary ID number. What is the fewest number of bits that can give every student a different pattern?</p><ul class="mcq" data-opts="5|6|7|40"></ul></div>
+      <div class="q mcq-q" data-q="12"><p><span class="num">12.</span>An unsigned 8-bit counter holds 255. The program adds 1, and the computer keeps only 8 bits, so the counter now shows 0. What is this called?</p><ul class="mcq" data-opts="Rounding error|Lossy compression|Lossless compression|Overflow error"></ul></div>
+      <div class="q mcq-q" data-q="13"><p><span class="num">13.</span>What is the binary number <span class="bits">11001</span> in decimal?</p><ul class="mcq" data-opts="25|19|21|41"></ul></div>
+      <div class="q mcq-q" data-q="14"><p><span class="num">14.</span>A 10 by 10 image uses 8 bits for each pixel. How many bits does it take to store the pixels, not counting metadata?</p><ul class="mcq" data-opts="100|160|800|1,000"></ul></div>
+      <div class="q mcq-q" data-q="15"><p><span class="num">15.</span>Using run-length encoding, <code>AAAABBCCCC</code> is encoded as <code>4A2B4C</code>. How is <code>WWWWWWBBBW</code> encoded?</p><ul class="mcq" data-opts="6W3B|6W3B1W|7W3B|6W4B"></ul></div>
+      <div class="q mcq-q" data-q="16"><p><span class="num">16.</span>Which file should be compressed with a lossless method?</p><ul class="mcq" data-opts="A song streamed to a phone|A thumbnail photo in a search result|A spreadsheet of student grades|A video clip posted to social media"></ul></div>
+      <div class="q mcq-q" data-q="17"><p><span class="num">17.</span>A student wants to use a photo from a stock photo site, such as Shutterstock, in an app. On the site, the photo is shown with a watermark across it. What does the student need before using the photo?</p><ul class="mcq" data-opts="Nothing, because anyone can view the photo online|Nothing, as long as the watermark is left in the image|Nothing, as long as the watermark is cropped out|A license for the photo, usually by buying it, and to follow the license terms"></ul></div>
+      <div class="q mcq-q" data-q="18"><p><span class="num">18.</span>A file contains the bits <span class="bits">01000010</span>. What do these bits represent?</p><ul class="mcq" data-opts="It depends on how a program reads them: the number 66, the letter B, or something else|Only the number 66|Only the letter B|Nothing, because 8 bits are too few to mean anything"></ul></div>
+    </div>
+  </section>
+
+  <section class="ws" data-ws="ws2" aria-labelledby="ws2-title">
+    <h2 id="ws2-title">Day 2 Worksheet: The Internet</h2>
+    <div class="name-row"><label for="ws2-name">Name</label><input type="text" id="ws2-name" data-save="name" autocomplete="off"></div>
+    <p class="intro">Record your work here as the Day 2 review reaches each problem. Section F is independent practice: answer it on your own, without a partner.</p>
+
+    <div class="ws-split">
+      <div class="ws-col">
+      <h3>A &middot; Addresses</h3>
+      <div class="q">
+        <p><span class="num">1.</span>The server needs to send the RemindME code to your phone and not to any other device on the network. Why does every device on a network need its own address?</p>
+        <textarea rows="4" data-lines="4" data-save="ws2-1" aria-label="Answer to problem 1"></textarea>
+      </div>
+
+      <h3>B &middot; Routes and Redundancy</h3>
+      <div class="q">
+        <p>Use this network for problems 2 to 4. C is the phone, S is the server, and A, B, and D are routers.</p>
+        <div class="netwrap"><svg class="netsvg" viewBox="10 20 880 360" role="img" aria-label="A network: C connects only to A. A connects to B and D. B and D connect to each other and to S."><line x1="90" y1="200" x2="300" y2="200"/><line x1="300" y1="200" x2="540" y2="80"/><line x1="300" y1="200" x2="540" y2="320"/><line x1="540" y1="80" x2="540" y2="320"/><line x1="540" y1="80" x2="800" y2="200"/><line x1="540" y1="320" x2="800" y2="200"/><circle class="end" cx="90" cy="200" r="44"/><text x="90" y="200">C</text><circle class="" cx="300" cy="200" r="44"/><text x="300" y="200">A</text><circle class="" cx="540" cy="80" r="44"/><text x="540" y="80">B</text><circle class="" cx="540" cy="320" r="44"/><text x="540" y="320">D</text><circle class="end" cx="800" cy="200" r="44"/><text x="800" y="200">S</text></svg></div>
+      </div>
+      <div class="q">
+        <p><span class="num">2.</span>Trace two different routes a message could take from C to S. Write each route as a list of devices.</p>
+        <div class="ans"><label for="ws2-2a">Route 1</label><input type="text" id="ws2-2a" data-save="ws2-2a" autocomplete="off"><label for="ws2-2b">Route 2</label><input type="text" id="ws2-2b" data-save="ws2-2b" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">3.</span>The A&ndash;B link breaks. Can C still reach S? Then answer again for a different break: the C&ndash;A link breaks instead. Explain each answer.</p>
+        <div class="ans"><label for="ws2-3a">A&ndash;B breaks</label><input type="text" id="ws2-3a" data-save="ws2-3a" autocomplete="off"></div>
+        <div class="ans"><label for="ws2-3b">C&ndash;A breaks</label><input type="text" id="ws2-3b" data-save="ws2-3b" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">4.</span>One link is down. A test message from A to B takes the path A, D, B, and a test message from C to S takes the path C, A, D, S. Each message takes the shortest working path. Which link is down, and how do you know?</p>
+        <textarea rows="5" data-lines="5" data-save="ws2-4" aria-label="Answer to problem 4"></textarea>
+      </div>
+
+      <h3>C &middot; Packets</h3>
+      <div class="q">
+        <p><span class="num">5.</span>A message was split into numbered packets. They arrive in the order <code>3:NET</code>, <code>1:IN</code>, <code>2:TER</code>. What was the original message, and how did the receiver rebuild it?</p>
+        <div class="ans"><label for="ws2-5a">Message</label><input type="text" id="ws2-5a" data-save="ws2-5a" autocomplete="off"></div>
+        <div class="ans"><label for="ws2-5b">How</label><input type="text" id="ws2-5b" data-save="ws2-5b" autocomplete="off"></div>
+      </div>
+      <div class="q">
+        <p><span class="num">6.</span>The same message is sent again, but only packets 1 and 3 arrive. Does the receiver have the complete message, and how can it tell? What happens next if the protocol is UDP? What if it is TCP?</p>
+        <div class="ans"><label for="ws2-6a">Complete?</label><input type="text" id="ws2-6a" data-save="ws2-6a" autocomplete="off"></div>
+        <div class="ans"><label for="ws2-6b">UDP</label><input type="text" id="ws2-6b" data-save="ws2-6b" autocomplete="off"></div>
+        <div class="ans"><label for="ws2-6c">TCP</label><input type="text" id="ws2-6c" data-save="ws2-6c" autocomplete="off"></div>
+      </div>
+
+      </div>
+      <div class="ws-col">
+      <h3>D &middot; DNS and HTTP</h3>
+      <div class="q">
+        <p><span class="num">7.</span>You type a web address into a browser for the first time. Number these steps from 1 to 4 in the order they happen.</p>
+        <ul class="order-list">
+          <li><input type="text" data-save="ws2-7a" aria-label="Order of: the HTTP response arrives" maxlength="1" autocomplete="off">The HTTP response arrives</li>
+          <li><input type="text" data-save="ws2-7b" aria-label="Order of: the computer asks DNS for the IP address" maxlength="1" autocomplete="off">The computer asks DNS for the IP address</li>
+          <li><input type="text" data-save="ws2-7c" aria-label="Order of: the page is displayed" maxlength="1" autocomplete="off">The page is displayed</li>
+          <li><input type="text" data-save="ws2-7d" aria-label="Order of: the browser sends an HTTP GET request" maxlength="1" autocomplete="off">The browser sends an HTTP GET request</li>
+        </ul>
+      </div>
+      <div class="q">
+        <p><span class="num">8.</span>A student knows the domain name <code>code.org</code>, but their computer needs the server&rsquo;s IP address. Which system helps, DNS or HTTP? What does the other one do?</p>
+        <div class="ans"><label for="ws2-8a">Helps</label><input type="text" id="ws2-8a" data-save="ws2-8a" autocomplete="off"></div>
+        <div class="ans"><label for="ws2-8b">The other one</label><input type="text" id="ws2-8b" data-save="ws2-8b" autocomplete="off"></div>
+      </div>
+
+      <h3>E &middot; The Digital Divide</h3>
+      <div class="q">
+        <p><span class="num">9.</span>Two communities have very different access to the Internet. In one, most homes have fast, affordable connections. In the other, many homes have a slow connection or none at all. Describe one consequence of this difference, and explain how the difference in access causes it.</p>
+        <textarea rows="7" data-lines="7" data-save="ws2-9" aria-label="Answer to problem 9"></textarea>
+      </div>
+
+      </div>
+    </div>
+
+    <div class="ws-page" data-practice-source="day-2-the-internet.html" data-practice-key="resonance:18:0">
+      <h3>F &middot; Independent Practice</h3>
+      <div class="q mcq-q" data-q="10"><p><span class="num">10.</span>What is the main purpose of an IP address?</p><ul class="mcq" data-opts="To store a website&#x27;s files|To encrypt messages so no one else can read them|To identify a device so messages can be delivered to it|To give a website a name that is easy to remember"></ul></div>
+      <div class="q mcq-q" data-q="11"><p><span class="num">11.</span>A network has these links: P to R1, P to R2, R1 to R3, R2 to R3, R3 to R4, R4 to Q, R4 to R5, and R5 to Q. Which single broken link would stop every message from P to Q?</p><div class="netwrap"><svg class="netsvg" viewBox="10 20 880 360" role="img" aria-label="A network: P connects to R1 and R2. R1 and R2 both connect to R3. R3 connects to R4 by a single link. R4 connects to Q and to R5, and R5 also connects to Q."><line x1="70" y1="200" x2="240" y2="80"/><line x1="70" y1="200" x2="240" y2="320"/><line x1="240" y1="80" x2="410" y2="200"/><line x1="240" y1="320" x2="410" y2="200"/><line x1="410" y1="200" x2="590" y2="200"/><line x1="590" y1="200" x2="820" y2="140"/><line x1="590" y1="200" x2="720" y2="320"/><line x1="720" y1="320" x2="820" y2="140"/><circle class="end" cx="70" cy="200" r="44"/><text x="70" y="200">P</text><circle class="" cx="240" cy="80" r="44"/><text x="240" y="80">R1</text><circle class="" cx="240" cy="320" r="44"/><text x="240" y="320">R2</text><circle class="" cx="410" cy="200" r="44"/><text x="410" y="200">R3</text><circle class="" cx="590" cy="200" r="44"/><text x="590" y="200">R4</text><circle class="" cx="720" cy="320" r="44"/><text x="720" y="320">R5</text><circle class="end" cx="820" cy="140" r="44"/><text x="820" y="140">Q</text></svg></div><ul class="mcq" data-opts="P to R1|R3 to R4|R4 to Q|R2 to R3"></ul></div>
+      <div class="q mcq-q" data-q="12"><p><span class="num">12.</span>A message is split into numbered packets. They arrive as 3:<code>ERS</code>, 1:<code>ROU</code>, 2:<code>T</code>. What was the original message?</p><ul class="mcq" data-opts="ROUTERS|ERSROUT|TROUERS|The message cannot be rebuilt, because the packets arrived out of order"></ul></div>
+      <div class="q mcq-q" data-q="13"><p><span class="num">13.</span>A message is sent with TCP, and one of its packets never arrives. What happens?</p><ul class="mcq" data-opts="The receiver shows the message with that part missing|A router rebuilds the missing packet from the other packets|The whole Internet connection resets|The receiver notices the missing number and asks the sender to resend that packet"></ul></div>
+      <div class="q mcq-q" data-q="14"><p><span class="num">14.</span>Which statement about DNS is true?</p><ul class="mcq" data-opts="DNS sends the content of a web page to the browser|DNS translates a domain name into the IP address of a server|DNS decides which route each packet takes|DNS compresses web pages so they load faster"></ul></div>
+      <div class="q mcq-q" data-q="15"><p><span class="num">15.</span>You type the address of a website you have never visited. What happens first?</p><ul class="mcq" data-opts="The server sends the web page|The browser sends an HTTP request to the server|The browser displays the page|The computer asks DNS for the IP address of the server"></ul></div>
+      <div class="q mcq-q" data-q="16"><p><span class="num">16.</span>Which statement about the Internet and the World Wide Web is true?</p><ul class="mcq" data-opts="They are two names for the same thing|The Internet is one service that runs on the Web|The Web is one service that runs on the Internet, along with others such as email|The Web can be used without the Internet"></ul></div>
+      <div class="q mcq-q" data-q="17"><p><span class="num">17.</span>Why does adding a second route between two routers make a network more fault tolerant?</p><ul class="mcq" data-opts="If one route breaks, messages can still travel on the other route|Messages travel twice as fast on two routes|Every packet is guaranteed to arrive|Broken links repair themselves"></ul></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var KEY = 'csp-s1-review-tracker';
+  var LEVELS = ['I got this', 'With help', 'Not yet'];
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  function store() {
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* private mode: keep working without saving */ }
+  }
+
+  // Rating cells: one radio per level for every skill row.
+  document.querySelectorAll('tr[data-skill]').forEach(function (row) {
+    var id = row.dataset.skill;
+    var name = row.querySelector('.skill').firstChild.textContent.trim();
+    LEVELS.forEach(function (level) {
+      var td = document.createElement('td');
+      td.className = 'mark';
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'skill-' + id;
+      input.value = level;
+      input.setAttribute('aria-label', name + ': ' + level);
+      input.checked = saved['skill-' + id] === level;
+      td.appendChild(input);
+      row.appendChild(td);
+    });
+  });
+
+  // Reflection rows: a corrected mistake and a practice task for each day.
+  document.querySelectorAll('tr.reflect').forEach(function (row) {
+    var day = row.dataset.day;
+    var td = document.createElement('td');
+    td.colSpan = 4;
+    td.innerHTML =
+      '<div class="reflect-grid">' +
+      '<label>Day ' + day + ': one mistake I corrected<input type="text" data-save="mistake-' + day + '" autocomplete="off"></label>' +
+      '<label>Day ' + day + ': one thing I will practice<input type="text" data-save="practice-' + day + '" autocomplete="off"></label>' +
+      '</div>';
+    row.appendChild(td);
+  });
+
+  // Worksheet multiple-choice questions: options come from data-opts, lettered A to D.
+  document.querySelectorAll('.mcq-q').forEach(function (q) {
+    var list = q.querySelector('.mcq');
+    list.dataset.opts.split('|').forEach(function (text, i) {
+      var key = 'ABCD'.charAt(i);
+      var li = document.createElement('li');
+      var label = document.createElement('label');
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = (q.closest('.ws').dataset.ws || 'ws1') + '-' + q.dataset.q;
+      input.value = key;
+      var k = document.createElement('span');
+      k.className = 'k';
+      k.textContent = key + '.';
+      var t = document.createElement('span');
+      t.textContent = text;
+      label.appendChild(input);
+      label.appendChild(k);
+      label.appendChild(t);
+      li.appendChild(label);
+      list.appendChild(li);
+    });
+  });
+
+  // Worksheet pixel grids: click a cell to shade it; saved as a string of 0s and 1s.
+  document.querySelectorAll('[data-save-grid]').forEach(function (grid) {
+    var key = grid.dataset.saveGrid;
+    var bits = (saved[key] || '0000000000000000').split('');
+    bits.forEach(function (bit, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Row ' + (Math.floor(i / 4) + 1) + ', pixel ' + (i % 4 + 1));
+      b.setAttribute('aria-pressed', bit === '1');
+      if (bit === '1') b.className = 'k';
+      b.addEventListener('click', function () {
+        var on = b.classList.toggle('k');
+        b.setAttribute('aria-pressed', on);
+        saved[key] = Array.prototype.map.call(grid.children, function (c) { return c.classList.contains('k') ? '1' : '0'; }).join('');
+        store();
+      });
+      grid.appendChild(b);
+    });
+  });
+
+  document.querySelectorAll('input[type="radio"]').forEach(function (r) {
+    if (saved[r.name] === r.value) r.checked = true;
+  });
+
+  // Text fields; fields that share a key (the two Name boxes) stay in step.
+  var fields = document.querySelectorAll('input[data-save], textarea[data-save]');
+  fields.forEach(function (field) {
+    field.value = saved[field.dataset.save] || '';
+    field.addEventListener('input', function () {
+      saved[field.dataset.save] = field.value;
+      store();
+      fields.forEach(function (other) { if (other !== field && other.dataset.save === field.dataset.save) other.value = field.value; });
+    });
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.type === 'radio') { saved[e.target.name] = e.target.value; store(); }
+  });
+
+
+  // Print selector: Everything, the tracker only, or one day's worksheet.
+  // Applied on beforeprint, so the browser's own Print command follows it too.
+  var pick = document.getElementById('print-what');
+  document.querySelectorAll('section.ws').forEach(function (ws) {
+    var opt = document.createElement('option');
+    opt.value = ws.dataset.ws;
+    opt.textContent = ws.querySelector('h2').textContent.split(':')[0] + ' only';
+    pick.appendChild(opt);
+  });
+  window.addEventListener('beforeprint', function () {
+    var what = pick.value;
+    if (what === 'all') return;
+    document.querySelector('.tracker-part').classList.toggle('print-skip', what !== 'tracker');
+    document.querySelectorAll('section.ws').forEach(function (ws) { ws.classList.toggle('print-skip', ws.dataset.ws !== what); });
+  });
+  window.addEventListener('afterprint', function () {
+    document.querySelectorAll('.print-skip').forEach(function (el) { el.classList.remove('print-skip'); });
+  });
+  document.getElementById('print-btn').addEventListener('click', function () { window.print(); });
+  document.getElementById('clear-btn').addEventListener('click', function () {
+    if (!confirm('Clear every mark, note, and answer on the tracker and the worksheet?')) return;
+    saved = {};
+    store();
+    document.querySelectorAll('input[type="radio"]').forEach(function (r) { r.checked = false; });
+    document.querySelectorAll('input[data-save], textarea[data-save]').forEach(function (i) { i.value = ''; });
+    document.querySelectorAll('[data-save-grid] button').forEach(function (b) { b.classList.remove('k'); b.setAttribute('aria-pressed', false); });
+  });
+})();
+</script>
+</body>
+</html>
