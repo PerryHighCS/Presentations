@@ -91,7 +91,8 @@ function worksheetQuestions(body) {
 }
 
 function deckQuestions(deckHtml, key) {
-  const sections = deckHtml.match(/<section\b[^>]*>/g) || [];
+  // Quoted attribute values may contain '>' (an activity question about a > 5).
+  const sections = deckHtml.match(/<section\b(?:[^>"']|"[^"]*"|'[^']*')*>/g) || [];
   const tag = sections.find((s) => attr(s, 'data-activity-instance-key') === key);
   if (!tag) return null;
   const raw = attr(tag, 'data-activity-options');

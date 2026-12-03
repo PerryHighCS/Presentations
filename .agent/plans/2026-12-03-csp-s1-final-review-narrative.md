@@ -225,7 +225,12 @@ updates because one function does it the same way every time.
 Units 3 to 6 taught functions with parameters (3.12, 4.9, 4.11) but not return values, so the
 review does not introduce them. The PROCEDURE slide's notes say so. The troubleshooting moment
 is the "Find the Wrong Condition" widget (four suspect conditions, four tests). The Day 4
-worksheet in the review tracker is still to be built; slide 22 already points to its Section F. Reuse the REPEAT UNTIL trace cut from the Day 3 worksheet: `count ← 0`, `REPEAT UNTIL (count ≥ 10) { count ← count + 3 }`, `DISPLAY(count)` (displays 12), then "if the first line were `count ← 12`, how many times would the body run?" (zero).
+worksheet is built in the review tracker (2026-12-03). Sections A to E record the slides' own
+problems (the arrow condition, the three Boolean expressions, the greenhouse boundary, the MOD
+expression, the REPEAT UNTIL trace, Loops A and B, the score chain, separate ifs against a chain,
+the addPoints trace, PROCEDURE double, and the tester's report with the class app's result).
+Section F copies `resonance:22:0` in two columns, because its code questions are too long for one.
+The Day 3 worksheet was rewritten the same day to match its slides too.
 
 ---
 

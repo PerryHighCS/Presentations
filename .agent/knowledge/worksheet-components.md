@@ -133,6 +133,13 @@ line in a `<span>` for line numbers. Use literal `←` and `≥`, not entities.
 One column per variable, `data-rows` boxes each, saved as `key-<var>-<row>` (rows count from 0). Give a column one
 box per assignment to that variable.
 
+### Side column beside code
+
+`<div class="trace-row"><pre class="code">...</pre><div class="trace-side"> answers and/or a memory table </div></div>`.
+Stacks `.ans` rows (or a memory table with its answer row under it) to the right of the code
+instead of below it, which saves a row when a page is tight. With a memory table inside, the
+column keeps the table's width; with answers only, it takes the rest of the row.
+
 ### Pixel grid (JS: `pixel-grid`)
 
 `<div class="pixel-grid" data-save-grid="key" data-size="4x4"></div>`.

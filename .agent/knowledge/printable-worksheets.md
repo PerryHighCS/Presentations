@@ -23,6 +23,15 @@ in `worksheet-components.md`; start a new page from `.agent/templates/worksheet-
 - Keep page-only pieces (an ASCII table, a diagram) in a `<style>` after the two stylesheet
   links. If a second page needs the same piece, move it into the library as a component.
 
+## What each section holds
+
+Sections A to E record the deck's in-class problems as the slides give them: the same code, the
+same numbers, and the same questions (teacher decision, 2026-12-03). The worksheet intro says
+"Record your work here as the review reaches each problem," and a student who missed class can
+work the slides and check each answer against the reveals. Do not swap in new values. When a
+page is too full, drop a follow-up question or trim wording rather than change a problem.
+Section F is the deck's independent practice, copied exactly and checked in CI.
+
 ## Two columns, split by hand
 
 Sections A to E go in a two-column grid, and you choose which sections go in which column:
@@ -64,6 +73,9 @@ split, which always starts a new printed page:
   and adds `code-q` to the question's classes, so the code sits on the left and the options
   stack on the right. That keeps a page of code questions to one sheet. Write `←` and `≥` as
   characters, not `&larr;` or `&ge;`: the check's entity decoder knows only common entities.
+- When the code questions are too long for one page even with `code-q` (Day 4), put a
+  `.ws-split` with two `.ws-col`s inside the `.ws-page` and drop `code-q`, so each question's
+  options sit under its code. Fill the left column first so the questions still read in order.
 - Keep the questions and options in the same order as the deck's activity JSON. Paper may
   format differently (`<code>` where the activity has backticks, an inline SVG where it has a
   thumbnail image), but the words must match.
