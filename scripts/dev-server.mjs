@@ -5,6 +5,7 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 
 import { buildIndexPages, defaultTitleForFile, isDocumentFile, permalinkHashForFile } from './site-indexes.mjs';
+import { absolutizeActivityUrls } from './activity-urls.mjs';
 import { markdownSourceFor, renderDocumentFile } from './markdown-pages.mjs';
 import { loadManifest, redirectHtml, toRedirectTarget } from './permalink-utils.mjs';
 import { completedProjectsForFile, loadProjects } from './project-utils.mjs';
@@ -436,7 +437,14 @@ async function main() {
       const ext = finalExt;
 
       if (ext === '.html') {
-        const content = await fsPromises.readFile(finalSourcePath, 'utf8');
+        // Relative image paths in activity options become absolute URLs on this
+        // server, so embedded activities (served from another origin) can load them.
+        const devBase = `http://${req.headers.host || `${host}:${port}`}/`;
+        const content = absolutizeActivityUrls(
+          await fsPromises.readFile(finalSourcePath, 'utf8'),
+          new URL(pathname.replace(/^\/+/, ''), devBase).href,
+          devBase,
+        );
         res.writeHead(200, {
           'cache-control': 'no-store',
           'content-type': 'text/html; charset=utf-8',

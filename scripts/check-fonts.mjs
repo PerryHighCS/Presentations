@@ -333,7 +333,7 @@ async function checkDeck(deck) {
 }
 
 async function selectDecks(args) {
-  const decks = await collectDeckFiles(rootDir);
+  const decks = await collectDeckFiles(rootDir, { includeDocuments: true });
   if (!args.length) {
     return decks;
   }

@@ -1,0 +1,88 @@
+# Printable Worksheets and Trackers
+
+Read this when you add or change a fillable, printable HTML document page: a review tracker,
+a day's worksheet, or a handout that copies questions from a deck. The working example is
+`Decks/CSP/First Semester Review/review-tracker.html` (a one-page tracker plus a worksheet for
+each review day).
+
+## Page structure
+
+- Mark the page as a document: `<meta name="syncdeck-doc-type" content="document" />`.
+- Wrap the tracker part in `<div class="tracker-part">` and each worksheet in
+  `<section class="ws" data-ws="ws1">` (`ws2`, `ws3`, ... for later days). The `data-ws` value
+  prefixes radio-button names and saved keys, so each day's answers stay separate.
+- Every field that should survive a reload gets a unique `data-save` key. Fields that share a
+  key (such as the name boxes) stay in sync.
+
+## Two columns, split by hand
+
+Sections A to E go in a two-column grid, and you choose which sections go in which column:
+
+```html
+<div class="ws-split">
+  <div class="ws-col"> A, B, C </div>
+  <div class="ws-col"> D, E </div>
+</div>
+```
+
+Do not use CSS `columns` for this. Balanced columns split a question across the gap, and
+`column-fill: auto` needs a fixed height that prints blank pages as soon as content changes.
+With a hand split, the left column fills first, a question never breaks across columns, and if
+a column grows too long the page simply continues onto the next sheet.
+
+To rebalance, move a whole section `<h3>` and its questions from one `.ws-col` to the other.
+
+## Independent practice on its own page
+
+Section F (the deck's independent practice questions) goes in a single-column block after the
+split, which always starts a new printed page:
+
+```html
+<div class="ws-page" data-practice-source="day-2-the-internet.html"
+     data-practice-key="resonance:18:0">
+  <h3>F &middot; Independent Practice</h3>
+  <div class="q mcq-q" data-q="10"><p><span class="num">10.</span>Question text</p>
+    <ul class="mcq" data-opts="Option A|Option B|Option C|Option D"></ul></div>
+  ...
+</div>
+```
+
+- `data-practice-source` is the deck, relative to the worksheet, and `data-practice-key` is the
+  practice activity's `data-activity-instance-key`.
+- The page script turns each `data-opts` list into lettered radio buttons. Write `'` as
+  `&#x27;` inside `data-opts`, and `|` separates options.
+- Keep the questions and options in the same order as the deck's activity JSON. Paper may
+  format differently (`<code>` where the activity has backticks, an inline SVG where it has a
+  thumbnail image), but the words must match.
+- `node scripts/check-worksheet-sync.mjs` (run in CI) fails if the count, the text, or the
+  options differ. When you change a practice question in a deck, change the worksheet too; the
+  check tells you exactly which question drifted. If the activity's instance key changes
+  (after `validate-deck.py --renumber`), update `data-practice-key`.
+
+## Writing space
+
+Long answers use a `<textarea>` with ruled lines. Give it `data-lines="N"` (3 by default; the
+print CSS defines 4, 5, and 7) for the number of printed lines. To label a box, put a
+`<label class="tlabel">` above it. Short answers use `.ans` rows with inline labels.
+
+The lines are a sized `linear-gradient` repeated down the box. Chrome prints
+`repeating-linear-gradient` unevenly, and a line drawn at the very bottom of each band leaks a
+faint sliver at the top of the box, so each line sits slightly above the band's bottom edge.
+
+## Print selector
+
+The `#print-what` menu in the top bar chooses what Print sends to paper: everything, the tracker
+only, or one day's worksheet. The script adds a "Day N Worksheet only" choice for each
+`section.ws` from its `<h2>`, so a new day needs no script change.
+
+## Checking the printout
+
+```sh
+python3 .agent/tools/print_check.py "Decks/CSP/First Semester Review/review-tracker.html" --out /tmp/print
+```
+
+It prints every selector choice to a Letter PDF and reports the page count (the tracker should
+be 1 page and each worksheet 2: Sections A to E, then F) and anything past the right edge.
+`--out` saves each page as a PNG; add `--dpi 200` to see fine detail such as ruled lines. Look
+at the pages after every change: the check counts pages, but it cannot tell whether they read
+well.

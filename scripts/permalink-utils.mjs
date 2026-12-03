@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { isDocumentHtml } from './markdown-pages.mjs';
 
 export const manifestRelativePath = 'config/permalinks.json';
 
@@ -108,7 +109,11 @@ export function redirectHtml(target) {
 `;
 }
 
-export async function collectDeckFiles(rootDir) {
+// Every slide deck under Decks/. A hand-written HTML page that carries the
+// `syncdeck-doc-type` document meta tag (a printable tracker, a handout) is a
+// document, not a deck: it gets no permalink or project tags, so it is left
+// out unless `includeDocuments` is set (the font check still scans it).
+export async function collectDeckFiles(rootDir, { includeDocuments = false } = {}) {
   const decksRoot = path.join(rootDir, 'Decks');
   const results = [];
 
@@ -126,10 +131,11 @@ export async function collectDeckFiles(rootDir) {
         rel.toLowerCase().endsWith('.html') &&
         path.posix.basename(rel) !== 'index.html'
       ) {
-        results.push({
-          publicPath: rel,
-          absolutePath: path.join(decksRoot, rel),
-        });
+        const absolutePath = path.join(decksRoot, rel);
+        if (!includeDocuments && isDocumentHtml(await fs.readFile(absolutePath, 'utf8'))) {
+          continue;
+        }
+        results.push({ publicPath: rel, absolutePath });
       }
     }
   }

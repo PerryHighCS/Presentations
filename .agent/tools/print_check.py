@@ -1,0 +1,131 @@
+"""Check how a printable document page (a tracker or worksheet) prints.
+
+Usage:
+  python .agent/tools/print_check.py <page> [--port N] [--ws-pages N] [--out DIR]
+
+<page> is a repo path (Decks/CSP/.../review-tracker.html) or a site path,
+served by `npm run dev`. The page is printed to Letter PDF the same way
+Chrome's Print does it. If it has a `#print-what` selector (the review
+tracker does), every choice is printed separately:
+
+  PAGES     the page count for each choice. The tracker should be 1 page and
+            each day's worksheet `--ws-pages` pages (default 2: Sections A to
+            E, then Section F on its own page). "Everything" should be the
+            sum. A worksheet whose columns grow too long spills onto an extra
+            page, which shows up here.
+  OVERFLOW  an element that reaches past the right edge of the printable
+            width, where the printer would cut it off.
+
+With --out, each printed page is also saved as a PNG (needs pdftoppm from
+poppler-utils), so you can look at the layout. Always look: this check counts
+pages, it cannot tell whether the page reads well.
+"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from deck_page import deck_url  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+# Letter, 0.4in margins (the tracker's @page rule), at 96 CSS px per inch.
+PRINT_WIDTH_PX = round((8.5 - 0.8) * 96)
+
+OVERFLOW_JS = r"""
+(limit) => {
+  const out = [];
+  for (const el of document.querySelectorAll('main *')) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (r.right > limit + 1) {
+      const text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50);
+      out.push(`${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ')[0] : ''} "${text}" right edge ${Math.round(r.right)}px > ${limit}px`);
+    }
+  }
+  return out.slice(0, 10);
+}
+"""
+
+
+def pdf_pages(path):
+    with open(path, 'rb') as f:
+        data = f.read()
+    # Count page objects; avoids depending on pdfinfo being installed.
+    return data.count(b'/Type /Page') - data.count(b'/Type /Pages')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('page')
+    ap.add_argument('--port', type=int, default=4173)
+    ap.add_argument('--ws-pages', type=int, default=2, help='expected printed pages per worksheet')
+    ap.add_argument('--out', help='save each printed page as a PNG in this folder')
+    ap.add_argument('--dpi', type=int, default=70, help='PNG resolution for --out (raise it to inspect fine lines)')
+    args = ap.parse_args()
+
+    problems = 0
+    tmp = tempfile.mkdtemp()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={'width': PRINT_WIDTH_PX, 'height': 1000})
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(deck_url(args.page, args.port))
+        page.wait_for_timeout(800)
+
+        choices = page.evaluate(
+            "() => { const s = document.getElementById('print-what');"
+            " return s ? [...s.options].map(o => [o.value, o.textContent.trim()]) : [['all', 'Everything']]; }"
+        )
+        expected = {'tracker': 1}
+        worksheets = [v for v, _ in choices if v not in ('all', 'tracker')]
+        for v in worksheets:
+            expected[v] = args.ws_pages
+        if len(choices) > 1:
+            expected['all'] = sum(expected.values())
+
+        for value, label in choices:
+            page.evaluate(
+                "(v) => { const s = document.getElementById('print-what'); if (s) s.value = v;"
+                " window.dispatchEvent(new Event('beforeprint')); }",
+                value,
+            )
+            page.emulate_media(media='print')
+            overflow = page.evaluate(OVERFLOW_JS, PRINT_WIDTH_PX)
+            pdf = os.path.join(tmp, f'{value}.pdf')
+            page.pdf(path=pdf, format='Letter', print_background=True)
+            page.emulate_media(media='screen')
+            page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
+
+            pages = pdf_pages(pdf)
+            want = expected.get(value)
+            status = 'ok' if want is None or pages == want else 'FAIL'
+            if status == 'FAIL':
+                problems += 1
+            print(f'{label}: {pages} page(s)' + (f' (expected {want})' if want is not None else '') + ('' if status == 'ok' else '  PAGES FAIL'))
+            for line in overflow:
+                problems += 1
+                print(f'  OVERFLOW {line}')
+            if args.out:
+                if not shutil.which('pdftoppm'):
+                    print('  (pdftoppm not found; skipping PNGs)')
+                else:
+                    os.makedirs(args.out, exist_ok=True)
+                    subprocess.run(['pdftoppm', '-png', '-r', str(args.dpi), pdf, os.path.join(args.out, value)], check=True)
+        browser.close()
+
+    if errors:
+        problems += len(errors)
+        for e in errors:
+            print(f'PAGE ERROR {e}')
+    print(f'{problems} problem(s)')
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == '__main__':
+    main()

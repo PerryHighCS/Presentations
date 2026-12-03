@@ -13,6 +13,8 @@ Read these when the work calls for them; they are not needed for every deck.
 | Guide | Read it when |
 |---|---|
 | `.agent/knowledge/html5-activities-index.md` | a deck needs a custom interactive widget (see "Reusable Activity Index" below) |
+| `.agent/knowledge/activity-images.md` | a Resonance or other activity question needs an image, or you are changing how activity paths are rewritten |
+| `.agent/knowledge/printable-worksheets.md` | building or editing a fillable, printable tracker or worksheet, especially one that copies a deck's practice questions |
 | `.agent/knowledge/troubleshooting-activities.md` | planning an activity where students find a hidden fault from evidence |
 | `.agent/knowledge/code-tracing.md` | authoring or editing a `data-fragment-trace` code trace |
 | `.agent/knowledge/readability-fixes.md` | a slide fails `audit.py` or looks wrong in a screenshot |
@@ -87,8 +89,13 @@ Read these when the work calls for them; they are not needed for every deck.
    **Both the slide and the question text must stand on their own.** Students never see the slide
    while the activity runs, so each question's `text` must carry everything needed to answer it.
    Put any picture the question depends on into the question as
-   Markdown with an absolute published URL (`https://perryhighcs.github.io/Presentations/<path
-   without Decks/>`, spaces as `%20`, a small `-thumb` copy), relative paths do not resolve inside the activity. The image loads only after the deck is deployed. The slide itself should still show the prompt clearly for the
+   Markdown with a path relative to the deck, such as `![alt](media/diagram-thumb.png)` (a small
+   `-thumb` copy, spaces as `%20`). The activity renders on another origin, so the dev server and
+   `scripts/stage-site.mjs` rewrite relative Markdown targets inside `data-activity-options` to
+   absolute URLs (`http://localhost:4173/...` locally, the published site on deploy), and the
+   images work in local testing too. `node scripts/check-activity-urls.mjs` (CI) fails on a
+   relative path whose file does not exist. Older decks that use absolute published URLs still
+   work and need no change. Details: `.agent/knowledge/activity-images.md`. The slide itself should still show the prompt clearly for the
    room when not upgraded to the activity.
 11. **Vary the position of the correct answer** in every multiple-choice question (Resonance
    `options` arrays, fallback `.mcq-opts` lists, and any printed answer choices). Never leave the
@@ -151,6 +158,8 @@ including crashing lines, is in `.agent/knowledge/code-tracing.md`.
 - Refresh the browser after edits; no separate staging step is needed for
   normal deck work.
 - Do not kill a running dev server unless requested.
+- The dev server loads its helper modules (`scripts/activity-urls.mjs`, `scripts/markdown-pages.mjs`)
+  when it starts, so restart it after changing them.
 
 ## Documents (Markdown Pages)
 
@@ -171,6 +180,13 @@ Because of that:
   generated listing.
 - The dev server loads the renderer when it starts, so restart it after changing
   `scripts/markdown-pages.mjs`.
+- When Markdown is not expressive enough (a fillable, printable tracker or handout), write a plain
+  HTML page instead and put `<meta name="syncdeck-doc-type" content="document" />` in its `<head>`.
+  The index then lists it under "Documents", and the permalink and project checks skip it (it gets
+  no permalink or project tags), while `check-fonts` still scans it. Example:
+  `Decks/CSP/First Semester Review/review-tracker.html`. For worksheets (hand-split columns,
+  practice questions copied from a deck and checked in CI by `scripts/check-worksheet-sync.mjs`,
+  the print selector, and `print_check.py`), read `.agent/knowledge/printable-worksheets.md`.
 
 ## Agent Tools (Checking Decks in a Browser)
 
@@ -184,6 +200,9 @@ devcontainer; a throwaway virtualenv elsewhere) and usage.
   fragments revealed. Look at the screenshot of every slide you change.
 - `audit.py <deck> [<slide>...]` reports overflow past the canvas, overlapping
   text, and text below the size floors in Key Architecture Notes.
+- `print_check.py <page>` prints a document page (tracker or worksheet) to Letter PDF for
+  each print-selector choice and reports page counts and anything past the right edge; `--out`
+  saves PNGs to look at.
 - `deck_page.py` has shared helpers for one-off checks, such as clicking
   through an interactive widget and confirming nothing moves between states.
 

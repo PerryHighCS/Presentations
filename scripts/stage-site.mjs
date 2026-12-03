@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { absolutizeActivityUrls, pageUrlFor, siteUrl } from './activity-urls.mjs';
 import { isMarkdownPath, markdownToHtmlPath, renderDocumentFile } from './markdown-pages.mjs';
 import { getNormalizedMounts, loadManifestRules, walkMountedFiles } from './site-utils.mjs';
 
@@ -16,7 +17,9 @@ async function main() {
   const mounts = getNormalizedMounts();
   const manifestRules = await loadManifestRules(rootDir, { mode: 'publish' });
 
+  const base = siteUrl();
   let copiedFiles = 0;
+  let rewrittenDecks = 0;
   const documents = [];
   await walkMountedFiles(rootDir, manifestRules, async (file) => {
     if (isMarkdownPath(file.publicRelativePath)) {
@@ -25,7 +28,18 @@ async function main() {
     }
     const destPath = path.join(siteDir, file.publicRelativePath);
     await fs.mkdir(path.dirname(destPath), { recursive: true });
-    await fs.copyFile(file.sourceAbsolutePath, destPath);
+    if (file.publicRelativePath.toLowerCase().endsWith('.html')) {
+      // Activity options may use relative image paths; the activity renders
+      // on another origin, so publish them as absolute site URLs.
+      const html = await fs.readFile(file.sourceAbsolutePath, 'utf8');
+      const published = absolutizeActivityUrls(html, pageUrlFor(file.publicRelativePath, base), base);
+      if (published !== html) {
+        rewrittenDecks += 1;
+      }
+      await fs.writeFile(destPath, published, 'utf8');
+    } else {
+      await fs.copyFile(file.sourceAbsolutePath, destPath);
+    }
     copiedFiles += 1;
   });
 
@@ -57,6 +71,7 @@ async function main() {
   );
 
   console.log(`Staged ${copiedFiles} file(s) into ${path.relative(rootDir, siteDir)}.`);
+  console.log(`Made activity image paths absolute in ${rewrittenDecks} deck(s), against ${base}.`);
   console.log(`Rendered ${documents.length} document page(s) from Markdown.`);
   console.log(`Applied ${totalRules} manifest rule(s) across ${mounts.length} mount(s).`);
 }
