@@ -1,6 +1,6 @@
 # CSP First Semester Final Review: Narrative
 
-Companion to `Decks/CSP/First Semester Review/CSP_First_Semester_Exam_Review_Plan.md`. The plan says *what* each day
+Companion to `Decks/CSP/First Semester Review/CSP_First_Semester_Review_Lesson_Plan.md` (which replaced the earlier review plan). The plan says *what* each day
 covers. This document says *how the days hang together*: the through-line, each day's story arc,
 and the callbacks to the original lessons that let review feel like recognition instead of
 re-teaching.
@@ -225,7 +225,7 @@ updates because one function does it the same way every time.
 Units 3 to 6 taught functions with parameters (3.12, 4.9, 4.11) but not return values, so the
 review does not introduce them. The PROCEDURE slide's notes say so. The troubleshooting moment
 is the "Find the Wrong Condition" widget (four suspect conditions, four tests). The Day 4
-worksheet is built in the review tracker (2026-12-03). Sections A to E record the slides' own
+worksheet is built in the final exam review packet (2026-12-03). Sections A to E record the slides' own
 problems (the arrow condition, the three Boolean expressions, the greenhouse boundary, the MOD
 expression, the REPEAT UNTIL trace, Loops A and B, the score chain, separate ifs against a chain,
 the addPoints trace, PROCEDURE double, and the tester's report with the class app's result).
@@ -266,7 +266,7 @@ For Round 3, `lists-magnet.js` gained a `base` option (and `data-base="1"` on st
 The Outfit Picker bug hunt uses three suspect versions of the next-button code. Suspect B
 (`index > tops.length`) is the cause, and a magnet trace shows it reaching `tops[3]`. The
 cumulative practice is `resonance:19:0`, with ten questions, two per layer, from bits to lists.
-The Day 5 worksheet is built in the review tracker. Sections A to E record the slides' problems:
+The Day 5 worksheet is built in the final exam review packet. Sections A to E record the slides' problems:
 the reminders list, the scores expressions, Rounds 1 and 2, App Lab to AP translations, Round 3,
 the random index ranges, wrap versus stop, getColumn, and the bug hunt. Section F copies
 `resonance:19:0`.

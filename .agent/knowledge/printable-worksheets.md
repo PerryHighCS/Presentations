@@ -2,7 +2,7 @@
 
 Read this when you add or change a fillable, printable HTML document page: a review tracker,
 a day's worksheet, or a handout that copies questions from a deck. The working example is
-`Decks/CSP/First Semester Review/review-tracker.html` (a one-page tracker plus a worksheet for
+`Decks/CSP/First Semester Review/final-exam-review-packet.html` (a one-page tracker plus a worksheet for
 each review day).
 
 ## Page structure
@@ -146,7 +146,7 @@ catcher. If the part before a blank page changes to an even number of pages, rem
 ## Checking the printout
 
 ```sh
-python3 .agent/tools/print_check.py "Decks/CSP/First Semester Review/review-tracker.html" --out /tmp/print
+python3 .agent/tools/print_check.py "Decks/CSP/First Semester Review/final-exam-review-packet.html" --out /tmp/print
 ```
 
 It prints every print-dialog choice to a Letter PDF (Everything two-sided and one-sided, and
@@ -160,7 +160,7 @@ well.
 Check contrast too, after any color or theme change:
 
 ```sh
-python3 .agent/tools/contrast_check.py "Decks/CSP/First Semester Review/review-tracker.html"
+python3 .agent/tools/contrast_check.py "Decks/CSP/First Semester Review/final-exam-review-packet.html"
 ```
 
 It measures every text color against the background it sits on, on screen and in print, and

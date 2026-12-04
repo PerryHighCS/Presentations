@@ -3,7 +3,7 @@
 Usage:
   python .agent/tools/print_check.py <page> [--port N] [--ws-pages N] [--out DIR]
 
-<page> is a repo path (Decks/CSP/.../review-tracker.html) or a site path,
+<page> is a repo path (Decks/CSP/.../final-exam-review-packet.html) or a site path,
 served by `npm run dev`. The page is printed to Letter PDF the same way
 Chrome's Print does it, once for each choice in the library's print dialog:
 Everything two-sided and one-sided, and each part ([data-print]) on its own:

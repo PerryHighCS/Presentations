@@ -197,7 +197,7 @@ Because of that:
   HTML page instead and put `<meta name="syncdeck-doc-type" content="document" />` in its `<head>`.
   The index then lists it under "Documents", and the permalink and project checks skip it (it gets
   no permalink or project tags), while `check-fonts` still scans it. Example:
-  `Decks/CSP/First Semester Review/review-tracker.html`. Build fillable pages on the shared
+  `Decks/CSP/First Semester Review/final-exam-review-packet.html`. Build fillable pages on the shared
   worksheet library (`Decks/shared/worksheet/`, published at `/shared/worksheet/`) with a course
   theme file such as `Decks/CSP/worksheet-theme.css`; start from
   `.agent/templates/worksheet-template.html` and check `.agent/knowledge/worksheet-components.md`
