@@ -446,7 +446,17 @@ The definition of `updateScreen` runs nothing by itself; its body runs each time
 
 This troubleshooting activity uses the Decision Maker app from 4.12. The rule is a fictional app rule, not actual law. Every suspect rejects age 16 with a permit, so the tester's report alone cannot decide; give pairs a minute to confirm that before revealing.
 
-Each copy of the app hides one of four wrong conditions. Pairs choose an age and a permit answer, run one test at a time, and rule out suspects. Strong tests are 17 with a permit for A, 18 with a permit for B, 16 without a permit for C, and 15 with a permit for D, and three well-chosen tests always decide it. Ask a pair that finished quickly which test convicted the suspect, then have them name the fix.
+Each copy of the app hides one of four wrong conditions. Pairs choose an age and a permit answer, run one test at a time, and rule out suspects. The suspects are A `age > 16 && hasPermit`, B `age >= 18 && hasPermit`, C `age >= 16 && !hasPermit`, and D `age < 16 && hasPermit`. Here is what each one says (E is Eligible, N is Not eligible):
+
+| Test | Should say | A | B | C | D |
+| --- | --- | --- | --- | --- | --- |
+| 16, permit | E | N | N | N | N |
+| 17, permit | E | E | N | N | N |
+| 18, permit | E | E | E | N | N |
+| 16, no permit | N | N | N | E | N |
+| 15, permit | N | N | N | N | E |
+
+17 with a permit clears or convicts A, 16 without a permit does the same for C, and 15 with a permit for D. 18 with a permit cannot convict B by itself, because A also says Eligible. Three tests always decide it: if 17 with a permit, 16 without, and 15 with a permit all come back Not eligible, the bug is B. Ask a pair that finished quickly which test convicted the suspect, then have them name the fix.
 
 #### Slides 21 to 24: Wrap-Up
 
