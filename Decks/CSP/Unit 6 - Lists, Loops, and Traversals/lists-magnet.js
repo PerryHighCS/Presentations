@@ -21,7 +21,9 @@
    before the line completes.
 
    Trace fields: code (array of lines), start (first line), steps,
-   sideW (optional narration column width in px, for long lines).
+   sideW (optional narration column width in px, for long lines),
+   base (optional first index label: 1 for AP Pseudocode lists, whose
+   indexes start at 1; list positions in steps stay 0-based).
    Step fields (all optional):
      line   next line to run (persists until changed)
      list   {name: [values]}  the list's full contents after this step;
@@ -36,7 +38,9 @@
      work   narration HTML for this step only
    Values: numbers, strings (shown with quotes), null = undefined.
    Static magnets: <div data-magnet="name" data-values='[...]'>, with
-   optional data-small and data-noname.
+   optional data-small, data-noname, data-nolength (keep the name, hide
+   the length, when the length is a question), data-plain, and
+   data-base="1" (label the cells from 1, for AP Pseudocode).
    ================================================================ */
 
 window.ListMagnet = (function () {
@@ -96,11 +100,12 @@ window.ListMagnet = (function () {
   function magnetHTML(name, vals, opts) {
     opts = opts || {};
     var changed = opts.changed || {};
+    var base = opts.base || 0;  // first index label (1 for AP Pseudocode)
     var read = opts.read || {};
     var html = '<div class="list-block' + (opts.small ? ' mag-sm' : '') + '">';
     if (!opts.noname) {
       html += '<div class="list-head"><span class="list-name">' + esc(name) + '</span>' +
-        '<span class="list-len">length <b>' + vals.length + '</b></span></div>';
+        (opts.nolength ? '' : '<span class="list-len">length <b>' + vals.length + '</b></span>') + '</div>';
     }
     // Magnet mode always draws the 7 cells of the physical magnet. Plain
     // mode draws only the list's real cells, plus a dashed ghost cell for
@@ -126,7 +131,7 @@ window.ListMagnet = (function () {
       if (changed[i]) cls += ' changed';
       if (read[i]) cls += ' read';
       html += '<div class="' + cls + '">' + esc(text) + '</div>' +
-        '<div class="mag-idx' + (inList ? '' : (plain ? ' ghost' : ' out')) + '">' + i + '</div>';
+        '<div class="mag-idx' + (inList ? '' : (plain ? ' ghost' : ' out')) + '">' + (i + base) + '</div>';
     }
     html += '</div></div>';
     return html;
@@ -269,7 +274,7 @@ window.ListMagnet = (function () {
 
     var html = '';
     st.lists.forEach(function (n) {
-      html += magnetHTML(n, st.listVals[n], { changed: st.changed[n], read: toSet(st.read[n]) });
+      html += magnetHTML(n, st.listVals[n], { changed: st.changed[n], read: toSet(st.read[n]), base: data.base });
     });
     st.vars.forEach(function (col) {
       html += '<div class="mem-col"><div class="mem-col-name">' + esc(col.name) + '</div>';
@@ -310,7 +315,9 @@ window.ListMagnet = (function () {
       node.innerHTML = magnetHTML(node.getAttribute('data-magnet'), JSON.parse(node.getAttribute('data-values')), {
         small: node.hasAttribute('data-small'),
         noname: node.hasAttribute('data-noname'),
-        plain: node.hasAttribute('data-plain') ? true : undefined
+        nolength: node.hasAttribute('data-nolength'),
+        plain: node.hasAttribute('data-plain') ? true : undefined,
+        base: Number(node.getAttribute('data-base')) || 0
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-hl]'), function (node) {

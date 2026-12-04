@@ -429,7 +429,7 @@ The tracker is a fillable, printable page beside the decks: [Review Tracker](rev
 
 - [x] Verify exact final exam scope: no Unit 5; AP Pseudocode is on the final.
 - [x] Confirm whether basic loop syntax is assessed: yes, `REPEAT n TIMES` and `REPEAT UNTIL`.
-- [ ] Build five guiding SyncDeck decks using slide-group IDs and revealable solutions.
+- [x] Build five guiding SyncDeck decks using slide-group IDs and revealable solutions.
 - [ ] Build Day 1 encoding worksheet and Day 2 network worksheet with printable diagrams.
 - [ ] Generate Day 3 and Day 4 TraceLift sheets; print a test duplex copy and check flap spacing.
 - [ ] Generate Day 5 list program sheets and seven-cell trace diagrams; prepare physical magnets.

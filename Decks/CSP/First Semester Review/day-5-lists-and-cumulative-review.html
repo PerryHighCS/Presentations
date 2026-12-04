@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="syncdeck-permalink" content="ncy1oc">
+<meta name="syncdeck-projects" content="readability">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Day 5: Lists and Cumulative Review</title>
+
+<link rel="stylesheet" href="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../Unit 6 - Lists, Loops, and Traversals/lists-magnet.css">
+<link rel="stylesheet" href="review.css">
+
+<style>
+/* ============================================================
+   DECK-SPECIFIC STYLES: Review Day 5, Lists and Cumulative Review
+   (shared review styles live in review.css; the trace boards and
+   magnets come from the Unit 6 engine, lists-magnet.js and
+   lists-magnet.css)
+   ============================================================ */
+.title-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 56px;
+  align-items: center;
+  width: 100%;
+}
+.title-grid .title-h1 { font-size: 88px; line-height: 1.02; }
+.title-sub { margin-top: var(--gap); max-width: 640px; }
+
+/* Trace exercise slides: both prompts share one grid cell and swap with
+   visibility, so the header keeps the taller prompt's height and the board
+   below never moves when the check starts. */
+section[data-trace-exercise] .board-head { display: grid; }
+section[data-trace-exercise] .board-head > .board-prompt { grid-row: 3; grid-column: 1; display: block !important; }
+section[data-trace-exercise] .board-head > .during-check { visibility: hidden; }
+section[data-trace-exercise].is-checking .board-head > .before-check { visibility: hidden; }
+section[data-trace-exercise].is-checking .board-head > .during-check { visibility: visible; }
+
+/* Reserve each board's largest size up front, so nothing grows or shifts
+   while stepping. */
+section[data-trace-board] .board { grid-template-rows: minmax(300px, auto) auto; }
+section[data-trace-board] .mem-panel { min-height: 200px; }
+section[data-trace-board] .con-body { min-height: 52px; }
+
+/* Side-by-side code comparisons */
+.code-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg); align-items: start; }
+.code-pair .code-card { margin: 0; }
+/* Slide 13: a list with an arrow above it showing where the next click goes. */
+.cycle { position: relative; width: 452px; padding-top: 64px; margin-bottom: 12px; }
+/* The starting list shows while students predict, then fades out as the answers come in.
+   The CSP theme hides every .fragment with !important, so fade-out needs its own rules. */
+.start-list { position: absolute; top: 20px; left: 50%; width: 452px; transform: translateX(-50%); }
+.reveal .fragment.list-fade-out { opacity: 1 !important; visibility: inherit !important; transition: opacity 0.4s var(--ease) !important; }
+.reveal .fragment.list-fade-out.visible { opacity: 0 !important; visibility: hidden !important; }
+.cycle .arrow { position: absolute; top: 4px; left: 0; width: 452px; height: 60px; }
+.cycle svg { display: block; width: 452px; height: 60px; overflow: visible; }
+.cycle path { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.cycle text { fill: var(--gold); font-family: var(--font-mono); font-size: 22px; text-anchor: middle; }
+.ans-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-lg); margin-top: var(--gap); align-items: start; }
+.code-card { margin: 0; }
+
+/* The reminders list on slide 3: plain cells wide enough for a reminder. */
+.wide-cells .list-block { --cell-w: 400px; }
+
+/* Four ways a list changes (slide 5) */
+.change-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: var(--gap); }
+.change-grid .rule-card code { font-family: var(--font-mono); font-size: 26px; color: var(--text); background: none; padding: 0; }
+
+/* App Lab beside AP Pseudocode (slide 9), from 6.1 */
+.ap-table {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 10px 56px;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  align-items: center;
+  white-space: nowrap;
+}
+.ap-table .hd {
+  font-family: var(--font-body);
+  font-size: 22px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.ap-table .note { font-family: var(--font-body); font-size: 22px; color: var(--text-body); }
+
+/* Bug hunt (slide 14), from the saved 6.2 bug hunt */
+.suspects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.suspect h3 {
+  font-size: 30px;
+  color: var(--amber);
+  margin-bottom: 10px;
+}
+.suspect .code-card pre code { font-size: 24px; line-height: 1.55; }
+.suspect .code-card .code-body { padding: 12px 14px; }
+.symptom {
+  border-left: 4px solid var(--red);
+  background: rgba(255,107,107,0.06);
+  padding: 14px 24px;
+  border-radius: 3px;
+}
+.symptom p { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- SLIDE 01 · TITLE -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="title-grid">
+          <div>
+            <span class="slide-tag">First Semester Review &middot; Day 5</span>
+            <h1 class="title-h1">Lists and Cumulative Review</h1>
+            <p class="title-sub">What has to be true for one tap on the Reminder App to work? The reminders have to <i class="c">live somewhere</i>. Today we find out where, and then we put all five layers together.</p>
+          </div>
+          <svg class="remindme" width="280" height="394" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen showing its last reminder, Study for the CSP final, with the count 3 between the arrows. A finger tap marks the right arrow.">
+            <rect width="320" height="450" fill="#eb5757"/>
+            <rect width="320" height="40" fill="#a53d3d"/>
+            <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+            <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+            <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+            <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+            <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+            <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+            <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+            <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+            <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+            <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+            <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+            <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+            <circle class="rm-tap" cx="282" cy="330" r="15"/>
+          </svg>
+          <ol class="layer-stack" aria-label="The five review layers. Days 1 to 4 are done, and Day 5, Lists, is today.">
+            <li class="layer is-today"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:800px;height:800px;right:-220px;top:-200px;background:radial-gradient(circle,rgba(0,201,177,0.09),transparent 68%);"></div>
+      <div class="glow" style="width:400px;height:400px;left:-100px;bottom:-100px;background:radial-gradient(circle,rgba(255,212,59,0.08),transparent 70%);"></div>
+      <aside class="notes">Review Day 5 of 5. Today covers lists (6.1, 6.2, and 6.4, with no traversals), then a cumulative practice set across all five layers. Each pair needs a whiteboard and a marker. Students draw each list as a row of cells with the indexes underneath, and they redraw the indexes from 1 for the AP Pseudocode round.</aside>
+    </section>
+
+    <!-- SLIDE 02 · WARMUP -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:2:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"How many different values can be represented with 7 bits?","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"7","isCorrect":false},{"id":"q1b","text":"14","isCorrect":false},{"id":"q1c","text":"128","isCorrect":true},{"id":"q1d","text":"127","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"A photo is sent across the Internet in packets. The packets take different routes and arrive out of order. What happens?","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"The receiving computer puts the packets back in order","isCorrect":true},{"id":"q2b","text":"The photo cannot be opened","isCorrect":false},{"id":"q2c","text":"The sender has to send the whole photo again","isCorrect":false},{"id":"q2d","text":"The routers make every packet wait for the same route","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"This line runs when the Reminder App starts. When does the code inside the function run?\n\n```javascript\nonEvent(\"rightButton\", \"click\", function() {\n  index = index + 1;\n});\n```","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"Right away, when the `onEvent` line runs","isCorrect":false},{"id":"q3b","text":"Each time the right button is clicked","isCorrect":true},{"id":"q3c","text":"Only the first time the right button is clicked","isCorrect":false},{"id":"q3d","text":"After every other line of the program has run","isCorrect":false}]},{"id":"q4","type":"multiple-choice","text":"`index` is 0. The user taps the left arrow. What is `index` afterward?\n\n```javascript\nonEvent(\"leftButton\", \"click\", function() {\n  if (index > 0) {\n    index = index - 1;\n  }\n  updateScreen();\n});\n```","order":3,"responseTimeLimitMs":60000,"options":[{"id":"q4a","text":"-1","isCorrect":false},{"id":"q4b","text":"1","isCorrect":false},{"id":"q4c","text":"`undefined`","isCorrect":false},{"id":"q4d","text":"0","isCorrect":true}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Warmup &middot; No Notes</span>
+        <h2 style="margin-bottom:var(--gap);">Bits, Packets, an Event, and a Condition</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>How many different values can be represented with <i class="v">7</i> bits?</p>
+            <p style="margin-top:var(--gap-sm);">A photo is sent in <i class="c">packets</i> that arrive out of order. What happens?</p>
+            <p style="margin-top:var(--gap-sm);">When does the code inside an <i class="f">onEvent</i> function run?</p>
+            <p style="margin-top:var(--gap-sm);"><i class="n">index</i> is <i class="v">0</i>, and the user taps the left arrow. What is <i class="n">index</i> afterward?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>onEvent("leftButton", "click", function() {
+  if (index &gt; 0) {
+    index = index - 1;
+  }
+  updateScreen();
+});</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Three to four minutes, from memory first. One question from each layer already reviewed, bottom to top. Answers: 128 (2 to the 7th; 127 is the largest value, not the count); the receiving computer reassembles the packets in order; each time the button is clicked, not when the onEvent line runs; 0, because 0 &gt; 0 is false, so the left arrow does nothing at the first reminder. If the Day 4 exit ticket showed trouble with chains or calls, take a minute on it here.</aside>
+    </section>
+
+    <!-- SLIDE 03 · WHERE THE REMINDERS LIVE -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">The Lists Layer</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Where the Reminders Live</h2>
+        <p class="lead">The Reminder App holds three reminders, but it does not use three variables. It keeps them all in <i class="a">one variable</i> that holds a <i class="c">list</i>.</p>
+        <div class="code-card" style="margin-top:var(--gap-sm);display:inline-block;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var reminders = ["Walk the dog", "Call Grandma", "Study for the CSP final"];</code></pre></div></div>
+        <div class="wide-cells" style="margin-top:var(--gap);" data-magnet="reminders" data-values='["Walk the dog","Call Grandma","Study for the CSP final"]' data-plain data-small></div>
+        <div class="steps">
+          <p class="fragment fade-up">Each value is an <i class="s">element</i>, and each element has an <i class="x">index</i>, counting from <i class="x">0</i>. The <i class="c">length</i> is how many elements there are: <i class="v">3</i>.</p>
+          <p class="fragment fade-up">So the last index is <i class="x">2</i>, and <i class="n">reminders[3]</i> is past the end. It is <i class="u">undefined</i>, which is why the right arrow&rsquo;s <i class="f">if</i> stops at <i class="n">length - 1</i>.</p>
+          <p class="mantra fragment fade-up">The last index is length minus one.</p>
+        </div>
+      </div>
+      <aside class="notes">The hook for the day. Callback: "A Variable Holds One Value" from 6.1, where one list replaced a pile of separate variables. This also closes the Day 4 loop: without the boundary if, tapping right on the last reminder would make index 3, and reminders[3] is undefined. Have pairs say the mantra out loud.</aside>
+    </section>
+
+    <!-- SLIDE 04 · INDEX OR VALUE -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Pairs &middot; The List Model</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Index or Value?</h2>
+        <p class="lead"><i class="a">Grab a whiteboard</i> and a marker with your partner. Draw this list, then <i class="a">write</i> what each expression evaluates to.</p>
+        <div class="row row-top" style="gap:56px;margin-top:var(--gap);">
+          <div style="flex:0 0 auto;">
+            <div class="code-card"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var scores = [2, 0, 1];</code></pre></div></div>
+            <div class="fragment fade-up" data-fragment-index="1" style="margin-top:var(--gap);" data-magnet="scores" data-values='[2,0,1]' data-plain data-small data-nolength></div>
+          </div>
+          <div class="grow">
+            <div class="steps" style="margin-top:0;">
+              <p><i class="n">scores[0]</i> <span class="fragment fade-up" data-fragment-index="2">is <i class="v">2</i>. The index picks the cell, and the value is what is written in it.</span></p>
+              <p><i class="n">scores[2]</i> <span class="fragment fade-up" data-fragment-index="3">is <i class="v">1</i>, not <i class="v">2</i>.</span></p>
+              <p><i class="n">scores.length</i> <span class="fragment fade-up" data-fragment-index="4">is <i class="v">3</i>, and the last index is <i class="x">2</i>.</span></p>
+              <p><i class="n">scores[scores[1]]</i> <span class="fragment fade-up" data-fragment-index="5">is <i class="v">2</i>. Evaluate the inside first: <i class="n">scores[1]</i> is <i class="v">0</i>, so this is <i class="n">scores[0]</i>.</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">The day's misconception: "index and value are the same thing." The list is chosen so every value is also a valid index, which forces students to say which one they mean. Have one partner point to the cell and the other read its value. The last expression is a stretch: evaluate the inner access first, the same "look up, substitute, evaluate" routine from 4.1.</aside>
+    </section>
+
+    <!-- SLIDE 05 · FOUR WAYS A LIST CHANGES -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Changing a List</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Four Ways a List Changes</h2>
+        <p class="lead">When you draw a list, only its elements count toward the length, and the elements always stay together with no gaps.</p>
+        <div class="change-grid">
+          <div class="rule-card"><div class="rule-when"><code>list[i] = x</code></div><p>Replaces the one element at index <i class="x">i</i>. Nothing moves, and the <i class="a">length stays the same</i>.</p></div>
+          <div class="rule-card"><div class="rule-when"><code>appendItem(list, x)</code></div><p>Writes <i class="v">x</i> in the next empty cell, at the end. The length goes <i class="a">up by one</i>.</p></div>
+          <div class="rule-card"><div class="rule-when"><code>insertItem(list, i, x)</code></div><p>Starting from the last element, shifts each element from index <i class="x">i</i> one cell <i class="a">right</i>, then writes <i class="v">x</i> at <i class="x">i</i>.</p></div>
+          <div class="rule-card"><div class="rule-when"><code>removeItem(list, i)</code></div><p>Erases the element at <i class="x">i</i>, then shifts every element after it one cell <i class="a">left</i>. The length goes down by one.</p></div>
+        </div>
+      </div>
+      <aside class="notes">A quick reminder of the four moves from 6.1, before the tracing rounds. Insert works from the right end so no value is written over before it moves. The trap to name: inserting or removing changes the index of every element after that point, so an index you wrote down earlier may now point at a different element.</aside>
+    </section>
+
+    <!-- SLIDE 06 · ROUND 1: CHANGING POSITIONS -->
+    <section data-trace-board="round1" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 1</span>
+          <h2>Trace the List Changes</h2>
+          <p class="board-prompt before-check">Trace this program on your whiteboard, redrawing the list after each change. <i class="a">Predict</i> each change before you make it, and write the length after every line.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. Insert shifts right, remove shifts left, and assigning replaces one cell.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers, after each line: [10, 20, 30] length 3; [10, 50, 20, 30] length 4; [10, 50, 60, 30] length 4 (line 3 reads the new nums[1], which is 50, not 20); [50, 60, 30] length 3; [50, 60, 30, 80] length 4; the console shows 4. Students who get 30 on line 3 used the old list from before the insert.</aside>
+    </section>
+
+    <!-- SLIDE 07 · ROUND 2: INDEX VARIABLES -->
+    <section data-trace-board="round2" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 2</span>
+          <h2>The Index Stays Put</h2>
+          <p class="board-prompt before-check">Swap roles. Draw and trace the list, and give <i class="n">index</i> its own column. Write both console lines.</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. When the list shifts, <i class="n">index</i> does not move with it.</p>
+        </div>
+      </div>
+      <aside class="notes">Answers: the insert makes ["owl", "cat", "dog", "fox"]; the first console line is cat, because index is still 1 and the element at 1 is now "cat"; index becomes 2; the remove deletes "dog"; the list is ["owl", "cat", "fox"]; the second console line is fox. Students who say dog for the first line moved the index along with the list.</aside>
+    </section>
+
+    <!-- SLIDE 08 · CHECK: LIST CHANGES -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:8:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What does `a` hold after this code runs?\n\n```javascript\nvar a = [4, 8, 15];\ninsertItem(a, 0, 16);\nremoveItem(a, 2);\n```","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"[16, 8, 15]","isCorrect":false},{"id":"q1b","text":"[4, 16, 15]","isCorrect":false},{"id":"q1c","text":"[16, 4, 15]","isCorrect":true},{"id":"q1d","text":"[16, 4, 8]","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar w = [\"a\", \"b\", \"c\", \"d\"];\nw[1] = \"z\";\nappendItem(w, \"e\");\nconsole.log(w.length);\n```","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"4","isCorrect":false},{"id":"q2b","text":"5","isCorrect":true},{"id":"q2c","text":"6","isCorrect":false},{"id":"q2d","text":"2","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar pets = [\"cat\", \"dog\"];\nvar i = 1;\ninsertItem(pets, 0, \"bird\");\nconsole.log(pets[i]);\n```","order":2,"responseTimeLimitMs":60000,"options":[{"id":"q3a","text":"cat","isCorrect":true},{"id":"q3b","text":"dog","isCorrect":false},{"id":"q3c","text":"bird","isCorrect":false},{"id":"q3d","text":"undefined","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Inserts, Removes, and Indexes</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>What does <i class="n">a</i> hold after the code on the right runs?</p>
+            <p style="margin-top:var(--gap-sm);">A list of <i class="v">4</i> letters has one element replaced and one appended. What is its length?</p>
+            <p style="margin-top:var(--gap-sm);"><i class="n">i</i> is <i class="v">1</i>, and an element is inserted at index <i class="x">0</i>. Which element does <i class="n">pets[i]</i> read?</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var a = [4, 8, 15];
+insertItem(a, 0, 16);
+removeItem(a, 2);</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: [16, 4, 15] (the insert makes [16, 4, 8, 15], then index 2 is the 8); 5 (assigning w[1] does not change the length, and appending adds one); cat (the list becomes ["bird", "cat", "dog"], and i is still 1). [16, 8, 15] means the student removed index 2 from the original list.</aside>
+    </section>
+
+    <!-- SLIDE 09 · ON THE EXAM: INDEXES START AT 1 -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">On the Exam</span>
+        <h2 style="margin-bottom:var(--gap-sm);">AP Pseudocode Indexes Start at 1</h2>
+        <p class="lead">The exam reference sheet writes lists differently, and its first index is <i class="x">1</i>, not <i class="x">0</i>. Every index on the exam is <i class="a">one higher</i> than in App Lab.</p>
+        <div class="row row-top" style="gap:64px;margin-top:var(--gap);">
+          <div class="ap-table">
+            <div class="hd">App Lab</div><div class="hd">AP Pseudocode</div>
+            <div><span data-hl>var aList = [10, 20, 30];</span></div><div>aList &larr; [10, 20, 30]</div>
+            <div><span data-hl>aList[0]</span> <span class="note">(first)</span></div><div>aList[1] <span class="note">(first)</span></div>
+            <div><span data-hl>aList.length</span></div><div>LENGTH(aList)</div>
+            <div><span data-hl>aList[aList.length - 1]</span> <span class="note">(last)</span></div><div>aList[LENGTH(aList)] <span class="note">(last)</span></div>
+            <div><span data-hl>appendItem(aList, 5)</span></div><div>APPEND(aList, 5)</div>
+            <div><span data-hl>insertItem(aList, 1, 7)</span></div><div>INSERT(aList, 2, 7)</div>
+            <div><span data-hl>removeItem(aList, 0)</span></div><div>REMOVE(aList, 1)</div>
+          </div>
+          <div class="grow" style="--cell-w:110px;">
+            <p style="margin-bottom:6px;">In App Lab:</p>
+            <div data-magnet="aList" data-values='[10,20,30]' data-plain data-noname></div>
+            <div class="fragment fade-up" style="margin-top:var(--gap);">
+              <p style="margin-bottom:6px;">On the exam:</p>
+              <div data-magnet="aList" data-values='[10,20,30]' data-plain data-noname data-base="1"></div>
+            </div>
+            <p class="fragment fade-up" style="margin-top:var(--gap-sm);">Only the index labels change. <i class="a">Number your cells from 1</i> for the next round.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">From the AP Pseudocode strand and 6.1's "Lists on the AP Exam" slide. One-based indexes are the single most likely trap on the list questions. On the exam, an index outside 1 to LENGTH(aList) is an error that stops the program; App Lab gives undefined instead. Pairs relabel the cells 1 to 7 with sticky notes or by writing above the printed numbers.</aside>
+    </section>
+
+    <!-- SLIDE 10 · ROUND 3: THE SAME PROGRAM ON THE EXAM -->
+    <section data-trace-board="round3" data-trace-exercise>
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Pairs &middot; Tracing Round 3</span>
+          <h2>The Same Program on the Exam</h2>
+          <p class="board-prompt before-check">This is Round 1 in AP Pseudocode. Erase your board, number the cells from 1, and trace it again. Do you get the same list?</p>
+          <p class="board-prompt during-check">Let&rsquo;s check. Every index is one higher, and every result matches Round 1.</p>
+        </div>
+      </div>
+      <aside class="notes">Same program, same results as Round 1: [10, 50, 20, 30], then [10, 50, 60, 30], then [50, 60, 30], then [50, 60, 30, 80], and DISPLAY shows 4. Point at each changed index: INSERT at 2 (App Lab 1), nums[3] from nums[1] and nums[2] (App Lab 2, 0, and 1), REMOVE at 1 (App Lab 0).</aside>
+    </section>
+
+    <!-- SLIDE 11 · CHECK: AP PSEUDOCODE LISTS -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:11:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\ncolors ← [\"red\", \"green\", \"blue\"]\nDISPLAY(colors[2])\n```","order":0,"responseTimeLimitMs":45000,"options":[{"id":"q1a","text":"red","isCorrect":false},{"id":"q1b","text":"green","isCorrect":true},{"id":"q1c","text":"blue","isCorrect":false},{"id":"q1d","text":"An error, because index 2 is past the end","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\naList ← [5, 10, 15, 20]\nREMOVE(aList, 1)\nDISPLAY(aList[1])\n```","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"5","isCorrect":false},{"id":"q2b","text":"15","isCorrect":false},{"id":"q2c","text":"20","isCorrect":false},{"id":"q2d","text":"10","isCorrect":true}]},{"id":"q3","type":"multiple-choice","text":"In AP Pseudocode, which expression always accesses the last element of `aList`?","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"`aList[LENGTH(aList)]`","isCorrect":true},{"id":"q3b","text":"`aList[LENGTH(aList) - 1]`","isCorrect":false},{"id":"q3c","text":"`aList[LENGTH(aList) + 1]`","isCorrect":false},{"id":"q3d","text":"`aList[0]`","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Check</span>
+        <h2 style="margin-bottom:var(--gap);">Lists on the Exam</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>What is displayed when the AP Pseudocode on the right runs?</p>
+            <p style="margin-top:var(--gap-sm);"><i class="n">aList</i> holds <i class="v">5, 10, 15, 20</i>. After <i class="f">REMOVE(aList, 1)</i>, what is <i class="n">aList[1]</i>?</p>
+            <p style="margin-top:var(--gap-sm);">Which expression always accesses the <i class="a">last</i> element of <i class="n">aList</i>?</p>
+          </div>
+          <div class="code-card accent" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>colors ← ["red", "green", "blue"]
+DISPLAY(colors[2])</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: green (index 2 is the second element on the exam); 10 (removing index 1 deletes the 5, and 10 shifts into index 1); aList[LENGTH(aList)]. Students who answer blue, 15, or LENGTH(aList) - 1 are still counting from 0.</aside>
+    </section>
+
+    <!-- SLIDE 12 · RANDOM ELEMENT -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Familiar Patterns &middot; Random Element</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Pick Any Reminder</h2>
+        <p class="lead">A &ldquo;surprise me&rdquo; button shows a random reminder. <i class="a">With your partner</i>: <i class="n">reminders</i> has <i class="v">4</i> elements. Which indexes can each version pick?</p>
+        <div class="row row-top" style="gap:var(--gap-lg);margin-top:var(--gap);">
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var index = randomNumber(0, reminders.length - 1);
+setText("reminderOutput", reminders[index]);</code></pre></div></div>
+          <div class="answer fragment fade-up grow" style="margin-top:0;"><p><span class="ans-label">Answer</span><i class="x">0</i> to <i class="x">3</i>. Both ends are included, and <i class="n">length - 1</i> is the last index.</p></div>
+        </div>
+        <div class="row row-top" style="gap:var(--gap-lg);margin-top:var(--gap-sm);">
+          <div class="code-card accent" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">AP Pseudocode</span></div><div class="code-body"><pre><code data-hl>index ← RANDOM(1, LENGTH(reminders))
+DISPLAY(reminders[index])</code></pre></div></div>
+          <div class="answer fragment fade-up grow" style="margin-top:0;"><p><span class="ans-label">Answer</span><i class="x">1</i> to <i class="x">4</i>, the exam&rsquo;s indexes for the same four elements.</p></div>
+        </div>
+        <p class="fragment fade-up" style="margin-top:var(--gap);">What goes wrong with <i class="n">randomNumber(0, reminders.length)</i>? Sometimes it picks <i class="x">4</i>, which is past the end, so the screen shows <i class="u">undefined</i>.</p>
+      </div>
+      <aside class="notes">The Random Element pattern from 6.2 (the Band Namer). randomNumber includes both ends, so the upper bound must be the last index. The bug in the last fragment only shows up now and then, one time in five here, which is what makes it hard to catch by clicking around.</aside>
+    </section>
+
+    <!-- SLIDE 13 · WRAP OR STOP -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Familiar Patterns &middot; Next Element</span>
+        <h2 style="margin-bottom:var(--gap-sm);">Wrap Around or Stop?</h2>
+        <p class="lead">Both versions of the Outfit Picker start on <i class="s">"jacket"</i>, the last element of <i class="n">tops</i>, so <i class="n">index</i> is <i class="x">2</i>. <i class="a">Predict</i> what each shows after one click, then after a second.</p>
+        <div class="code-pair" style="margin-top:var(--gap-sm);">
+          <div class="code-card"><div class="code-hdr"><span class="clang">Version A</span></div><div class="code-body"><pre><code data-hl>index = index + 1;
+if (index &gt; tops.length - 1) {
+  index = 0;
+}
+console.log(tops[index]);</code></pre></div></div>
+          <div class="code-card"><div class="code-hdr"><span class="clang">Version B</span></div><div class="code-body"><pre><code data-hl>if (index &lt; tops.length - 1) {
+  index = index + 1;
+}
+console.log(tops[index]);</code></pre></div></div>
+        </div>
+        <div class="ans-pair" style="margin-top:var(--gap-sm);position:relative;">
+          <div class="start-list fragment list-fade-out" data-fragment-index="1" data-magnet="tops" data-values='["hoodie","tee","jacket"]' data-plain data-nolength></div>
+          <div class="fragment fade-up" data-fragment-index="1">
+            <div class="cycle">
+              <div class="arrow"><svg viewBox="0 0 452 60" aria-hidden="true"><path d="M376 56 V40 C376 6, 76 6, 76 40 V50" /><path class="head" d="M66 42 L76 56 L86 42" /><text x="226" y="44">back to 0</text></svg></div>
+              <div data-magnet="tops" data-values='["hoodie","tee","jacket"]' data-plain data-noname></div>
+            </div>
+            <div class="answer"><p><span class="ans-label">Wraps</span><i class="x">3</i> is past the end, so <i class="n">index</i> resets to <i class="x">0</i>: <i class="s">"hoodie"</i>, then <i class="s">"tee"</i>.</p></div>
+          </div>
+          <div class="fragment fade-up" data-fragment-index="2">
+            <div class="cycle">
+              <div class="arrow"><svg viewBox="0 0 452 60" aria-hidden="true"><path d="M346 56 V40 C346 12, 406 12, 406 40 V50" /><path class="head" d="M396 42 L406 56 L416 42" /><text x="250" y="24">stays on 2</text></svg></div>
+              <div data-magnet="tops" data-values='["hoodie","tee","jacket"]' data-plain data-noname></div>
+            </div>
+            <div class="answer"><p><span class="ans-label">Stops</span><i class="v">2 &lt; 2</i> is false, so <i class="n">index</i> stays <i class="x">2</i>: <i class="s">"jacket"</i> both times.</p></div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">Version A is the Outfit Picker from 6.2, which wraps back to the start. Version B uses the rule from the Reminder App in 6.4, which stops at the end. Neither is wrong: each app chose a rule. On the exam, read which rule the code uses; do not assume.</aside>
+    </section>
+
+    <!-- SLIDE 14 · BUG REPORT -->
+    <section>
+      <div class="slide-inner top-inner wide-inner">
+        <span class="slide-tag">Pairs &middot; Troubleshooting</span>
+        <h2 style="margin-bottom:var(--gap-sm);">A Bug in the Outfit Picker</h2>
+        <div class="symptom">
+          <p><i class="a">Bug report:</i> &ldquo;When the jacket (the last top) is showing and I click next, the picture goes <i class="a">blank</i>. When I click next again, the <i class="s">hoodie</i> comes back.&rdquo;</p>
+        </div>
+        <p style="margin-top:var(--gap-sm);">Three versions of the click code are going around, and each one is a <i class="a">suspect</i>. The list is <i class="n">tops&nbsp;=&nbsp;["hoodie",&nbsp;"tee",&nbsp;"jacket"]</i>. A <i class="c">test</i> is a starting <i class="n">index</i> plus one or two clicks. Rule out a suspect only when a test disagrees with the report.</p>
+        <div class="suspects" style="margin-top:var(--gap-sm);">
+          <div class="suspect"><h3>Suspect A</h3><div class="code-card"><div class="code-body"><pre><code data-hl>index = index + 1;
+if (index &gt;= tops.length) {
+  index = 0;
+}</code></pre></div></div></div>
+          <div class="suspect"><h3>Suspect B</h3><div class="code-card"><div class="code-body"><pre><code data-hl>index = index + 1;
+if (index &gt; tops.length) {
+  index = 0;
+}</code></pre></div></div></div>
+          <div class="suspect"><h3>Suspect C</h3><div class="code-card"><div class="code-body"><pre><code data-hl>if (index &gt; tops.length - 1) {
+  index = 0;
+}
+index = index + 1;</code></pre></div></div></div>
+        </div>
+      </div>
+      <aside class="notes">The Outfit Picker bug hunt saved from 6.2, which students have not seen. About 6 minutes. Evidence key: starting at 0 or 1 with one click, all three suspects show the same top, so those tests cannot tell them apart. Starting at 2 with two clicks separates them: A shows "hoodie", then "tee" (it wraps correctly, so it is not the bug); B shows blank, then "hoodie" (the report); C shows blank, then "tee". Suspect B is the cause. Suspect A is the working version, which students can use to check the fix.</aside>
+    </section>
+
+    <!-- SLIDE 15 · DIAGNOSE -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:15:0"
+      data-activity-options='{"presentationMode":"staged","questions":[{"id":"q1","type":"multiple-choice","text":"Bug report for the Outfit Picker, where `tops` is `[\"hoodie\", \"tee\", \"jacket\"]`: after the jacket (the last top), clicking next shows a blank picture, and clicking again brings back the hoodie. Three versions of the click code are suspects. Which suspect causes the bug?\n\nSuspect A:\n```javascript\nindex = index + 1;\nif (index >= tops.length) {\n  index = 0;\n}\n```\nSuspect B:\n```javascript\nindex = index + 1;\nif (index > tops.length) {\n  index = 0;\n}\n```\nSuspect C:\n```javascript\nif (index > tops.length - 1) {\n  index = 0;\n}\nindex = index + 1;\n```","order":0,"responseTimeLimitMs":90000,"options":[{"id":"q1a","text":"Suspect A","isCorrect":false},{"id":"q1b","text":"Suspect B","isCorrect":true},{"id":"q1c","text":"Suspect C","isCorrect":false},{"id":"q1d","text":"There is not enough evidence to tell","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"Suspect B uses `if (index > tops.length)`, and `tops` has 3 elements. What is the best fix?","order":1,"responseTimeLimitMs":60000,"options":[{"id":"q2a","text":"Add a fourth top to the list, so index 3 has a picture","isCorrect":false},{"id":"q2b","text":"Start `index` at 1 instead of 0","isCorrect":false},{"id":"q2c","text":"Change the condition to `index > tops.length - 1`","isCorrect":true},{"id":"q2d","text":"Change the condition to `index > tops.length + 1`","isCorrect":false}]}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Troubleshooting</span>
+        <h2 style="margin-bottom:var(--gap);">Diagnose and Fix</h2>
+        <p style="max-width:1350px;">Which suspect causes the bug in the report, and what is the best fix?</p>
+      </div>
+      <aside class="notes">Answers: Suspect B; change the condition to index &gt; tops.length - 1. Adding a fourth top only moves the problem: the blank would appear after the fourth top instead, which hides the symptom without curing the cause.</aside>
+    </section>
+
+    <!-- SLIDE 16 · THE CAUSE -->
+    <section data-trace-board="bugB">
+      <div class="slide-inner board-inner">
+        <div class="board-head">
+          <span class="slide-tag">Troubleshooting &middot; The Cause</span>
+          <h2>Tracing Suspect B</h2>
+          <p class="board-prompt">Here is Suspect B on the test that matches the bug report, starting from the last top.</p>
+        </div>
+      </div>
+      <aside class="notes">The condition compares with tops.length, which is 3, so index 3 slips through. Index 3 is past the end, so tops[3] is undefined and the picture is blank. On the next click, 4 &gt; 3 is true, so it wraps to 0 and the hoodie returns. The fix compares with the last index, tops.length - 1.</aside>
+    </section>
+
+    <!-- SLIDE 17 · GETCOLUMN AND DATA ABSTRACTION -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Lists From Data</span>
+        <h2 style="margin-bottom:var(--gap-sm);">A List Someone Else Built</h2>
+        <div class="code-card" style="display:inline-block;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var names = getColumn("Pets", "Name");</code></pre></div></div>
+        <div class="steps">
+          <p class="fragment fade-up"><i class="f">getColumn</i> returns a <i class="c">list</i> of every value in the <i class="s">Name</i> column of the <i class="s">Pets</i> table. Everything from today works on it: <i class="n">names[0]</i>, <i class="n">names.length</i>, and a random index.</p>
+          <p class="fragment fade-up">Why use one list instead of <i class="v">100</i> separately named variables? One name and one index reach any element, and the same code works whether the list holds <i class="v">3</i> values or <i class="v">3,000</i>.</p>
+          <p class="fragment fade-up">That is a <i class="c">data abstraction</i>: we name and use a whole collection while ignoring how the computer stores it.</p>
+        </div>
+      </div>
+      <aside class="notes">getColumn from 6.2 (the Data tab), and "Lists Are a Data Abstraction" from 6.1. Data abstraction is an AP exam term. The table and column must exist, and their names must be spelled exactly, like element IDs on Day 3.</aside>
+    </section>
+
+    <!-- SLIDE 18 · MISTAKES TO AVOID -->
+    <section>
+      <div class="slide-inner top-inner">
+        <span class="slide-tag">Before You Practice</span>
+        <h2 style="margin-bottom:var(--gap);">Six List Mistakes to Avoid</h2>
+        <ul class="bullets">
+          <li>An <i class="x">index</i> is a position, and an <i class="s">element</i> is the value stored there. Do not mix them up.</li>
+          <li>The last index is <i class="c">length minus one</i> in App Lab. On the exam, indexes run from <i class="x">1</i> to <i class="n">LENGTH(aList)</i>.</li>
+          <li>Inserting or removing <i class="a">changes the index</i> of every element after that point.</li>
+          <li>Assigning to an element replaces it, so the <i class="a">length stays the same</i>.</li>
+          <li>An index variable does not move on its own when the list shifts.</li>
+          <li>A random index must be a real one: <i class="n">randomNumber(0, list.length - 1)</i>.</li>
+        </ul>
+      </div>
+      <aside class="notes">Thirty-second recap of the day's list misconceptions before independent work. The cumulative practice that follows covers all five days, so remind students to use the other days' mistake slides too: overflow versus rounding, DNS versus HTTP, defining versus calling, and else if.</aside>
+    </section>
+
+    <!-- SLIDE 19 · CUMULATIVE PRACTICE -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:19:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"A program stores a count in 3 bits. The count is 7, which is `111` in binary, and the program adds 1. What happens?","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"The count becomes 8, stored as `1000`","isCorrect":false},{"id":"q1b","text":"An overflow error, because 8 needs more than 3 bits","isCorrect":true},{"id":"q1c","text":"A rounding error, because 8 is rounded down to 7","isCorrect":false},{"id":"q1d","text":"The count becomes 6, stored as `110`","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"A photo app makes pictures smaller by removing detail that people barely notice. The original picture cannot be rebuilt exactly. What kind of compression is this?","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"Lossless compression","isCorrect":false},{"id":"q2b","text":"Overflow","isCorrect":false},{"id":"q2c","text":"Encryption","isCorrect":false},{"id":"q2d","text":"Lossy compression","isCorrect":true}]},{"id":"q3","type":"multiple-choice","text":"Two different paths connect a school to a server. One link on the first path is cut. What happens to new packets sent to the server?","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"They can still arrive by the other path, because the network has redundancy","isCorrect":true},{"id":"q3b","text":"They are all lost until the link is repaired","isCorrect":false},{"id":"q3c","text":"They wait at the cut link until it is repaired","isCorrect":false},{"id":"q3d","text":"They are sent back to DNS for a new IP address","isCorrect":false}]},{"id":"q4","type":"multiple-choice","text":"A browser has used DNS to find a server&#39;s IP address. Which protocol does it use next to ask that server for the web page?","order":3,"responseTimeLimitMs":45000,"options":[{"id":"q4a","text":"DNS","isCorrect":false},{"id":"q4b","text":"Lossless compression","isCorrect":false},{"id":"q4c","text":"HTTP","isCorrect":true},{"id":"q4d","text":"Binary","isCorrect":false}]},{"id":"q5","type":"multiple-choice","text":"The app starts, and no button has been clicked yet. What does the console show?\n\n```javascript\nvar taps = 0;\nonEvent(\"addButton\", \"click\", function() {\n  taps = taps + 1;\n});\nconsole.log(taps);\n```","order":4,"responseTimeLimitMs":60000,"options":[{"id":"q5a","text":"0","isCorrect":true},{"id":"q5b","text":"1","isCorrect":false},{"id":"q5c","text":"undefined","isCorrect":false},{"id":"q5d","text":"Nothing, until the button is clicked","isCorrect":false}]},{"id":"q6","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar a = 5;\nvar b = a;\na = a + 3;\nconsole.log(b);\n```","order":5,"responseTimeLimitMs":60000,"options":[{"id":"q6a","text":"8","isCorrect":false},{"id":"q6b","text":"5","isCorrect":true},{"id":"q6c","text":"13","isCorrect":false},{"id":"q6d","text":"3","isCorrect":false}]},{"id":"q7","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\nage ← 18\nIF ((age ≥ 16) AND (age < 18))\n{\n   DISPLAY(\"junior\")\n}\nELSE\n{\n   DISPLAY(\"other\")\n}\n```","order":6,"responseTimeLimitMs":60000,"options":[{"id":"q7a","text":"junior","isCorrect":false},{"id":"q7b","text":"junior then other","isCorrect":false},{"id":"q7c","text":"Nothing is displayed","isCorrect":false},{"id":"q7d","text":"other","isCorrect":true}]},{"id":"q8","type":"multiple-choice","text":"What does the console show after this code runs?\n\n```javascript\nvar total = 10;\nfunction take(n) {\n  total = total - n;\n}\ntake(3);\ntake(4);\nconsole.log(total);\n```","order":7,"responseTimeLimitMs":60000,"options":[{"id":"q8a","text":"7","isCorrect":false},{"id":"q8b","text":"6","isCorrect":false},{"id":"q8c","text":"3","isCorrect":true},{"id":"q8d","text":"10","isCorrect":false}]},{"id":"q9","type":"multiple-choice","text":"What is displayed when this AP Pseudocode runs?\n\n```\nnums ← [8, 6, 4]\nINSERT(nums, 2, 5)\nDISPLAY(nums[3])\n```","order":8,"responseTimeLimitMs":60000,"options":[{"id":"q9a","text":"6","isCorrect":true},{"id":"q9b","text":"5","isCorrect":false},{"id":"q9c","text":"4","isCorrect":false},{"id":"q9d","text":"8","isCorrect":false}]},{"id":"q10","type":"multiple-choice","text":"A Reminder App shows undefined when the right arrow is tapped on the last reminder. Which condition in the right arrow&#39;s `if` causes this bug?","order":9,"responseTimeLimitMs":60000,"options":[{"id":"q10a","text":"`index < reminders.length - 1`","isCorrect":false},{"id":"q10b","text":"`index < reminders.length`","isCorrect":true},{"id":"q10c","text":"`index > 0`","isCorrect":false},{"id":"q10d","text":"`index <= reminders.length - 2`","isCorrect":false}]}]}'>
+      <div class="slide-inner wide-inner">
+        <div class="row" style="justify-content:center;gap:56px;">
+          <div style="max-width:820px;">
+            <span class="slide-tag">Independent Practice &middot; All Five Layers</span>
+            <h2 style="margin-bottom:var(--gap);">The Whole Tap</h2>
+            <p>One tap on the arrow needs every layer at once. Answer the <i class="v">10</i> questions on your own, <i class="a">without a partner</i>. They climb the stack, from bits to lists.</p>
+            <p style="margin-top:var(--gap-sm);">Trace code on scratch paper, and draw a list as a row of cells with its indexes. If devices are not in use, answer <i class="a">Section F</i> of the worksheet instead. It has the same questions.</p>
+          </div>
+          <ol class="layer-stack" aria-label="All five review layers, lit together.">
+            <li class="layer is-today"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer is-today"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer is-today"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-today"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-today"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <aside class="notes">Twelve minutes, exam conditions. One question per blueprint item, bottom of the stack to the top. Answers: (1) overflow, because 8 needs 4 bits; (2) lossy; (3) they arrive by the other path (redundancy); (4) HTTP; (5) 0, because registering a handler does not run it; (6) 5, because b got a copy of the value; (7) other, because 18 &lt; 18 is false; (8) 3; (9) 6, because the insert makes [8, 5, 6, 4] and index 3 is the third element; (10) index &lt; reminders.length, which lets index reach 3. Questions 7 and 9 are AP Pseudocode only. Use the misses to choose what each student studies before the final.</aside>
+    </section>
+
+    <!-- SLIDE 20 · EXIT TICKET -->
+    <section
+      data-activity-id="resonance"
+      data-activity-trigger="slide-enter"
+      data-activity-instance-key="resonance:20:0"
+      data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"What does `nums` hold after this code runs?\n\n```javascript\nvar nums = [3, 7, 9];\ninsertItem(nums, 1, 5);\nremoveItem(nums, 2);\n```","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"[3, 7, 9]","isCorrect":false},{"id":"q1b","text":"[5, 7, 9]","isCorrect":false},{"id":"q1c","text":"[3, 5, 7]","isCorrect":false},{"id":"q1d","text":"[3, 5, 9]","isCorrect":true}]},{"id":"q2","type":"free-response","text":"Which topic from this week&#39;s review will you study before the final? Name one specific thing you will practice.","order":1,"responseTimeLimitMs":120000}]}'>
+      <div class="slide-inner">
+        <span class="slide-tag">Exit Ticket</span>
+        <h2 style="margin-bottom:var(--gap);">Before You Go</h2>
+        <div class="row row-top" style="gap:var(--gap-lg);">
+          <div class="prompt-box grow">
+            <p>What does <i class="n">nums</i> hold after the code on the right runs, and what is its length?</p>
+            <p style="margin-top:var(--gap-sm);">Which topic from this week&rsquo;s review will you study before the final? Name one specific thing you will practice.</p>
+          </div>
+          <div class="code-card" style="flex:0 0 auto;"><div class="code-hdr"><span class="clang">App Lab</span></div><div class="code-body"><pre><code data-hl>var nums = [3, 7, 9];
+insertItem(nums, 1, 5);
+removeItem(nums, 2);</code></pre></div></div>
+        </div>
+      </div>
+      <aside class="notes">Answers: [3, 5, 9], length 3 (the insert makes [3, 5, 7, 9], then index 2 is the 7). The free response should name a topic and a specific task, such as "trace two insertItem problems" rather than "study lists."</aside>
+    </section>
+
+    <!-- SLIDE 21 · CLOSING -->
+    <section>
+      <div class="slide-inner wide-inner">
+        <div class="row" style="justify-content:center;gap:56px;">
+          <div style="max-width:700px;">
+            <span class="slide-tag">Review Complete</span>
+            <h2 style="margin-bottom:var(--gap);">Layers of Abstraction</h2>
+            <p>Each layer let us ignore the one below it. We used a <i class="c">list</i> without thinking about bits, and <i class="f">onEvent</i> without thinking about packets. That is <i class="c">abstraction</i>, and it is how one tap can be this simple.</p>
+            <p style="margin-top:var(--gap);">On the review tracker, mark the three Day 5 rows: <i class="a">lists, indexes, and changes</i>, <i class="a">list patterns and data abstraction</i>, and <i class="a">reading AP Pseudocode</i>. Then circle your weakest row across all five days.</p>
+          </div>
+          <svg class="remindme" width="280" height="394" viewBox="0 0 320 450" role="img" aria-label="The RemindME app screen. Dashed outlines mark the reminder box, which shows one element of the reminders list, and the right arrow, which moves the index.">
+            <rect width="320" height="450" fill="#eb5757"/>
+            <rect width="320" height="40" fill="#a53d3d"/>
+            <text x="8" y="31" font-size="30" fill="#fff">RemindME</text>
+            <g fill="#fff"><circle cx="281" cy="12" r="2.6"/><circle cx="281" cy="20" r="2.6"/><circle cx="281" cy="28" r="2.6"/></g>
+            <g stroke="#fff" stroke-width="3"><line x1="288" y1="12" x2="306" y2="12"/><line x1="288" y1="20" x2="306" y2="20"/><line x1="288" y1="28" x2="306" y2="28"/></g>
+            <rect x="10" y="50" width="300" height="240" rx="5" fill="#fff" stroke="#193a55" stroke-width="2"/>
+            <text x="160" y="155" font-size="30" fill="#193a55" text-anchor="middle">Study for the</text>
+            <text x="160" y="195" font-size="30" fill="#193a55" text-anchor="middle">CSP final</text>
+            <rect x="10" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="57,312 49,320 57,328"/><polyline points="67,312 59,320 67,328"/></g>
+            <text x="162" y="331" font-size="27" fill="#fff" text-anchor="middle">3</text>
+            <rect x="220" y="300" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <g fill="none" stroke="#193a55" stroke-width="3"><polyline points="253,312 261,320 253,328"/><polyline points="263,312 271,320 263,328"/></g>
+            <rect x="10" y="350" width="200" height="40" rx="5" fill="#a53d3d" stroke="#fff" stroke-width="1"/>
+            <text x="18" y="379" font-size="26" fill="#fff" opacity="0.85">New reminder</text>
+            <rect x="220" y="350" width="90" height="40" rx="5" fill="#f9dd54"/>
+            <text x="265" y="379" font-size="26" fill="#193a55" text-anchor="middle">Add</text>
+            <rect class="rm-hl" x="4" y="44" width="312" height="252" rx="8"/>
+            <rect class="rm-hl" x="214" y="294" width="102" height="52" rx="8"/>
+            <circle class="rm-tap" cx="282" cy="330" r="15"/>
+          </svg>
+          <ol class="layer-stack" aria-label="All five review layers are done.">
+            <li class="layer is-done"><span class="layer-day">Day 5</span><span class="layer-name">Lists</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 4</span><span class="layer-name">Decisions</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 3</span><span class="layer-name">Program</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 2</span><span class="layer-name">Network</span></li>
+            <li class="layer is-done"><span class="layer-day">Day 1</span><span class="layer-name">Data</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="glow" style="width:700px;height:700px;right:-180px;top:-180px;background:radial-gradient(circle,rgba(0,201,177,0.08),transparent 68%);"></div>
+      <aside class="notes">Name the week's idea: layers of abstraction (1.8, 3.10, and 6.1 all used the phrase). Students fill in the three Day 5 tracker rows, write one mistake they corrected and one thing to practice, and circle the row they will study first.</aside>
+    </section>
+
+  </div>
+</div>
+
+<div id="storyboard" class="storyboard" aria-hidden="true">
+  <div id="storyboard-track" class="storyboard-track"></div>
+</div>
+
+<script src="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.js"></script>
+<script src="../Unit 6 - Lists, Loops, and Traversals/lists-magnet.js"></script>
+<script>
+/* Trace boards (engine: Unit 6 lists-magnet.js). `line` is the NEXT
+   line to run; a line's effects land on the step that moves past it.
+   List positions in `read` are 0-based even when `base` labels the
+   cells from 1. */
+var TRACES = {
+  round1: {
+    sideW: 560,
+    code: [
+      'var nums = [10, 20, 30];',
+      'insertItem(nums, 1, 50);',
+      'nums[2] = nums[0] + nums[1];',
+      'removeItem(nums, 0);',
+      'appendItem(nums, 80);',
+      'console.log(nums.length);'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, list: { nums: [10, 20, 30] }, work: '<i class=n>nums</i> <i class=a>gets</i> a list of three numbers. Its length is <i class=v>3</i>.' },
+      { line: 3, list: { nums: [10, 50, 20, 30] }, work: 'Insert <i class=v>50</i> at index <i class=x>1</i>. Starting from the end, <i class=v>30</i> and <i class=v>20</i> each move one cell right, then <i class=v>50</i> goes in. Length <i class=v>4</i>.' },
+      { read: { nums: [0, 1] }, work: 'Evaluate the right side first, with the list as it is <i class=a>now</i>: <i class=n>nums[0]</i> is <i class=v>10</i> and <i class=n>nums[1]</i> is <i class=v>50</i>. <i class=v>10 + 50</i> is <i class=v>60</i>.' },
+      { line: 4, list: { nums: [10, 50, 60, 30] }, work: '<i class=n>nums</i> at index <i class=x>2</i> <i class=a>gets</i> <i class=v>60</i>. The <i class=v>20</i> is replaced, and the length stays <i class=v>4</i>.' },
+      { line: 5, list: { nums: [50, 60, 30] }, work: 'Remove index <i class=x>0</i>. The <i class=v>10</i> is erased, and each element after it moves one cell left. Length <i class=v>3</i>.' },
+      { line: 6, list: { nums: [50, 60, 30, 80] }, work: 'Append <i class=v>80</i>: it fills the next empty cell, index <i class=x>3</i>. Length <i class=v>4</i>.' },
+      { line: 7, out: '4', work: '<i class=n>nums.length</i> is <i class=v>4</i>, so the console shows <i class=v>4</i>. The last index is <i class=x>3</i>, one less.' }
+    ]
+  },
+
+  round2: {
+    sideW: 560,
+    code: [
+      'var items = ["cat", "dog", "fox"];',
+      'var index = 1;',
+      'insertItem(items, 0, "owl");',
+      'console.log(items[ [[index]] ]);',
+      'index = [[index]] + 1;',
+      'removeItem(items, [[index]]);',
+      'console.log(items[ [[index]] ]);'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, list: { items: ['cat', 'dog', 'fox'] }, work: '<i class=n>items</i> <i class=a>gets</i> a list of three strings.' },
+      { line: 3, decl: ['index'], set: { index: 1 }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>1</i>. Right now, index <i class=x>1</i> holds <i class=s>"dog"</i>.' },
+      { line: 4, list: { items: ['owl', 'cat', 'dog', 'fox'] }, work: 'Insert <i class=s>"owl"</i> at index <i class=x>0</i>, so every element shifts one cell right. <i class=s>"dog"</i> is now at <i class=x>2</i>, but <i class=n>index</i> still holds <i class=v>1</i>.' },
+      { lift: { 4: [1] }, read: { items: [1] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>1</i>. <i class=n>items[1]</i> is now <i class=s>"cat"</i>.' },
+      { line: 5, out: 'cat', work: 'The console shows <i class=s>cat</i>, not <i class=s>dog</i>. The index did not move with the list.' },
+      { lift: { 5: [1] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>1</i>. <i class=v>1 + 1</i> is <i class=v>2</i>.' },
+      { line: 6, set: { index: 2 }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>2</i>.' },
+      { lift: { 6: [2] }, read: { items: [2] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>2</i>. The element at index <i class=x>2</i> is <i class=s>"dog"</i>.' },
+      { line: 7, list: { items: ['owl', 'cat', 'fox'] }, work: '<i class=s>"dog"</i> is removed, and <i class=s>"fox"</i> moves left into index <i class=x>2</i>. Length <i class=v>3</i>.' },
+      { lift: { 7: [2] }, read: { items: [2] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>2</i>. <i class=n>items[2]</i> is <i class=s>"fox"</i>.' },
+      { line: 8, out: 'fox', work: 'The console shows <i class=s>fox</i>.' }
+    ]
+  },
+
+  round3: {
+    sideW: 560,
+    base: 1,
+    code: [
+      'nums ← [10, 20, 30]',
+      'INSERT(nums, 2, 50)',
+      'nums[3] ← nums[1] + nums[2]',
+      'REMOVE(nums, 1)',
+      'APPEND(nums, 80)',
+      'DISPLAY(LENGTH(nums))'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, list: { nums: [10, 20, 30] }, work: '<i class=n>nums</i> <i class=a>gets</i> three numbers. On the exam, their indexes are <i class=x>1</i>, <i class=x>2</i>, and <i class=x>3</i>.' },
+      { line: 3, list: { nums: [10, 50, 20, 30] }, work: 'Insert <i class=v>50</i> at index <i class=x>2</i>, the second cell. The elements from there shift right. Length <i class=v>4</i>.' },
+      { read: { nums: [0, 1] }, work: '<i class=n>nums[1]</i> is the <i class=a>first</i> element, <i class=v>10</i>, and <i class=n>nums[2]</i> is <i class=v>50</i>. <i class=v>10 + 50</i> is <i class=v>60</i>.' },
+      { line: 4, list: { nums: [10, 50, 60, 30] }, work: '<i class=n>nums[3]</i>, the third cell, <i class=a>gets</i> <i class=v>60</i>. The same cell as Round 1&rsquo;s <i class=n>nums[2]</i>.' },
+      { line: 5, list: { nums: [50, 60, 30] }, work: 'Remove index <i class=x>1</i>, the first element. Everything after it shifts left. Length <i class=v>3</i>.' },
+      { line: 6, list: { nums: [50, 60, 30, 80] }, work: 'Append <i class=v>80</i> in the next empty cell, index <i class=x>4</i>. Length <i class=v>4</i>.' },
+      { line: 7, out: '4', work: '<i class=f>DISPLAY</i> shows <i class=v>4</i>. On the exam, the last index equals the length.' }
+    ]
+  },
+
+  bugB: {
+    sideW: 560,
+    code: [
+      'var tops = ["hoodie", "tee", "jacket"];',
+      'var index = 2;',
+      'index = [[index]] + 1;',
+      'if ([[index]] > tops.length) {',
+      '  index = 0;',
+      '}',
+      'console.log(tops[ [[index]] ]);'
+    ],
+    start: 1,
+    steps: [
+      { line: 2, list: { tops: ['hoodie', 'tee', 'jacket'] }, work: '<i class=n>tops</i> <i class=a>gets</i> a list of three strings.' },
+      { line: 3, decl: ['index'], set: { index: 2 }, work: 'Start on the jacket: <i class=n>index</i> <i class=a>gets</i> <i class=v>2</i>. The user clicks next.' },
+      { lift: { 3: [2] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>2</i>. <i class=v>2 + 1</i> is <i class=v>3</i>.' },
+      { line: 4, set: { index: 3 }, work: '<i class=n>index</i> <i class=a>gets</i> <i class=v>3</i>.' },
+      { lift: { 4: [3] }, work: 'This version compares with <i class=n>tops.length</i>, which is <i class=v>3</i>. Is <i class=v>3 &gt; 3</i>? <i class=a>No</i>, the condition is false.' },
+      { line: 7, work: 'The body is skipped, so <i class=n>index</i> stays <i class=v>3</i>.' },
+      { lift: { 7: [3] }, read: { tops: [3] }, work: '<i class=a>Look up</i> <i class=n>index</i>: <i class=v>3</i>. Index <i class=x>3</i> is past the end, so <i class=n>tops[3]</i> is <i class=u>undefined</i>.' },
+      { line: 8, out: 'undefined', work: 'The picture goes blank. The fix compares with the last index: <i class=n>index &gt; tops.length - 1</i>.' }
+    ]
+  }
+};
+ListMagnet.prepare(TRACES, { plain: true });
+
+initSyncDeckReveal({
+  deckId: 'csp-review-day-5-lists-and-cumulative-review',
+  afterInit: function (Reveal) {
+    ListMagnet.attach(Reveal);
+  },
+  standaloneHosting: {
+    activeBitsOrigin: 'https://bits.mycode.run',
+  },
+  revealOverrides: {
+    hash: true,
+    hashOneBasedIndex: true,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'none',
+    center: false,
+    controls: true,
+    controlsLayout: 'edges',
+    progress: true,
+    slideNumber: 'c/t',
+    keyboard: true,
+    touch: true,
+    fragments: true,
+    width: 1600,
+    height: 900,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 2.5,
+  },
+});
+</script>
+</body>
+</html>

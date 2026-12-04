@@ -258,6 +258,19 @@ and it is how a single tap can be this simple.
 
 **Misconception slide:** "Index and value are the same thing."
 
+**Built (2026-12-03):** `day-5-lists-and-cumulative-review.html`, 21 slides. The plain list
+magnet from Unit 6 shows the reminders and the "Index or Value?" list (`scores = [2, 0, 1]`).
+Three trace rounds use the Unit 6 magnet engine: Round 1 changes positions, Round 2 shows that
+the index stays put, and Round 3 replays Round 1 in AP Pseudocode on a magnet relabeled 1 to 7.
+For Round 3, `lists-magnet.js` gained a `base` option (and `data-base="1"` on static magnets).
+The Outfit Picker bug hunt uses three suspect versions of the next-button code. Suspect B
+(`index > tops.length`) is the cause, and a magnet trace shows it reaching `tops[3]`. The
+cumulative practice is `resonance:19:0`, with ten questions, two per layer, from bits to lists.
+The Day 5 worksheet is built in the review tracker. Sections A to E record the slides' problems:
+the reminders list, the scores expressions, Rounds 1 and 2, App Lab to AP translations, Round 3,
+the random index ranges, wrap versus stop, getColumn, and the bug hunt. Section F copies
+`resonance:19:0`.
+
 ---
 
 ## Troubleshooting moments across the week
