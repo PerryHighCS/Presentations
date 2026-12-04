@@ -480,6 +480,24 @@ here.*
 - **Mechanism:** unchanged click-two-cards logic, with sessionStorage persistence under `actuator-to-mechanism:match-arm`, a perfect overlay only for zero wrong tries, and theme-token colors (`--bad`, `--result`, `--warn`) instead of CSP's teal.
 - **Reuse:** any cause-and-effect diagnosis where students already know the causes; write symptoms that could only come from one cause on the board.
 
+### Animated gear trains (simple, idler, compound) with fragment labels
+- **Where:** `Decks/AR1/First Semester Review/AR1_Final_Exam_Review.html`, slides 14 to 17 (`svg.gear-fig[data-gears]`, `buildGearFig(svg)` before `initSyncDeckReveal`, `initGearRuns(Reveal)` in `afterInit`; a `button[data-gear-run="<svg id>"]` toggles the motion).
+- **Concept:** a face view of meshing spur gears drawn from a JSON list on the `svg`: each gear gives its teeth and either `mesh` (another gear's id, placed at `ang` degrees from it) or `shaft` (same center, turns with it; mark the bigger one `back` so it is drawn dim and dashed behind). Every gear shows its tooth count and an optional label under it (a `|` in the label splits it onto two lines, and `lx` nudges it sideways); a label with `frag` becomes a numbered Reveal fragment, so "Name the Gears" reveals driver, idler, same shaft, and driven one at a time. Pressing the button turns the driver and the whole train with correct directions and speed ratios.
+- **Mechanism:** pitch radius = 5 &times; teeth, so meshing centers sit 5 &times; (t1 + t2) apart; the viewBox fits the train. Each child's angle is computed from its parent every frame (`phi + PI - PI/Nc + (phi - thetaP) * Np / Nc`), which keeps a gap facing each parent tooth, so the teeth visibly mesh at any speed. Built before Reveal starts so the fragment labels register; the animation stops on slide change.
+- **Reuse:** any gear-ratio deck (Mechanical Linkages): write a new `data-gears` list. Keep the drawing under about 1,000 px tall in viewBox units, or text inside it drops below the size floors when it scales down.
+
+### Push-button 5/2 circuit tracer (hold to shift the valve)
+- **Where:** same file, slide 23 (`#ct-sim`, `initCircuitTracer(root)`).
+- **Concept:** a compressor and receiver feed a 5/2 valve with a push button and spring return, driving a double-acting cylinder. Holding the button (pointer or Space/Enter) slides the valve's box pair so the pressed box sits on the ports; letting go returns it. The feeding tube turns blue, the exhausting tube yellow dashed while the piston moves, the active exhaust triangle lights, and a status line narrates the path (1 to 2 at rest, 1 to 4 pressed). Prompts beside it ask students to trace before anyone presses.
+- **Reuse:** other ISO valve actuators (lever, solenoid, pilot) by changing the left-end symbol; single-acting cylinders by dropping the rod-end tube.
+
+### Line 3 work cell map (review throughline)
+- **Where:** same file, slides 3, 6, 13, 21, 29, and 34 (`svg[data-cell-map="all|bracket|drive|pusher|robot|done"]`, `drawCellMap(svg)`).
+- **Concept:** one top-view drawing of a small production cell (conveyor, gear drive, sensor bracket, pneumatic pusher, loading robot) reused as a map at the start of each review block; the value lights one station and fades the rest, and `done` checks off every station for the closing practice.
+- **Reuse:** any multi-topic review that wants a light story: redraw the stations, keep the focus logic.
+
+The same deck's slide 25 reuses Fluid Power Deck 8's Simulation D mystery mode as `initSlowPusher(root)`, trimmed to mystery mode only.
+
 ### Assembly Line project decks (AR1 Fluid Power Decks 10 to 13)
 - **Commit-then-check classifier, reused:** `Decks/AR1/Fluid Power/10 - Assembly_Line_Challenge.html` slide 6 (`initClassifyPart`, copied from Deck 1's `initClassifyFluid`): twelve printed-part ideas sorted into "Counts: does work, fits" and "Does not count" (decorative parts and parts over the 4 in cube). Bins are internally `work` and `nope`. Labels are kept to about 20 characters so two checked chips fit per row in each bin; with longer labels the bins scroll and hide chips after Check. Tray 200px, bins 214px.
 - **One-shot countdown:** `makeCountdown(id)` in Decks 12 (`#build-timer`, "Clean up in") and 13 (`#test-timer`, "Switch in"), adapted from Deck 2's repeating timer: chimes once at zero (`times-up.mp3` in the unit folder) and stops, with duration chips. Markup uses `data-t` hooks inside the wrap instead of id suffixes, so it needs only the wrap id.

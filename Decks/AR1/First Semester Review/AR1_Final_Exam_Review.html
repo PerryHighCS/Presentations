@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="syncdeck-permalink" content="5sga3l">
+<meta name="syncdeck-projects" content="readability">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR1 Final Exam Review</title>
+
+<link rel="stylesheet" href="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../Fluid%20Power/theme.css">
+
+<style>
+/* ============================================================
+   AR1 Semester 1 Final Exam Review (one double period)
+   Color meaning in this deck:
+     blue   (--accent) = the Technician role: read, measure, follow procedures
+     amber  (--hyd)    = the Engineer role: calculate, predict, design
+     coral  (--bad)    = the Troubleshooter role: diagnose, evaluate, correct
+     green  (--result) = key terms and answers
+     yellow (--warn)   = cautions and limits of a model
+   Fluid Power's theme.css is linked for the simulator controls (.seg, .sim-btn,
+   .status-chip) and text helpers (.lead, .prose, .term).
+   ============================================================ */
+
+/* Role pills and role cards */
+.role { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 6px 16px; border-radius: 999px; border: 2px solid currentColor; margin-bottom: 14px; }
+.role.tech { color: var(--accent); }
+.role.eng  { color: var(--hyd); }
+.role.trbl { color: var(--bad); }
+.tech-c { color: var(--accent); }
+.eng-c  { color: var(--hyd); }
+.trbl-c { color: var(--bad); }
+.role-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: var(--gap); }
+.role-card { background: var(--bg-card); border: 1px solid var(--accent-border); border-top: 5px solid var(--accent); border-radius: 10px; padding: 24px 26px; }
+.role-card.eng { border-top-color: var(--hyd); }
+.role-card.trbl { border-top-color: var(--bad); }
+.role-card h3 { font-size: 34px; margin-bottom: 10px; }
+.role-card p { font-size: var(--body); line-height: 1.45; color: var(--text-muted); }
+.role-card .asks { margin-top: 14px; color: var(--text); font-style: italic; }
+
+/* Work order intro slides */
+.wo-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
+.wo-chip { font-size: 24px; line-height: 1.35; color: var(--text); background: var(--bg-card); border: 1px solid var(--accent-border); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: 8px 14px; }
+.wo-chip.eng { border-left-color: var(--hyd); }
+.wo-chip.trbl { border-left-color: var(--bad); }
+.cell-map { display: block; width: 1180px; height: auto; margin: 10px auto 0; }
+.cell-map.big { width: 1300px; }
+
+/* Question and answer pairs */
+.qa { display: flex; flex-direction: column; gap: 16px; }
+.qa .q { font-size: var(--body); line-height: 1.4; color: var(--text); }
+.qa .q b { color: var(--text); }
+.ans { font-size: var(--body); line-height: 1.4; color: var(--text); border-left: 4px solid var(--result); padding: 4px 0 4px 16px; }
+.ans .k { color: var(--result); font-weight: 700; }
+.num-q { font-family: var(--font-mono); font-weight: 700; color: var(--text-dim); margin-right: 10px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+.fig-col { display: flex; flex-direction: column; align-items: center; }
+
+/* Cards used for readings, worked solutions, applications, robots */
+.card { background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 10px; padding: 20px 24px; }
+.card h3 { font-size: 30px; margin-bottom: 8px; }
+.card p { font-size: var(--body); line-height: 1.4; color: var(--text-muted); }
+.card .big { font-family: var(--font-mono); font-size: 44px; font-weight: 700; color: var(--text); }
+.card-row { display: grid; gap: 22px; margin-top: var(--gap); }
+.card-row.c2 { grid-template-columns: 1fr 1fr; }
+.card-row.c4 { grid-template-columns: repeat(4, 1fr); }
+.work { font-family: var(--font-mono); font-size: 26px; line-height: 1.55; color: var(--text); background: #0d1626; border-radius: 8px; padding: 12px 16px; margin-top: 10px; white-space: pre-line; }
+.work .bad-step { color: var(--bad); }
+
+/* Drawings and figures */
+.fig { display: block; height: auto; }
+.fig text { font-family: 'DM Sans', sans-serif; }
+
+/* Gear trains */
+.gear-fig { display: block; width: 100%; height: auto; }
+.gear-fig text { font-family: 'DM Sans', sans-serif; }
+.gear-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gear-btn { font-size: 24px; }
+
+/* Scrambled steps (servicing) */
+.steps4 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; margin-top: var(--gap); }
+.step4 { display: flex; gap: 16px; align-items: baseline; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; padding: 14px 18px; font-size: var(--body); line-height: 1.4; color: var(--text); }
+.step4 .ltr { font-family: var(--font-mono); font-weight: 700; color: var(--accent); }
+
+/* Circuit tracer */
+.ct-wrap { margin-top: 18px; display: grid; grid-template-columns: 860px 1fr; gap: 30px; align-items: start; }
+.ct-svg { display: block; width: 860px; height: auto; }
+.ct-svg text { font-family: 'DM Sans', sans-serif; }
+.ct-ctl { display: flex; gap: 14px; align-items: center; margin-top: 4px; }
+.ct-status { font-size: 30px; line-height: 1.4; color: var(--text); background: var(--bg-card); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 10px 16px; margin-top: 12px; min-height: 132px; box-sizing: border-box; }
+.hold-btn { touch-action: none; user-select: none; }
+.hold-btn[aria-pressed="true"] { background: var(--warn); color: var(--bg); }
+
+/* Simulation D (copied from Fluid Power Deck 8, mystery mode only) */
+.sd-svg { display: block; width: 1360px; height: 400px; margin: 0 auto; }
+.sc-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+.sc-row .ctl-name { font-size: var(--small); color: var(--text-muted); }
+.sc-row .ctl-val { font-family: var(--font-mono); font-size: var(--small); font-weight: 700; color: var(--text); min-width: 80px; }
+.sc-range { width: 230px; accent-color: var(--accent); }
+.sc-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px; }
+.sc-status { box-sizing: border-box; height: 150px; font-size: 24px; line-height: 1.4; color: var(--text); background: var(--bg-card); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 10px 16px; }
+.sc-status.stall { border-left-color: var(--bad); }
+.sc-log { box-sizing: border-box; height: 150px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; padding: 0 12px 6px; scrollbar-color: rgba(93,170,255,0.6) transparent; }
+.sc-log th { position: sticky; top: 0; background: var(--bg-card); padding-top: 6px; }
+.sc-log::-webkit-scrollbar { width: 12px; }
+.sc-log::-webkit-scrollbar-thumb { background: rgba(93,170,255,0.6); border-radius: 6px; }
+.sc-log table { width: 100%; border-collapse: collapse; font-size: 22px; }
+.sc-log th { text-align: left; color: var(--text-muted); font-weight: 700; padding: 2px 6px; }
+.sc-log td { color: var(--text); padding: 2px 6px; font-family: var(--font-mono); }
+.sc-log .empty td { color: var(--text-dim); font-family: var(--font-ui); }
+.sd-sep { width: 1px; height: 34px; background: var(--accent-border); margin: 0 6px; }
+.sc-range.short { width: 150px; }
+.sd-sel { font-family: var(--font-ui); font-size: var(--small); font-weight: 700; color: var(--text); background: var(--bg-card); border: 2px solid var(--accent-border); border-radius: 8px; padding: 6px 10px; }
+.sd-sim .sc-bottom { grid-template-columns: 1fr 1.25fr; }
+.sd-sim .sc-status, .sd-sim .sc-log { height: 128px; }
+
+/* Reference table for the slow pusher */
+.ref-table { border-collapse: collapse; font-size: 26px; margin-top: 12px; }
+.ref-table th, .ref-table td { padding: 8px 18px; border-bottom: 1px solid var(--accent-border); text-align: left; }
+.ref-table th { color: var(--text-muted); font-weight: 700; }
+.ref-table td { color: var(--text); font-family: var(--font-mono); }
+.ref-table td:first-child { font-family: var(--font-ui); }
+
+/* Robots */
+.robot-card img { display: block; width: 100%; height: 210px; object-fit: cover; border-radius: 8px; margin: 0 0 10px; background: #fff; }
+.robot-card h3 { font-size: 30px; }
+.robot-card p { font-size: 30px; line-height: 1.35; }
+.job-list { display: flex; flex-direction: column; gap: 10px; margin-top: var(--gap); }
+.job { display: grid; grid-template-columns: 1fr 470px; gap: 20px; align-items: center; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; padding: 8px 20px; }
+.job p { font-size: var(--body); line-height: 1.35; color: var(--text); }
+.job .ans { font-size: 30px; }
+
+/* Shift handoff and fix-the-misses */
+.protocol { display: flex; flex-direction: column; gap: 16px; margin-top: var(--gap); }
+.protocol .card p { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="reveal"><div class="slides">
+
+<!-- SLIDE 01 · Title -->
+<section>
+  <div class="slide-inner slide-center">
+    <span class="slide-tag">AR1 &nbsp;·&nbsp; Semester 1 &nbsp;·&nbsp; Final Exam Review</span>
+    <h1 class="title-h1">Bring Line 3 Back</h1>
+    <p class="lead" style="margin-top:var(--gap);text-align:center;">Today you review the whole semester by thinking like a <span class="tech-c">technician</span>, an <span class="eng-c">engineer</span>, and a <span class="trbl-c">troubleshooter</span>.</p>
+  </div>
+  <div class="glow" style="width:620px;height:620px;left:-160px;top:-160px;background:radial-gradient(circle,rgba(93,170,255,0.07),transparent 70%);"></div>
+  <div class="glow" style="width:560px;height:560px;right:-140px;bottom:-160px;background:radial-gradient(circle,rgba(255,138,128,0.05),transparent 70%);"></div>
+  <aside class="notes">One double period, about 90 minutes. Students need individual whiteboards and markers. Timing: diagnostic 10 minutes, the bracket 15, the conveyor drive 20, the pusher 20, the loading robot 10, and the shift handoff 15. If time runs short, keep the diagnostic, the gear progression, circuit tracing and the slow pusher, and the final corrections; cut scenarios first.</aside>
+</section>
+
+<!-- SLIDE 02 · Three ways to think -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">The Three Roles</span>
+    <h2>Three Ways to Think</h2>
+    <p class="prose">Every exam question asks you to do one of three jobs. Knowing which job a question wants is often the first step to answering it.</p>
+    <div class="role-cards">
+      <div class="role-card fragment fade-up">
+        <h3 class="tech-c">Technician</h3>
+        <p>A technician <span class="term">reads</span> drawings, <span class="term">measures</span> parts, and <span class="term">follows procedures</span>.</p>
+        <p class="asks">&ldquo;What does this show? Which tool or source do I use?&rdquo;</p>
+      </div>
+      <div class="role-card eng fragment fade-up">
+        <h3 class="eng-c">Engineer</h3>
+        <p>An engineer <span class="term">calculates</span>, <span class="term">predicts</span>, and <span class="term">designs</span>.</p>
+        <p class="asks">&ldquo;How much? What happens if something changes?&rdquo;</p>
+      </div>
+      <div class="role-card trbl fragment fade-up">
+        <h3 class="trbl-c">Troubleshooter</h3>
+        <p>A troubleshooter <span class="term">diagnoses</span> a fault, <span class="term">evaluates</span> someone&rsquo;s work, and <span class="term">corrects</span> it.</p>
+        <p class="asks">&ldquo;Why doesn&rsquo;t it work? What is wrong with this answer?&rdquo;</p>
+      </div>
+    </div>
+    <p class="prose fragment fade-up" style="margin-top:var(--gap);">When a question stalls you on the final, ask which of the three it needs.</p>
+  </div>
+  <aside class="notes">The three roles come from the review plan. Every work order today runs through all three, and the slide tag on each practice slide names the role. Point at the role pill whenever a new slide comes up so students start sorting questions by the kind of thinking they need.</aside>
+</section>
+
+<!-- SLIDE 03 · Line 3 -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">The Work Cell</span>
+    <h2>Line 3</h2>
+    <p class="prose">Line 3 fills boxes with parts. It is down for its yearly rebuild, and your crew has four work orders to bring it back. Each work order covers part of the semester.</p>
+    <svg class="cell-map big" data-cell-map="all" viewBox="0 0 1200 430" role="img" aria-label="A top view of Line 3: a conveyor carries boxes from left to right. A motor and gears drive it at the left end, a robot loads parts into the boxes, a sensor on a bracket watches the belt, and a pneumatic pusher pushes full boxes off the belt into a chute."></svg>
+  </div>
+  <aside class="notes">Keep the story light. It gives each block a reason to exist, and the map comes back at the start of each work order with that station lit up. Bracket: drawings, measurement, CAD, and procedures. Conveyor drive: gears. Pusher: fluid power. Loading robot: robotic systems.</aside>
+</section>
+
+<!-- SLIDE 04 · Warmup instructions -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Warmup &nbsp;·&nbsp; On Your Own</span>
+    <h2>The Warmup</h2>
+    <p class="prose">Answer <span class="term">12 short questions</span>, two from each part of the semester. Work alone and do not look anything up.</p>
+    <p class="prose">After each answer, say how sure you are: <span class="term">sure</span>, <span class="term">somewhat sure</span>, or <span class="term">guessing</span>. Be honest. A wrong answer you were sure about tells us exactly what to fix today.</p>
+    <div class="wo-row">
+      <span class="wo-chip">Automation and safety</span>
+      <span class="wo-chip">Drawings and measurement</span>
+      <span class="wo-chip">CAD</span>
+      <span class="wo-chip">Gears</span>
+      <span class="wo-chip">Fluid power</span>
+      <span class="wo-chip">Robots</span>
+    </div>
+  </div>
+  <aside class="notes">Read the instructions aloud before starting the activity, since the questions cover this slide once they open. Stress the honesty about confidence: it is what makes the results useful.</aside>
+</section>
+
+<!-- SLIDE 05 · Diagnostic -->
+<section
+  data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:4:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "A packaging machine folds every box the same way. It cannot be reprogrammed for a different task without being rebuilt. How would you classify it?", "order": 0, "responseTimeLimitMs": 60000, "options": [{"id": "q1a", "text": "A robot, because it moves on its own", "isCorrect": false}, {"id": "q1b", "text": "An automated machine, but not a robot", "isCorrect": true}, {"id": "q1c", "text": "A robot, because it uses sensors", "isCorrect": false}, {"id": "q1d", "text": "Neither, because a person turns it on", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 1, "responseTimeLimitMs": 20000, "options": [{"id": "q2a", "text": "Sure", "isCorrect": false}, {"id": "q2b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q2c", "text": "Guessing", "isCorrect": false}]}, {"id": "q3", "type": "multiple-choice", "text": "A technician spills a cleaning chemical while servicing a machine. Where should they look to find out how to clean it up safely?", "order": 2, "responseTimeLimitMs": 60000, "options": [{"id": "q3a", "text": "The machine&#39;s installation manual", "isCorrect": false}, {"id": "q3b", "text": "The company&#39;s website", "isCorrect": false}, {"id": "q3c", "text": "A coworker who has used it before", "isCorrect": false}, {"id": "q3d", "text": "The chemical&#39;s Safety Data Sheet (SDS)", "isCorrect": true}]}, {"id": "q4", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 3, "responseTimeLimitMs": 20000, "options": [{"id": "q4a", "text": "Sure", "isCorrect": false}, {"id": "q4b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q4c", "text": "Guessing", "isCorrect": false}]}, {"id": "q5", "type": "multiple-choice", "text": "A drawing labels a hole Ø12. What does that mean?", "order": 4, "responseTimeLimitMs": 60000, "options": [{"id": "q5a", "text": "The hole&#39;s diameter is 12", "isCorrect": true}, {"id": "q5b", "text": "The hole&#39;s radius is 12", "isCorrect": false}, {"id": "q5c", "text": "The hole is 12 deep", "isCorrect": false}, {"id": "q5d", "text": "There are 12 holes", "isCorrect": false}]}, {"id": "q6", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 5, "responseTimeLimitMs": 20000, "options": [{"id": "q6a", "text": "Sure", "isCorrect": false}, {"id": "q6b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q6c", "text": "Guessing", "isCorrect": false}]}, {"id": "q7", "type": "multiple-choice", "text": "A hole must measure 6.35 ± 0.05 mm. Which tool should a technician use to check it?", "order": 6, "responseTimeLimitMs": 60000, "options": [{"id": "q7a", "text": "A steel ruler marked in millimeters", "isCorrect": false}, {"id": "q7b", "text": "A tape measure", "isCorrect": false}, {"id": "q7c", "text": "A digital caliper that reads to 0.01 mm", "isCorrect": true}, {"id": "q7d", "text": "A protractor", "isCorrect": false}]}, {"id": "q8", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 7, "responseTimeLimitMs": 20000, "options": [{"id": "q8a", "text": "Sure", "isCorrect": false}, {"id": "q8b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q8c", "text": "Guessing", "isCorrect": false}]}, {"id": "q9", "type": "multiple-choice", "text": "What does a dashed line on an orthographic view show?", "order": 8, "responseTimeLimitMs": 60000, "options": [{"id": "q9a", "text": "The center of a hole", "isCorrect": false}, {"id": "q9b", "text": "A dimension", "isCorrect": false}, {"id": "q9c", "text": "A cutting plane", "isCorrect": false}, {"id": "q9d", "text": "An edge hidden behind the surface you are looking at", "isCorrect": true}]}, {"id": "q10", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 9, "responseTimeLimitMs": 20000, "options": [{"id": "q10a", "text": "Sure", "isCorrect": false}, {"id": "q10b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q10c", "text": "Guessing", "isCorrect": false}]}, {"id": "q11", "type": "multiple-choice", "text": "Onshape will not extrude a sketch into a solid. What is the most likely problem?", "order": 10, "responseTimeLimitMs": 60000, "options": [{"id": "q11a", "text": "The profile is not closed: two lines do not meet", "isCorrect": true}, {"id": "q11b", "text": "The sketch has too many dimensions", "isCorrect": false}, {"id": "q11c", "text": "The lines are too long", "isCorrect": false}, {"id": "q11d", "text": "The sketch is on the top plane", "isCorrect": false}]}, {"id": "q12", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 11, "responseTimeLimitMs": 20000, "options": [{"id": "q12a", "text": "Sure", "isCorrect": false}, {"id": "q12b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q12c", "text": "Guessing", "isCorrect": false}]}, {"id": "q13", "type": "multiple-choice", "text": "A 12-tooth driver gear turns a 36-tooth driven gear. The driver spins at 300 RPM. How fast does the driven gear spin?", "order": 12, "responseTimeLimitMs": 60000, "options": [{"id": "q13a", "text": "900 RPM", "isCorrect": false}, {"id": "q13b", "text": "3,600 RPM", "isCorrect": false}, {"id": "q13c", "text": "100 RPM", "isCorrect": true}, {"id": "q13d", "text": "150 RPM", "isCorrect": false}]}, {"id": "q14", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 13, "responseTimeLimitMs": 20000, "options": [{"id": "q14a", "text": "Sure", "isCorrect": false}, {"id": "q14b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q14c", "text": "Guessing", "isCorrect": false}]}, {"id": "q15", "type": "multiple-choice", "text": "An idler gear is added between a driver gear and a driven gear. What changes?", "order": 14, "responseTimeLimitMs": 60000, "options": [{"id": "q15a", "text": "The gear ratio doubles", "isCorrect": false}, {"id": "q15b", "text": "The driven gear turns the other way, and the ratio stays the same", "isCorrect": true}, {"id": "q15c", "text": "The driven gear turns faster", "isCorrect": false}, {"id": "q15d", "text": "The torque increases", "isCorrect": false}]}, {"id": "q16", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 15, "responseTimeLimitMs": 20000, "options": [{"id": "q16a", "text": "Sure", "isCorrect": false}, {"id": "q16b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q16c", "text": "Guessing", "isCorrect": false}]}, {"id": "q17", "type": "multiple-choice", "text": "When you push on the rod of a pneumatic cylinder, it feels springy, but a hydraulic cylinder feels solid. Why?", "order": 16, "responseTimeLimitMs": 60000, "options": [{"id": "q17a", "text": "Air compresses, and oil barely compresses", "isCorrect": true}, {"id": "q17b", "text": "Air is lighter than oil", "isCorrect": false}, {"id": "q17c", "text": "Hydraulic cylinders are always bigger", "isCorrect": false}, {"id": "q17d", "text": "Air leaks out past the seals", "isCorrect": false}]}, {"id": "q18", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 17, "responseTimeLimitMs": 20000, "options": [{"id": "q18a", "text": "Sure", "isCorrect": false}, {"id": "q18b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q18c", "text": "Guessing", "isCorrect": false}]}, {"id": "q19", "type": "multiple-choice", "text": "A double-acting cylinder is controlled by a 5/2 valve with a push button and a spring return. Pressing the button extends the cylinder. What happens when the button is released?", "order": 18, "responseTimeLimitMs": 60000, "options": [{"id": "q19a", "text": "The cylinder stays extended", "isCorrect": false}, {"id": "q19b", "text": "The cylinder stops halfway", "isCorrect": false}, {"id": "q19c", "text": "The air exhausts and the cylinder goes limp", "isCorrect": false}, {"id": "q19d", "text": "The spring shifts the valve back, and the cylinder retracts", "isCorrect": true}]}, {"id": "q20", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 19, "responseTimeLimitMs": 20000, "options": [{"id": "q20a", "text": "Sure", "isCorrect": false}, {"id": "q20b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q20c", "text": "Guessing", "isCorrect": false}]}, {"id": "q21", "type": "multiple-choice", "text": "How many degrees of freedom are needed to place an object at any position and in any orientation in space?", "order": 20, "responseTimeLimitMs": 60000, "options": [{"id": "q21a", "text": "3", "isCorrect": false}, {"id": "q21b", "text": "4", "isCorrect": false}, {"id": "q21c", "text": "6", "isCorrect": true}, {"id": "q21d", "text": "12", "isCorrect": false}]}, {"id": "q22", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 21, "responseTimeLimitMs": 20000, "options": [{"id": "q22a", "text": "Sure", "isCorrect": false}, {"id": "q22b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q22c", "text": "Guessing", "isCorrect": false}]}, {"id": "q23", "type": "multiple-choice", "text": "A robot must pick light candies off a fast conveyor, hundreds every minute. Which robot type fits best?", "order": 22, "responseTimeLimitMs": 60000, "options": [{"id": "q23a", "text": "Articulated", "isCorrect": false}, {"id": "q23b", "text": "Delta", "isCorrect": true}, {"id": "q23c", "text": "Cartesian", "isCorrect": false}, {"id": "q23d", "text": "None, because robots are too slow for this", "isCorrect": false}]}, {"id": "q24", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 23, "responseTimeLimitMs": 20000, "options": [{"id": "q24a", "text": "Sure", "isCorrect": false}, {"id": "q24b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q24c", "text": "Guessing", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Warmup &nbsp;·&nbsp; On Your Own</span>
+    <h2>What Do You Remember?</h2>
+    <p class="prose">Answer <span class="term">12 short questions</span> on your own. After each one, say how sure you are.</p>
+  </div>
+  <aside class="notes">Ten minutes. Collect every response before showing answers. Look first for confidently wrong answers: they point to misconceptions, while guesses point to gaps. Answers: (1) an automated machine, but not a robot; (2) the chemical&rsquo;s Safety Data Sheet; (3) the hole&rsquo;s diameter is 12; (4) a digital caliper reading to 0.01 mm; (5) an edge hidden behind the surface; (6) the profile is not closed; (7) 100 RPM; (8) the driven gear turns the other way and the ratio stays the same; (9) air compresses and oil barely does; (10) the spring shifts the valve back and the cylinder retracts; (11) 6; (12) delta. Note which areas need the most time and adjust the work orders.</aside>
+</section>
+
+<!-- SLIDE 06 · Work order 1 -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Work Order 1 &nbsp;·&nbsp; Drawings, Measurement, CAD, and Procedures</span>
+    <h2>The Sensor Bracket</h2>
+    <p class="prose">The bracket that holds Line 3&rsquo;s part sensor cracked. Read its drawing, check a new one, fix its CAD model, and install it safely.</p>
+    <svg class="cell-map" data-cell-map="bracket" viewBox="0 0 1200 430" role="img" aria-label="The Line 3 map with the sensor bracket lit up."></svg>
+  </div>
+  <aside class="notes">Fifteen minutes for this work order. Students work on whiteboards for every prompt; reveal answers only after boards are up.</aside>
+</section>
+
+<!-- SLIDE 07 · Read the drawing -->
+<section>
+  <div class="slide-inner" style="max-width:1520px;">
+    <span class="role tech">Technician &middot; Read it</span>
+    <h2>Read the Bracket Drawing</h2>
+    <div class="two-col" style="grid-template-columns:820px 1fr;">
+      <svg class="fig" style="width:820px;" viewBox="0 90 760 550" role="img" aria-label="An orthographic drawing of an L-shaped bracket in millimeters. The top view sits above the front view, and the right side view sits to the right of the front view. The base is 80 long and 40 deep, the bracket is 45 tall overall, the base has two holes marked 2 times diameter 6, and the upright has one hole marked diameter 8. Dashed hidden lines in the front view show the base holes and the upright hole.">
+        <g fill="none" stroke="#c9d6e6" stroke-width="3" stroke-linejoin="round">
+          <!-- front view -->
+          <path d="M100 560 H420 V540 H120 V380 H100 Z"/>
+          <!-- top view -->
+          <rect x="100" y="120" width="320" height="160"/>
+          <path d="M120 120 V280"/>
+          <circle cx="240" cy="200" r="12"/><circle cx="360" cy="200" r="12"/>
+          <!-- right side view -->
+          <rect x="520" y="380" width="160" height="180"/>
+          <path d="M520 540 H680"/>
+          <circle cx="600" cy="448" r="16"/>
+        </g>
+        <g fill="none" stroke="#c9d6e6" stroke-width="2.5" stroke-dasharray="9 6">
+          <path d="M228 540 V560 M252 540 V560 M348 540 V560 M372 540 V560"/>
+          <path d="M100 432 H120 M100 464 H120"/>
+          <path d="M100 184 H120 M100 216 H120"/>
+          <path d="M588 540 V560 M612 540 V560"/>
+        </g>
+        <g stroke="#8fa3bb" stroke-width="1.5" fill="#8fa3bb">
+          <!-- 80 overall -->
+          <path d="M100 568 V610 M420 568 V610" fill="none"/>
+          <path d="M100 600 H420" fill="none"/><path d="M100 600 l14 -5 v10 z M420 600 l-14 -5 v10 z"/>
+          <!-- 45 overall height -->
+          <path d="M92 380 H52 M92 560 H52" fill="none"/>
+          <path d="M62 380 V560" fill="none"/><path d="M62 380 l-5 14 h10 z M62 560 l-5 -14 h10 z"/>
+          <!-- 40 depth in top view -->
+          <path d="M92 120 H52 M92 280 H52" fill="none"/>
+          <path d="M62 120 V280" fill="none"/><path d="M62 120 l-5 14 h10 z M62 280 l-5 -14 h10 z"/>
+          <!-- leaders -->
+          <path d="M369 191 L400 160 H430" fill="none"/>
+          <path d="M612 436 L640 408 H690" fill="none"/>
+        </g>
+        <g font-size="26" fill="#e8f2ff">
+          <text x="260" y="630" text-anchor="middle">80</text>
+          <text x="44" y="478" text-anchor="middle" transform="rotate(-90 44 478)">45</text>
+          <text x="44" y="200" text-anchor="middle" transform="rotate(-90 44 200)">40</text>
+          <text x="434" y="168">2× Ø6</text>
+          <text x="694" y="416">Ø8</text>
+        </g>
+        <g font-size="22" fill="rgba(232,242,255,0.66)" font-weight="700" letter-spacing="2">
+          <text x="260" y="108" text-anchor="middle">TOP</text>
+          <text x="420" y="372" text-anchor="end">FRONT</text>
+          <text x="600" y="372" text-anchor="middle">RIGHT SIDE</text>
+        </g>
+      </svg>
+      <div class="qa">
+        <p class="q"><span class="num-q">1</span>What does <b>2× Ø6</b> mean?</p>
+        <p class="ans fragment fade-up">There are <span class="k">two holes</span>, each with a <span class="k">diameter</span> of 6&nbsp;mm.</p>
+        <p class="q"><span class="num-q">2</span>The drawing shows three <b>orthographic views</b>. How do you know which view is the top view?</p>
+        <p class="ans fragment fade-up">On an orthographic drawing, the <span class="k">top view goes above</span> the front view, and the <span class="k">right side view goes to its right</span>.</p>
+        <p class="q"><span class="num-q">3</span>What do the dashed lines in the front view show?</p>
+        <p class="ans fragment fade-up"><span class="k">Hidden edges</span>: the base holes and the upright&rsquo;s hole are behind the surface you are looking at.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Dimensions are in millimeters. Ask for the overall height too (45). Students often mistake hidden lines for center lines; center lines are long-short-long, hidden lines are short even dashes. If students mix up where the views go, point out that each view sits on the side it was viewed from: the top view above the front view, and the right side view to its right.</aside>
+</section>
+
+<!-- SLIDE 08 · Check the part -->
+<section>
+  <div class="slide-inner">
+    <span class="role tech">Technician &middot; Measure it</span>
+    <h2>Check the New Bracket</h2>
+    <p class="prose">The drawing calls for each base hole to be <span class="term">Ø6.00 &plusmn; 0.05&nbsp;mm</span>. Two technicians check the same hole on the new bracket.</p>
+    <div class="card-row c2">
+      <div class="card"><h3>Steel ruler, 1&nbsp;mm marks</h3><p class="big">&ldquo;about 6&rdquo;</p></div>
+      <div class="card"><h3>Digital caliper, 0.01&nbsp;mm</h3><p class="big">6.12&nbsp;mm</p></div>
+    </div>
+    <div class="qa" style="margin-top:var(--gap);">
+      <p class="q"><span class="num-q">1</span>Does the hole pass? <span class="num-q" style="margin-left:24px;">2</span>Why can&rsquo;t the ruler decide?</p>
+      <p class="ans fragment fade-up">It <span class="k">fails</span>. The hole may measure from 5.95 to 6.05&nbsp;mm, and 6.12 is too big.</p>
+      <p class="ans fragment fade-up">The whole tolerance band is only 0.1&nbsp;mm wide, but the ruler&rsquo;s smallest mark is 1&nbsp;mm. Choose a tool that reads about <span class="k">ten times finer</span> than the tolerance.</p>
+    </div>
+  </div>
+  <aside class="notes">Precision is the smallest step an instrument can show. The ten-to-one rule is a common shop guideline: a 0.10 mm band needs a tool that resolves 0.01 mm. A ruler is fine for a tolerance of plus or minus 1 mm.</aside>
+</section>
+
+<!-- SLIDE 09 · Find the right source -->
+<section>
+  <div class="slide-inner">
+    <span class="role tech">Technician &middot; Follow the procedure</span>
+    <h2>Find the Right Source</h2>
+    <div class="qa">
+      <p class="q"><span class="num-q">1</span>The new bracket must be bolted to the machine frame with a set tightness. Where do you find the installation steps?</p>
+      <p class="ans fragment fade-up">In the <span class="k">manufacturer&rsquo;s documentation</span> for the machine: its installation manual.</p>
+      <p class="q"><span class="num-q">2</span>You spill the thread-locking liquid used on the bolts. Where do you find how to clean it up and what protection to wear?</p>
+      <p class="ans fragment fade-up">In that chemical&rsquo;s <span class="k">Safety Data Sheet (SDS)</span>.</p>
+      <p class="q"><span class="num-q">3</span>Line 3&rsquo;s conveyor runs the same motion all day. Its loading robot can be reprogrammed to pick a new part. Which is a robot?</p>
+      <p class="ans fragment fade-up">Both are <span class="k">automated</span>, but only the loading arm is a <span class="k">robot</span>: a reprogrammable machine that can be set up for many different tasks.</p>
+    </div>
+  </div>
+  <aside class="notes">Automation means a machine does a task without a person doing it by hand. A robot is one kind of automation: a reprogrammable, multifunctional manipulator. A fixed conveyor or capping machine is automated but not a robot.</aside>
+</section>
+
+<!-- SLIDE 10 · Predict the change -->
+<section>
+  <div class="slide-inner">
+    <span class="role eng">Engineer &middot; Predict it</span>
+    <h2>Predict the Change</h2>
+    <p class="prose">The bracket&rsquo;s mass depends on its volume, and a hole&rsquo;s area depends on its diameter: <span class="term">A&nbsp;=&nbsp;&pi;d&sup2;&nbsp;&divide;&nbsp;4</span>. Predict each change before you calculate.</p>
+    <div class="qa" style="margin-top:var(--gap);">
+      <p class="q"><span class="num-q">1</span>The plate gets thicker, from 5&nbsp;mm to 10&nbsp;mm. What happens to its mass?</p>
+      <p class="ans fragment fade-up">It <span class="k">doubles</span>. Mass grows in step with thickness: double one, double the other.</p>
+      <p class="q"><span class="num-q">2</span>The hole&rsquo;s diameter doubles, from 6&nbsp;mm to 12&nbsp;mm. What happens to its area?</p>
+      <p class="ans fragment fade-up">It becomes <span class="k">four times</span> as large, because the diameter is squared: 2&sup2; = 4.</p>
+      <p class="q"><span class="num-q">3</span>The drill feeds twice as fast. What happens to the time to drill the hole?</p>
+      <p class="ans fragment fade-up">It is <span class="k">cut in half</span>. Time = depth &divide; feed rate, so a bigger feed rate means less time.</p>
+    </div>
+  </div>
+  <aside class="notes">Three kinds of relationships: direct (double the input, double the output), squared (double the input, four times the output), and inverse (double the input, half the output). The squared case comes back in fluid power: doubling a piston&rsquo;s diameter gives four times the area and four times the force.</aside>
+</section>
+
+<!-- SLIDE 11 · Why won't it extrude -->
+<section>
+  <div class="slide-inner">
+    <span class="role trbl">Troubleshooter &middot; Find the fault</span>
+    <h2>Why Won&rsquo;t It Extrude?</h2>
+    <div class="two-col" style="grid-template-columns:700px 1fr;">
+      <svg class="fig" style="width:700px;" viewBox="0 0 700 520" role="img" aria-label="A CAD sketch of the bracket's L-shaped side profile drawn as six blue lines, which Onshape uses for an under-defined sketch. At the top of the upright, the last line stops just short of the first line's endpoint, leaving a tiny gap. The sketch is not shaded, and a message reads: No sketch region to select. In the last step, the gap is closed and the profile shades in with a translucent blue fill.">
+        <defs><pattern id="sk-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 H0 V40" fill="none" stroke="rgba(42,143,255,0.12)" stroke-width="1"/></pattern></defs>
+        <rect x="0" y="0" width="700" height="520" rx="10" fill="#0a1120"/>
+        <rect x="0" y="0" width="700" height="520" rx="10" fill="url(#sk-grid)"/>
+        <g class="fragment fade-out" data-fragment-index="3">
+          <g stroke="#5daaff" stroke-width="3" fill="none">
+            <path d="M120 120 V440 H600 V400 H160 V122"/>
+            <path d="M120 120 H153"/>
+          </g>
+          <g fill="#5daaff">
+            <circle cx="120" cy="120" r="6"/><circle cx="120" cy="440" r="6"/><circle cx="600" cy="440" r="6"/>
+            <circle cx="600" cy="400" r="6"/><circle cx="160" cy="400" r="6"/><circle cx="160" cy="122" r="6"/><circle cx="153" cy="120" r="6"/>
+          </g>
+          <circle class="fragment fade-up" data-fragment-index="1" cx="157" cy="121" r="34" fill="none" stroke="#ff8a80" stroke-width="4"/>
+          <rect x="250" y="160" width="400" height="56" rx="8" fill="#3a4556"/>
+          <text x="450" y="197" text-anchor="middle" font-size="26" font-weight="700" fill="#e8f2ff">No sketch region to select</text>
+        </g>
+        <g class="fragment fade-in" data-fragment-index="3">
+          <path d="M120 120 V440 H600 V400 H160 V120 Z" fill="rgba(93,170,255,0.28)" stroke="#5daaff" stroke-width="3" stroke-linejoin="round"/>
+          <g fill="#5daaff"><circle cx="120" cy="120" r="6"/><circle cx="120" cy="440" r="6"/><circle cx="600" cy="440" r="6"/><circle cx="600" cy="400" r="6"/><circle cx="160" cy="400" r="6"/><circle cx="160" cy="120" r="6"/></g>
+        </g>
+      </svg>
+      <div class="qa">
+        <p class="q">The bracket&rsquo;s side profile looks finished, but Extrude will not make it solid. What is wrong, and how do you fix it?</p>
+        <p class="ans fragment fade-up" data-fragment-index="1">The profile is <span class="k">open</span>: at the top of the upright, the last line stops just short of the first line&rsquo;s endpoint.</p>
+        <p class="ans fragment fade-up" data-fragment-index="2">Extrude needs a <span class="k">closed loop</span>. Drag the loose endpoint onto the other one so they become <span class="k">coincident</span>, and the profile shades in.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Other causes of an open profile: overlapping lines, a stray extra line, or a line drawn twice. In Onshape, a closed profile shades in, and an open one stays unshaded, so the shading is the quick check. The lines are blue because the sketch is under-defined; fully defined lines turn white (black in light mode). Under-defined is not the problem here, since an under-defined closed sketch still extrudes. Variables are made with the Variable feature (or the Variable Studio) and typed into dimensions as #name.</aside>
+</section>
+
+<!-- SLIDE 12 · Model it efficiently -->
+<section>
+  <div class="slide-inner">
+    <span class="role eng">Engineer &middot; Design it</span>
+    <h2>Model the Bracket Efficiently</h2>
+    <div class="qa">
+      <p class="q"><span class="num-q">1</span>The upright gets a rounded top, and its Ø8 hole must stay centered in that curve even if the radius changes. Which constraint keeps it there?</p>
+      <p class="ans fragment fade-up"><span class="k">Concentric</span>: it locks the circle&rsquo;s center to the arc&rsquo;s center.</p>
+      <p class="q"><span class="num-q">2</span>The bracket is the same on the left and the right. How can you model it with less work?</p>
+      <p class="ans fragment fade-up">Model <span class="k">one half and mirror</span> it, or extrude symmetrically about the center plane.</p>
+      <p class="q"><span class="num-q">3</span>The customer will want a thicker bracket next month. How do you set up the model so that change takes one edit?</p>
+      <p class="ans fragment fade-up">Build it <span class="k">parametrically</span>: drive the thickness from a <span class="k">variable</span> such as #thickness, and every feature that uses it updates.</p>
+    </div>
+  </div>
+  <aside class="notes">Keep this conceptual; nobody opens Onshape today. Parametric modeling means the model is controlled by dimensions and relationships, so changing a value rebuilds everything that depends on it.</aside>
+</section>
+
+<!-- SLIDE 13 · Work order 2 -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Work Order 2 &nbsp;·&nbsp; Gears</span>
+    <h2>The Conveyor Drive</h2>
+    <p class="prose">The conveyor&rsquo;s gearbox was rebuilt with the wrong gears, and the belt runs too fast. Read the gear train, work out what it really delivers, and design one that works.</p>
+    <svg class="cell-map" data-cell-map="drive" viewBox="0 0 1200 430" role="img" aria-label="The Line 3 map with the conveyor drive lit up."></svg>
+  </div>
+  <aside class="notes">Twenty minutes. Convention for every problem: gear ratio = driven teeth &divide; driver teeth; output RPM = input RPM &divide; ratio; for a compound train, multiply the stage ratios.</aside>
+</section>
+
+<!-- SLIDE 14 · Name the gears -->
+<section>
+  <div class="slide-inner" style="max-width:1520px;">
+    <span class="role tech">Technician &middot; Read it</span>
+    <h2>Name the Gears</h2>
+    <p class="prose">The motor turns the 12-tooth gear on the left, and the 48-tooth gear turns the belt&rsquo;s roller. Name the job of every gear.</p>
+    <div class="gear-wrap">
+      <svg class="gear-fig" id="gears-name" style="max-width:1320px;" data-gears='[{"id":"A","t":12,"label":"Driver","frag":1},{"id":"B","t":24,"mesh":"A","label":"Idler","frag":2},{"id":"C","t":36,"mesh":"B","back":true},{"id":"D","t":12,"shaft":"C","label":"Compound|(same shaft)","frag":3},{"id":"E","t":48,"mesh":"D","label":"Driven","frag":4}]' role="img" aria-label="A gear train: a 12-tooth driver meshes with a 24-tooth idler, which meshes with a 36-tooth gear. A 12-tooth gear sits on the same shaft as the 36-tooth gear and meshes with a 48-tooth driven gear."></svg>
+      <button type="button" class="sim-btn gear-btn" data-gear-run="gears-name" aria-pressed="false">Turn the motor</button>
+    </div>
+  </div>
+  <aside class="notes">Labels appear one at a time. Driver: connected to the motor, it puts power in. Idler: sits between two gears and only reverses direction. The 36-tooth and 12-tooth gears share a shaft, so they turn at the same speed; that is what makes this a compound train. Driven: delivers the output. Press Turn the motor to show the motion and directions. Overall ratio, for anyone who finishes early: (36 &divide; 12) &times; (48 &divide; 12) = 3 &times; 4 = 12:1; the idler cancels.</aside>
+</section>
+
+<!-- SLIDE 15 · Challenge 1 -->
+<section>
+  <div class="slide-inner" style="max-width:1520px;">
+    <span class="role eng">Engineer &middot; Challenge 1</span>
+    <h2>A Simple Gear Train</h2>
+    <div class="two-col" style="grid-template-columns:640px 1fr;">
+      <div class="gear-wrap">
+        <svg class="gear-fig" id="gears-c1" data-gears='[{"id":"A","t":10,"label":"Driver"},{"id":"B","t":40,"mesh":"A","label":"Driven"}]' role="img" aria-label="A 10-tooth driver gear meshing with a 40-tooth driven gear."></svg>
+        <button type="button" class="sim-btn gear-btn" data-gear-run="gears-c1" aria-pressed="false">Turn the driver</button>
+      </div>
+      <div class="qa">
+        <p class="q">A <b>10-tooth</b> driver turns a <b>40-tooth</b> driven gear. The motor spins the driver at <b>800 RPM</b>. Find the gear ratio and the output speed. Which way does the output turn, and what happens to the torque?</p>
+        <p class="ans fragment fade-up">Ratio = 40 &divide; 10 = <span class="k">4:1</span></p>
+        <p class="ans fragment fade-up">Output = 800 &divide; 4 = <span class="k">200 RPM</span>, turning the <span class="k">opposite way</span>.</p>
+        <p class="ans fragment fade-up">Torque is about <span class="k">four times</span> larger. Friction makes the real gain a little less.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">A 4:1 ratio means the driver turns four times for each turn of the driven gear. Slower output means more torque: the speed and torque change by the same factor in opposite directions.</aside>
+</section>
+
+<!-- SLIDE 16 · Challenge 2 -->
+<section>
+  <div class="slide-inner" style="max-width:1520px;">
+    <span class="role eng">Engineer &middot; Challenge 2</span>
+    <h2>Add an Idler</h2>
+    <div class="two-col" style="grid-template-columns:700px 1fr;">
+      <div class="gear-wrap">
+        <svg class="gear-fig" id="gears-c2" data-gears='[{"id":"A","t":10,"label":"Driver"},{"id":"B","t":25,"mesh":"A","label":"Idler"},{"id":"C","t":20,"mesh":"B","label":"Driven"}]' role="img" aria-label="A 10-tooth driver meshing with a 25-tooth idler, which meshes with a 20-tooth driven gear."></svg>
+        <button type="button" class="sim-btn gear-btn" data-gear-run="gears-c2" aria-pressed="false">Turn the driver</button>
+      </div>
+      <div class="qa">
+        <p class="q">A <b>10-tooth</b> driver turns a <b>25-tooth</b> idler, which turns a <b>20-tooth</b> driven gear. Find the overall ratio. How does it compare with meshing the driver straight to the driven gear?</p>
+        <p class="ans fragment fade-up">(25 &divide; 10) &times; (20 &divide; 25) = 20 &divide; 10 = <span class="k">2:1</span>. The idler&rsquo;s teeth cancel out.</p>
+        <p class="ans fragment fade-up">A direct mesh is also 2:1. The idler only <span class="k">reverses the direction</span>, so the driver and driven gear now turn the same way.</p>
+        <p class="ans fragment fade-up">Engineers use an idler to <span class="k">change direction</span> or to <span class="k">bridge a gap</span> between two shafts.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The misconception to kill: an idler does not change the ratio, no matter how big it is. Press Turn the driver to show the driver and driven gear turning the same direction.</aside>
+</section>
+
+<!-- SLIDE 17 · Challenge 3 -->
+<section>
+  <div class="slide-inner" style="max-width:1520px;">
+    <span class="role eng">Engineer &middot; Challenge 3</span>
+    <h2>A Compound Gear Train</h2>
+    <div class="two-col" style="grid-template-columns:660px 1fr;">
+      <div class="gear-wrap">
+        <svg class="gear-fig" id="gears-c3" data-gears='[{"id":"A","t":12,"label":"Driver"},{"id":"B","t":36,"mesh":"A","back":true},{"id":"C","t":10,"shaft":"B","label":"Compound|(same shaft)"},{"id":"D","t":40,"mesh":"C","label":"Driven"}]' role="img" aria-label="A 12-tooth driver meshes with a 36-tooth gear. A 10-tooth gear on the same shaft as the 36-tooth gear meshes with a 40-tooth driven gear."></svg>
+        <button type="button" class="sim-btn gear-btn" style="margin-top:18px;" data-gear-run="gears-c3" aria-pressed="false">Turn the driver</button>
+      </div>
+      <div class="qa">
+        <p class="q">A <b>12-tooth</b> driver meshes with a <b>36-tooth</b> gear. A <b>10-tooth</b> gear on the same shaft drives a <b>40-tooth</b> gear. The input is <b>600 RPM</b>. Find each stage&rsquo;s ratio, the overall ratio, and the output speed.</p>
+        <p class="ans fragment fade-up">Stage 1: 36 &divide; 12 = <span class="k">3:1</span>. Stage 2: 40 &divide; 10 = <span class="k">4:1</span>.</p>
+        <p class="ans fragment fade-up">Overall: 3 &times; 4 = <span class="k">12:1</span>. Output = 600 &divide; 12 = <span class="k">50 RPM</span>.</p>
+        <p class="ans fragment fade-up">The 36- and 10-tooth gears are fixed to <span class="k">one shaft</span>, so they turn at the same speed: 200 RPM.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Multiply stage ratios; never add them. A compound train gets a large reduction from small gears, which a single pair cannot do without a huge driven gear.</aside>
+</section>
+
+<!-- SLIDE 18 · Find the mistake -->
+<section>
+  <div class="slide-inner">
+    <span class="role trbl">Troubleshooter &middot; Check the work</span>
+    <h2>Find the Mistake</h2>
+    <p class="prose">Two technicians sized replacement gear trains. Each made one mistake. Find it and fix the answer.</p>
+    <div class="card-row c2">
+      <div class="card">
+        <h3>Technician A</h3>
+        <p>A 10T driver meshes with a 30T gear. A 15T gear on the same shaft drives a 60T gear. Input: 900 RPM.</p>
+        <div class="work">Stage 1 = 30 ÷ 10 = 3
+Stage 2 = 60 ÷ 15 = 4
+Overall = 3 + 4 = 7:1
+Output = 900 ÷ 7 ≈ 129 RPM</div>
+        <p class="ans fragment fade-up" style="margin-top:12px;">Stages <span class="k">multiply</span>: 3 &times; 4 = 12:1, so the output is 900 &divide; 12 = <span class="k">75 RPM</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Technician B</h3>
+        <p>A 12T driver drives a 60T idler, which drives a 24T gear. Input: 600 RPM.</p>
+        <div class="work">The idler is the biggest gear,
+so ratio = 60 ÷ 12 = 5:1
+Output = 600 ÷ 5 = 120 RPM</div>
+        <p class="ans fragment fade-up" style="margin-top:12px;">An idler <span class="k">does not change the ratio</span>: 24 &divide; 12 = 2:1, so the output is <span class="k">300 RPM</span>.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Both mistakes match the plan&rsquo;s misconception list: adding compound ratios, and believing an idler changes the ratio. Ask students to explain why each wrong answer looked reasonable before revealing the fix.</aside>
+</section>
+
+<!-- SLIDE 19 · Design the drive -->
+<section>
+  <div class="slide-inner">
+    <span class="role eng">Engineer &middot; Design it</span>
+    <h2>Design the Conveyor Drive</h2>
+    <p class="prose">The motor runs at <span class="term">1,200 RPM</span>. The roller must turn at <span class="term">100 RPM</span>, in the <span class="term">same direction</span> as the motor. You have one each of these gears: <b style="color:var(--text);">10, 20, 30, 40, and 60 teeth</b>. Two gears may share a shaft.</p>
+    <div class="qa" style="margin-top:var(--gap);">
+      <p class="ans fragment fade-up">You need 1,200 &divide; 100 = <span class="k">12:1</span>.</p>
+      <p class="ans fragment fade-up">One pair cannot do it: the biggest single ratio is 60 &divide; 10 = 6:1.</p>
+      <p class="ans fragment fade-up">Two stages multiply: <span class="k">10T to 60T</span> (6:1), then <span class="k">20T to 40T</span> (2:1), and 6 &times; 2 = 12:1.</p>
+      <p class="ans fragment fade-up">Two meshes reverse the direction twice, so the roller turns the <span class="k">same way</span> as the motor.</p>
+    </div>
+  </div>
+  <aside class="notes">Another correct design: 10T to 40T (4:1), then 20T to 60T (3:1). Accept any pair of stages that multiplies to 12 and uses each gear once. If a team adds an idler to fix direction, ask whether they still need it: with two meshes, the direction is already right.</aside>
+</section>
+
+<!-- SLIDE 20 · Gear check -->
+<section
+  data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:19:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "A 20-tooth driver gear turns a 60-tooth driven gear. Compared with the driver, the driven gear turns:", "order": 0, "responseTimeLimitMs": 60000, "options": [{"id": "q1a", "text": "faster, with less torque", "isCorrect": false}, {"id": "q1b", "text": "slower, with more torque", "isCorrect": true}, {"id": "q1c", "text": "at the same speed, in the same direction", "isCorrect": false}, {"id": "q1d", "text": "faster, with more torque", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "A 15-tooth driver meshes with a 45-tooth idler, which meshes with a 30-tooth driven gear. What is the overall gear ratio?", "order": 1, "responseTimeLimitMs": 60000, "options": [{"id": "q2a", "text": "3:1", "isCorrect": false}, {"id": "q2b", "text": "6:1", "isCorrect": false}, {"id": "q2c", "text": "1:2", "isCorrect": false}, {"id": "q2d", "text": "2:1", "isCorrect": true}]}, {"id": "q3", "type": "multiple-choice", "text": "A compound gear train has a 3:1 first stage and a 5:1 second stage. The motor turns at 1,500 RPM. How fast does the output turn?", "order": 2, "responseTimeLimitMs": 60000, "options": [{"id": "q3a", "text": "100 RPM", "isCorrect": true}, {"id": "q3b", "text": "187.5 RPM", "isCorrect": false}, {"id": "q3c", "text": "300 RPM", "isCorrect": false}, {"id": "q3d", "text": "500 RPM", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Check &nbsp;·&nbsp; Gears</span>
+    <h2>Gear Check</h2>
+    <div class="qa">
+      <p class="q"><span class="num-q">1</span>A 20-tooth driver turns a 60-tooth driven gear. How do the driven gear&rsquo;s speed and torque compare with the driver&rsquo;s?</p>
+      <p class="q"><span class="num-q">2</span>A 15-tooth driver meshes with a 45-tooth idler, which meshes with a 30-tooth driven gear. What is the overall ratio?</p>
+      <p class="q"><span class="num-q">3</span>A compound train has a 3:1 first stage and a 5:1 second stage. The motor turns at 1,500 RPM. How fast does the output turn?</p>
+    </div>
+  </div>
+  <aside class="notes">Answers: (1) slower, with more torque; (2) 2:1, because the idler cancels; (3) 100 RPM, because 3 &times; 5 = 15 and 1,500 &divide; 15 = 100. The wrong choices match the misconceptions: adding stages gives 187.5 RPM, and counting the idler gives 3:1 or 6:1.</aside>
+</section>
+
+<!-- SLIDE 21 · Work order 3 -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Work Order 3 &nbsp;·&nbsp; Fluid Power</span>
+    <h2>The Pusher</h2>
+    <p class="prose">A pneumatic cylinder pushes each full box off the conveyor. This week it moves so slowly that boxes pile up, even though the supply gauge reads a normal pressure.</p>
+    <svg class="cell-map" data-cell-map="pusher" viewBox="0 0 1200 430" role="img" aria-label="The Line 3 map with the pneumatic pusher lit up."></svg>
+  </div>
+  <aside class="notes">Twenty minutes. Have the prepared syringes ready for the next slide: one equal pair and one unequal pair, filled with water, plus one pair filled with air.</aside>
+</section>
+
+<!-- SLIDE 22 · Predict the syringes -->
+<section>
+  <div class="slide-inner">
+    <span class="role eng">Engineer &middot; Predict it</span>
+    <h2>Predict the Syringes</h2>
+    <svg class="fig" style="width:1100px;margin:0 auto;" viewBox="0 10 1100 220" role="img" aria-label="Two water-filled syringes joined by a tube. The input syringe on the left has a 15 millimeter bore. The output syringe on the right has a 30 millimeter bore, twice as wide.">
+      <g fill="none" stroke="#c9d6e6" stroke-width="3">
+        <rect x="80" y="95" width="300" height="50"/>
+        <path d="M30 120 H170 M170 100 V140"/>
+        <path d="M380 120 H720"/>
+        <rect x="720" y="70" width="300" height="100"/>
+        <path d="M1070 120 H900 M900 75 V165"/>
+      </g>
+      <rect x="172" y="97" width="206" height="46" fill="rgba(93,170,255,0.28)"/>
+      <rect x="722" y="72" width="176" height="96" fill="rgba(93,170,255,0.28)"/>
+      <g font-size="34" fill="#e8f2ff" text-anchor="middle">
+        <text x="230" y="78">Input: Ø15 mm</text>
+        <text x="870" y="52">Output: Ø30 mm</text>
+        <text x="550" y="104">water</text>
+      </g>
+    </svg>
+    <div class="qa" style="margin-top:12px;">
+      <p class="q"><span class="num-q">1</span>With two <b>equal</b> syringes, you push the input in 20&nbsp;mm. How far does the output move?</p>
+      <p class="ans fragment fade-up"><span class="k">20&nbsp;mm</span>. The same volume of water moves into a cylinder with the same area.</p>
+      <p class="q"><span class="num-q">2</span>With the pair above, you push the input in 40&nbsp;mm. How far does the output move, and how hard does it push?</p>
+      <p class="ans fragment fade-up">Twice the diameter gives <span class="k">four times the area</span>, so it moves 40 &divide; 4 = <span class="k">10&nbsp;mm</span> with four times the force.</p>
+      <p class="q"><span class="num-q">3</span>Fill the syringes with air instead. What changes?</p>
+      <p class="ans fragment fade-up">Air <span class="k">compresses</span>, so the output moves less and lags behind, and the motion feels springy.</p>
+    </div>
+  </div>
+  <aside class="notes">Demonstrate each case with the prepared syringes after boards are up. Pascal&rsquo;s law: the pressure is the same everywhere, so force = pressure &times; area grows with the area. The volume moved is the same on both sides, so the larger piston moves less. This is the same squared relationship as the hole area in the bracket work order.</aside>
+</section>
+
+<!-- SLIDE 23 · Trace the circuit -->
+<section data-prevent-swipe>
+  <div class="slide-inner" style="max-width:1560px;padding:44px 48px;justify-content:flex-start;">
+    <span class="role tech">Technician &middot; Trace it</span>
+    <h2 style="margin-bottom:10px;">Trace the Pusher&rsquo;s Circuit</h2>
+    <div class="ct-wrap" id="ct-sim">
+      <div>
+        <svg class="ct-svg" data-r="svg" viewBox="0 70 900 530" role="img" aria-label="A pneumatic schematic: a compressor and a receiver feed port 1 of a 5/2 valve with a push button on the left and a spring on the right. Ports 4 and 2 feed the cap end and rod end of a double-acting cylinder. Ports 5 and 3 exhaust."></svg>
+        <div class="ct-ctl"><button type="button" class="sim-btn hold-btn" data-r="btn" aria-pressed="false">Hold to press the button</button></div>
+      </div>
+      <div class="qa">
+        <p class="q"><span class="num-q">1</span>At rest, where does the air go, and which end exhausts?</p>
+        <p class="q"><span class="num-q">2</span>What happens when the button is pressed? When it is released?</p>
+        <p class="q"><span class="num-q">3</span>What shifts the valve back?</p>
+        <p class="q"><span class="num-q">4</span>Which two parts make up the air supply?</p>
+        <div class="ct-status" data-r="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Have students answer on boards before you touch the button. Answers: (1) at rest the spring holds the valve so air flows 1 to 2 into the rod end, keeping the cylinder retracted, and the cap end exhausts through 4 to 5; (2) pressing shifts the valve so air flows 1 to 4 into the cap end and the rod end exhausts through 2 to 3, so the cylinder extends; releasing lets the spring shift it back, so the cylinder retracts; (3) the spring; (4) the compressor makes the compressed air and the receiver (tank) stores it. Hold the button down to keep the valve shifted.</aside>
+</section>
+
+<!-- SLIDE 24 · The slow pusher briefing -->
+<section>
+  <div class="slide-inner">
+    <span class="role trbl">Troubleshooter &middot; Diagnose it</span>
+    <h2>The Slow Pusher</h2>
+    <p class="prose">The gauge reads a normal 50&nbsp;psi, so the fault is <span class="term">after</span> the gauge: a flow control on one or both cylinder ports is closed too far. Find which port, and about how far each knob is open, from the stroke times alone.</p>
+    <table class="ref-table">
+      <thead><tr><th>A flow control on the&hellip;</th><th>2 turns open</th><th>1 turn</th><th>&frac12; turn</th></tr></thead>
+      <tbody>
+        <tr><td>Rod end slows <b>extending</b> (normal 0.5&nbsp;s)</td><td>1.3&nbsp;s</td><td>2.0&nbsp;s</td><td>2.9&nbsp;s</td></tr>
+        <tr><td>Cap end slows <b>retracting</b> (normal 0.4&nbsp;s)</td><td>1.0&nbsp;s</td><td>1.6&nbsp;s</td><td>2.3&nbsp;s</td></tr>
+      </tbody>
+    </table>
+    <p class="prose" style="margin-top:var(--gap);">A flow control squeezes the air <span class="term">leaving</span> the cylinder, so it slows the stroke in which its port exhausts. Time both strokes, use the table, and submit your answer. Within half a turn counts.</p>
+  </div>
+  <aside class="notes">The model behind the next slide: at 50 psi, extension takes 0.5 s &divide; (0.1 + 0.15 &times; turns) with a rod-end fitting, and retraction 0.4 s &divide; (0.1 + 0.15 &times; turns) with a cap-end fitting. Mysteries deal rod only, cap only, or both before repeating, with knobs at 0.5 to 3 turns. Changing the pressure scales both strokes alike, so it cannot tell the ports apart. Students last saw this in Fluid Power Deck 8.</aside>
+</section>
+
+<!-- SLIDE 25 · The slow pusher simulator -->
+<section data-prevent-swipe>
+  <div class="slide-inner" style="max-width:1600px;padding:36px 36px 30px;justify-content:flex-start;">
+    <span class="slide-tag" style="margin-bottom:4px;">Troubleshooter &nbsp;·&nbsp; The Slow Pusher &nbsp;·&nbsp; Simplified model of a VEX circuit</span>
+    <div class="sd-sim" id="sim-mystery">
+      <svg class="sd-svg" viewBox="0 0 1360 400" width="1360" height="400" role="img" aria-label="A VEX pneumatic circuit with both cylinder ports covered, so the flow controls cannot be seen. A graph shows the rod position against time for the last extension and retraction." data-r="svg"></svg>
+      <div class="sc-row">
+        <span class="ctl-name">Signal</span>
+        <span class="seg"><button type="button" class="seg-btn" data-sig="0" aria-pressed="true">Low</button><button type="button" class="seg-btn" data-sig="1" aria-pressed="false">High</button></span>
+        <span class="sd-sep"></span>
+        <span class="ctl-name">Regulator</span>
+        <input type="range" class="sc-range short" data-r="p" min="20" max="100" step="5" value="50" aria-label="Regulator pressure">
+        <span class="ctl-val" data-r="v-p"></span>
+        <span class="ctl-name">Push</span><span class="ctl-val" data-r="v-push"></span>
+        <span class="sd-sep"></span>
+        <span class="ctl-name">Extend</span><span class="ctl-val" data-r="v-ext"></span>
+        <span class="ctl-name">Retract</span><span class="ctl-val" data-r="v-ret"></span>
+      </div>
+      <div class="sc-row">
+        <span class="ctl-name">Your answer: cap end</span>
+        <select class="sd-sel" data-r="a-cap" aria-label="Your answer for the cap-end port"><option value="">Choose&hellip;</option><option value="none">No flow control</option><option value="0.5">0.5 turns</option><option value="1">1 turn</option><option value="1.5">1.5 turns</option><option value="2">2 turns</option><option value="2.5">2.5 turns</option><option value="3">3 turns</option><option value="3.5">3.5 turns</option><option value="4">4 turns</option></select>
+        <span class="ctl-name">rod end</span>
+        <select class="sd-sel" data-r="a-rod" aria-label="Your answer for the rod-end port"><option value="">Choose&hellip;</option><option value="none">No flow control</option><option value="0.5">0.5 turns</option><option value="1">1 turn</option><option value="1.5">1.5 turns</option><option value="2">2 turns</option><option value="2.5">2.5 turns</option><option value="3">3 turns</option><option value="3.5">3.5 turns</option><option value="4">4 turns</option></select>
+        <button type="button" class="sim-btn" data-r="check">Check answer</button>
+        <button type="button" class="sim-btn alt" data-r="new" style="margin-left:auto;">New mystery</button>
+      </div>
+      <div class="sc-bottom">
+        <div class="sc-status" data-r="status" aria-live="polite"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="sc-log"><table><thead><tr><th>#</th><th>Pressure</th><th>Extend</th><th>Retract</th></tr></thead><tbody data-r="log"></tbody></table></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;"><button type="button" class="sim-btn" data-r="rec">Record trial</button><button type="button" class="sim-btn alt" data-r="clear">Clear</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The same model as the Deck 8 mystery cylinder. Low sends air to the rod end and high to the cap end. Ask teams which reading convinced them before they check. A slow extension points to the rod end; a slow retraction points to the cap end. Run two or three mysteries, then move on.</aside>
+</section>
+
+<!-- SLIDE 26 · What the gauge can't tell you -->
+<section>
+  <div class="slide-inner">
+    <span class="role trbl">Troubleshooter &middot; Explain it</span>
+    <h2>What the Gauge Can&rsquo;t Tell You</h2>
+    <p class="prose">The regulator&rsquo;s gauge reads the pressure <span class="term">before</span> the valve and the tubes. A kinked tube, a clogged exhaust, or a flow control closed too far slows the air <span class="term">after</span> the gauge, so the gauge reads normal while the cylinder crawls.</p>
+    <div class="card-row c2">
+      <div class="card"><h3 class="eng-c">Pressure sets the force</h3><p>Force = pressure &times; area. Turning the regulator down makes the push weaker, and it slows both strokes.</p></div>
+      <div class="card"><h3 class="eng-c">Flow sets the speed</h3><p>A restriction lets less air through each second. Opening the flow control a turn speeds up one stroke without changing the force.</p></div>
+    </div>
+    <p class="prose fragment fade-up" style="margin-top:var(--gap);">A cylinder is slow, and the gauge reads normal. Name <span class="term">two places to look</span>.</p>
+  </div>
+  <aside class="notes">Good answers: a flow control set too far closed, a kinked or pinched tube, a clogged muffler or exhaust port, a sticking valve, or a dragging load. A normal supply reading does not rule out a fault downstream, because the gauge never sees the air after the restriction.</aside>
+</section>
+
+<!-- SLIDE 27 · Choose the technology -->
+<section>
+  <div class="slide-inner">
+    <span class="role eng">Engineer &middot; Choose it</span>
+    <h2>Hydraulic or Pneumatic?</h2>
+    <p class="prose">Choose a technology for each job and give one reason.</p>
+    <div class="card-row c2" style="gap:18px;">
+      <div class="card"><h3>Lift a 2-ton engine block for repair</h3><p class="ans fragment fade-up"><span class="k">Hydraulic</span>: liquid barely compresses, so it gives very large forces and holds the load steadily.</p></div>
+      <div class="card"><h3>Press 50-ton bends into steel brackets</h3><p class="ans fragment fade-up"><span class="k">Hydraulic</span>: only high-pressure liquid reaches forces this large in a small cylinder.</p></div>
+      <div class="card"><h3>Grip ripe tomatoes on a packing line</h3><p class="ans fragment fade-up"><span class="k">Pneumatic</span>: air cushions the grip, a regulator limits the force, and no oil can leak onto food.</p></div>
+      <div class="card"><h3>Push light boxes off a fast conveyor</h3><p class="ans fragment fade-up"><span class="k">Pneumatic</span>: it is fast, clean, and inexpensive for light loads.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Compressibility is the deciding idea: liquid barely compresses, so hydraulics are stiff and strong; air compresses, so pneumatics are springy, fast, and gentle when the pressure is regulated. A pneumatic gripper can protect a product when its pressure is set low enough.</aside>
+</section>
+
+<!-- SLIDE 28 · Make it safe to service -->
+<section>
+  <div class="slide-inner">
+    <span class="role tech">Technician &middot; Follow the procedure</span>
+    <h2>Make the Pusher Safe to Service</h2>
+    <p class="prose">You will replace the pusher&rsquo;s flow control. Put these steps in a safe order.</p>
+    <div class="steps4">
+      <div class="step4"><span class="ltr">A</span><span>Release the stored pressure: vent the lines and the cylinder.</span></div>
+      <div class="step4"><span class="ltr">B</span><span>Verify it is safe: the gauge reads zero, and the cylinder will not move.</span></div>
+      <div class="step4"><span class="ltr">C</span><span>Isolate the energy: close and lock the supply valve.</span></div>
+      <div class="step4"><span class="ltr">D</span><span>Secure any load that could fall or move: block or support it.</span></div>
+    </div>
+    <p class="ans fragment fade-up" style="margin-top:var(--gap);"><span class="k">C, D, A, B</span>: isolate the energy, secure the load, release the stored pressure, then verify. Follow your workplace&rsquo;s approved lockout procedure.</p>
+  </div>
+  <aside class="notes">Securing the load comes before venting on purpose: if a cylinder is holding a load up, the air may be the only thing keeping it from dropping, so block it first. The review plan lists the steps as isolate, release, secure, verify; this order changes that on purpose for raised loads. Verify last, by checking that the gauge reads zero and trying the control with nobody in the way.</aside>
+</section>
+
+<!-- SLIDE 29 · Work order 4 -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Work Order 4 &nbsp;·&nbsp; Robotic Systems</span>
+    <h2>The Loading Robot</h2>
+    <p class="prose">Line 3&rsquo;s old loading robot is being replaced. Describe how a robot moves, choose a type that fits the job, and catch a bad choice before it is bought.</p>
+    <svg class="cell-map" data-cell-map="robot" viewBox="0 0 1200 430" role="img" aria-label="The Line 3 map with the loading robot lit up."></svg>
+  </div>
+  <aside class="notes">Ten minutes. Have a pencil or a box ready for the degrees of freedom demonstration.</aside>
+</section>
+
+<!-- SLIDE 30 · Degrees of freedom -->
+<section>
+  <div class="slide-inner">
+    <span class="role tech">Technician &middot; Describe it</span>
+    <h2>Count the Degrees of Freedom</h2>
+    <div class="two-col" style="grid-template-columns:560px 1fr;">
+      <svg class="fig" style="width:560px;" viewBox="0 0 560 480" role="img" aria-label="A box with three axes through its center, each parallel to one set of the box&#39;s edges. Dashed lines show the parts of the axes inside or behind the box: X left to right, Y front to back, and Z up and down. A curved arrow around each axis shows rotation.">
+        <g fill="rgba(93,170,255,0.12)" stroke="#c9d6e6" stroke-width="3" stroke-linejoin="round">
+          <path d="M200 210 L300 260 L420 220 L320 170 Z"/>
+          <path d="M200 210 L200 350 L300 400 L300 260 Z"/>
+          <path d="M300 260 L300 400 L420 360 L420 220 Z"/>
+        </g>
+        <g stroke="#e8f2ff" stroke-width="3" stroke-dasharray="8 7" fill="none" opacity="0.8">
+          <path d="M310 285 L360 310"/>
+          <path d="M310 285 L420 248.3"/>
+          <path d="M310 285 L310 215"/>
+        </g>
+        <g stroke="#e8f2ff" stroke-width="3" fill="#e8f2ff" stroke-linejoin="round">
+          <path d="M360 310 L497.8 378.9" fill="none"/>
+          <path d="M497.8 378.9 L476.4 377.1 L483.5 362.8 Z"/>
+          <path d="M420 248.3 L518.7 215.4" fill="none"/>
+          <path d="M518.7 215.4 L502.3 229.3 L497.2 214.2 Z"/>
+          <path d="M310 215 L310 75" fill="none"/>
+          <path d="M310 75 L318 95 L302 95 Z"/>
+        </g>
+        <g fill="none" stroke="#4dffb0" stroke-width="3">
+          <path d="M463 334.2 A26 10 116.6 1 1 456.9 331.1"/>
+          <path d="M460 209.3 A26 10 71.6 1 1 453.5 211.4"/>
+          <path d="M285.6 126.2 A26 10 0 1 1 285.6 133"/>
+        </g>
+        <g font-size="30" font-weight="700" fill="#e8f2ff">
+          <text x="515.8" y="412.9" text-anchor="middle">X</text><text x="528.7" y="199.4" text-anchor="middle">Y</text><text x="326" y="83" text-anchor="middle">Z</text>
+        </g>
+      </svg>
+      <div class="qa">
+        <p class="q">Hold up a pencil. How many ways can you <b>move</b> it without turning it? How many ways can you <b>turn</b> it without moving it?</p>
+        <p class="ans fragment fade-up"><span class="k">3 translations</span>: slide it along X, Y, and Z.</p>
+        <p class="ans fragment fade-up"><span class="k">3 rotations</span>: turn it about X, Y, and Z.</p>
+        <p class="ans fragment fade-up">These <span class="k">six degrees of freedom</span> can place an object at any position and orientation, as long as it is within the robot&rsquo;s reach.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Do the demonstration physically. Position needs the three translations; orientation needs the three rotations. A robot with fewer joints can reach points but cannot hold every orientation there. Roll, pitch, and yaw are common names for the rotations.</aside>
+</section>
+
+<!-- SLIDE 31 · Four robot types -->
+<section>
+  <div class="slide-inner" style="max-width:1520px;">
+    <span class="role eng">Engineer &middot; Compare them</span>
+    <h2>Four Robot Types</h2>
+    <div class="card-row c4" style="gap:18px;">
+      <div class="card robot-card">
+        <img class="img-zoomable" src="Final_Exam_Review_Assets/cartesian-gantry.jpg" alt="A Cartesian gantry robot on an overhead frame, lowering a gripper to stack green crates." style="object-position:center;">
+        <h3>Cartesian</h3><p>Moves in straight lines along X, Y, and Z. Accurate over a large, box-shaped workspace.</p>
+      </div>
+      <div class="card robot-card">
+        <img class="img-zoomable" src="Final_Exam_Review_Assets/scara.jpg" alt="A SCARA robot: a base, two arm links that swing flat, and a vertical shaft at the end, with its axes labeled J1 to J4." style="object-fit:contain;">
+        <h3>SCARA</h3><p>Arms swing in a flat plane, and one axis moves up and down. Fast assembly on a tabletop.</p>
+      </div>
+      <div class="card robot-card">
+        <img class="img-zoomable" src="Final_Exam_Review_Assets/articulated-welding.jpg" alt="Yellow six-axis articulated robots welding along a steel beam." style="object-position:center;">
+        <h3>Articulated</h3><p>Six rotating joints, like a human arm. Long reach, and it can hold any orientation.</p>
+      </div>
+      <div class="card robot-card">
+        <img class="img-zoomable" src="Final_Exam_Review_Assets/delta-picking.jpg" alt="A row of delta robots above a conveyor, each with three light arms meeting at a small gripper." style="object-position:center 70%;">
+        <h3>Delta</h3><p>Three light arms meet at one small platform. Very fast, for light parts on a conveyor.</p>
+      </div>
+    </div>
+    <p class="credit">Photos via Wikimedia Commons: gantry by Tecnowey (CC BY 3.0); SCARA by Mitsubishi Electric Automation (CC BY-SA 4.0); welding robots by Phasmatisnox (CC BY 3.0); delta robots by Humanrobo (CC BY-SA 3.0).</p>
+  </div>
+  <aside class="notes">Point out the trade-offs students should use as reasons: speed, payload, accuracy, reach, and flexibility (orientation). Choosing by appearance alone is not enough on the exam.</aside>
+</section>
+
+<!-- SLIDE 32 · Choose the robot -->
+<section>
+  <div class="slide-inner">
+    <span class="role eng">Engineer &middot; Choose it</span>
+    <h2>Choose the Robot</h2>
+    <p class="prose">Write a robot type for each job, and one reason: speed, payload, accuracy, reach, or orientation.</p>
+    <div class="job-list">
+      <div class="job"><p>Weld seams all the way around a car frame</p><p class="ans fragment fade-up"><span class="k">Articulated</span>: reach and orientation</p></div>
+      <div class="job"><p>Pick 200 light candies a minute off a conveyor</p><p class="ans fragment fade-up"><span class="k">Delta</span>: speed with a light payload</p></div>
+      <div class="job"><p>Press small pins into boards on a flat table, fast</p><p class="ans fragment fade-up"><span class="k">SCARA</span>: fast motion in one plane</p></div>
+      <div class="job"><p>Move a dispensing head in straight lines over a large flat sheet</p><p class="ans fragment fade-up"><span class="k">Cartesian</span>: straight, accurate axes</p></div>
+      <div class="job"><p><b>Line 3:</b> set 1&nbsp;kg parts into boxes on a flat table, 30 a minute</p><p class="ans fragment fade-up"><span class="k">SCARA</span>: flat, quick pick and place</p></div>
+    </div>
+  </div>
+  <aside class="notes">Accept a well-argued different answer for Line 3: an articulated arm also works if the parts must be tilted into the box. The reason matters more than the label.</aside>
+</section>
+
+<!-- SLIDE 33 · Wrong robot -->
+<section>
+  <div class="slide-inner">
+    <span class="role trbl">Troubleshooter &middot; Evaluate it</span>
+    <h2>The Wrong Robot for the Job</h2>
+    <p class="prose">Two plants bought robots that did not work out. What went wrong, and what should they have bought?</p>
+    <div class="card-row c2">
+      <div class="card"><h3>A delta robot to weld car frames</h3><p class="ans fragment fade-up">Its payload and workspace are <span class="k">too small</span>, and it cannot tilt the torch around a 3D frame. An <span class="k">articulated</span> robot fits.</p></div>
+      <div class="card"><h3>A large Cartesian gantry to sort 300 light parts a minute</h3><p class="ans fragment fade-up">Its heavy axes are <span class="k">too slow</span> to start and stop that often. A <span class="k">delta</span> robot fits.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Push for reasons tied to the selection criteria rather than &ldquo;it looks wrong.&rdquo;</aside>
+</section>
+
+<!-- SLIDE 34 · Line 3 back online -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">All Work Orders Closed</span>
+    <h2>Line 3 Is Back Online</h2>
+    <p class="prose">Your crew closed all four work orders. On the final exam, nobody will tell you which kind of thinking a question needs.</p>
+    <p class="prose">Next is the <span class="term">Shift Handoff</span>: 20 mixed questions, on your own, in about 10 minutes. For each one, decide first whether it needs a <span class="tech-c">technician</span>, an <span class="eng-c">engineer</span>, or a <span class="trbl-c">troubleshooter</span>.</p>
+    <svg class="cell-map" data-cell-map="done" viewBox="0 0 1200 430" role="img" aria-label="The Line 3 map with all four stations lit up and checked off."></svg>
+  </div>
+  <aside class="notes">A short pause before independent work. Ask: which work order felt hardest, and which kind of thinking did it need? Go over the Shift Handoff instructions here, since the questions cover the next slide once they open.</aside>
+</section>
+
+<!-- SLIDE 35 · Shift handoff -->
+<section
+  data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:34:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "A 15-tooth driver gear turns a 45-tooth driven gear. The driver spins at 900 RPM. How fast does the driven gear turn?", "order": 0, "responseTimeLimitMs": 60000, "options": [{"id": "q1a", "text": "2,700 RPM", "isCorrect": false}, {"id": "q1b", "text": "300 RPM", "isCorrect": true}, {"id": "q1c", "text": "450 RPM", "isCorrect": false}, {"id": "q1d", "text": "60 RPM", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "A cylinder&#39;s piston has an area of 2 in². The regulator is set to 60 psi. How much force can the cylinder push with?", "order": 1, "responseTimeLimitMs": 60000, "options": [{"id": "q2a", "text": "30 lb", "isCorrect": false}, {"id": "q2b", "text": "62 lb", "isCorrect": false}, {"id": "q2c", "text": "120 lb", "isCorrect": true}, {"id": "q2d", "text": "240 lb", "isCorrect": false}]}, {"id": "q3", "type": "multiple-choice", "text": "A technician must replace a fitting on a pneumatic machine. What must they do first?", "order": 2, "responseTimeLimitMs": 60000, "options": [{"id": "q3a", "text": "Turn the regulator down to 20 psi", "isCorrect": false}, {"id": "q3b", "text": "Put on gloves and work quickly", "isCorrect": false}, {"id": "q3c", "text": "Switch the valve so the cylinder retracts", "isCorrect": false}, {"id": "q3d", "text": "Isolate the air supply and release the stored pressure", "isCorrect": true}]}, {"id": "q4", "type": "multiple-choice", "text": "On a drawing with orthographic views, where is the right side view placed?", "order": 3, "responseTimeLimitMs": 60000, "options": [{"id": "q4a", "text": "To the right of the front view", "isCorrect": true}, {"id": "q4b", "text": "To the left of the front view", "isCorrect": false}, {"id": "q4c", "text": "Above the front view", "isCorrect": false}, {"id": "q4d", "text": "Below the front view", "isCorrect": false}]}, {"id": "q5", "type": "multiple-choice", "text": "In a CAD sketch, which constraint keeps a hole&#39;s center on the center of a rounded end?", "order": 4, "responseTimeLimitMs": 60000, "options": [{"id": "q5a", "text": "Tangent", "isCorrect": false}, {"id": "q5b", "text": "Parallel", "isCorrect": false}, {"id": "q5c", "text": "Concentric", "isCorrect": true}, {"id": "q5d", "text": "Horizontal", "isCorrect": false}]}, {"id": "q6", "type": "multiple-choice", "text": "Which robot type is best for welding seams around a complex 3D car frame?", "order": 5, "responseTimeLimitMs": 60000, "options": [{"id": "q6a", "text": "Delta", "isCorrect": false}, {"id": "q6b", "text": "Articulated", "isCorrect": true}, {"id": "q6c", "text": "SCARA", "isCorrect": false}, {"id": "q6d", "text": "Cartesian", "isCorrect": false}]}, {"id": "q7", "type": "multiple-choice", "text": "Why are pneumatic grippers good at handling delicate products?", "order": 6, "responseTimeLimitMs": 60000, "options": [{"id": "q7a", "text": "Air compresses, and a regulator limits the grip force", "isCorrect": true}, {"id": "q7b", "text": "Air makes more force than oil", "isCorrect": false}, {"id": "q7c", "text": "They do not need any valves", "isCorrect": false}, {"id": "q7d", "text": "They hold heavy loads perfectly still", "isCorrect": false}]}, {"id": "q8", "type": "multiple-choice", "text": "A 30-tooth driver gear turns a 10-tooth driven gear. What happens to the speed and the torque?", "order": 7, "responseTimeLimitMs": 60000, "options": [{"id": "q8a", "text": "Both triple", "isCorrect": false}, {"id": "q8b", "text": "Speed drops to a third, and torque triples", "isCorrect": false}, {"id": "q8c", "text": "Both stay the same", "isCorrect": false}, {"id": "q8d", "text": "Speed triples, and torque drops to a third", "isCorrect": true}]}, {"id": "q9", "type": "multiple-choice", "text": "A shaft must measure 12.70 ± 0.02 mm. Which instrument should be used to check it?", "order": 8, "responseTimeLimitMs": 60000, "options": [{"id": "q9a", "text": "A tape measure", "isCorrect": false}, {"id": "q9b", "text": "A steel ruler marked in 0.5 mm", "isCorrect": false}, {"id": "q9c", "text": "A caliper that reads to 0.01 mm", "isCorrect": true}, {"id": "q9d", "text": "A protractor", "isCorrect": false}]}, {"id": "q10", "type": "multiple-choice", "text": "Which of these is a robot, not just an automated machine?", "order": 9, "responseTimeLimitMs": 60000, "options": [{"id": "q10a", "text": "A bottle capper that caps the same bottle every cycle", "isCorrect": false}, {"id": "q10b", "text": "A reprogrammable arm that welds one week and stacks boxes the next", "isCorrect": true}, {"id": "q10c", "text": "A conveyor that runs at one speed all day", "isCorrect": false}, {"id": "q10d", "text": "A timer that turns on a sprinkler", "isCorrect": false}]}, {"id": "q11", "type": "multiple-choice", "text": "A double-acting cylinder extends slowly but retracts at normal speed. The supply gauge reads normal. What is the most likely cause?", "order": 10, "responseTimeLimitMs": 60000, "options": [{"id": "q11a", "text": "The regulator is set too low", "isCorrect": false}, {"id": "q11b", "text": "The air tank is too small", "isCorrect": false}, {"id": "q11c", "text": "The cylinder&#39;s bore is too large", "isCorrect": false}, {"id": "q11d", "text": "A flow control on the rod-end port is closed too far", "isCorrect": true}]}, {"id": "q12", "type": "multiple-choice", "text": "A designer knows a part&#39;s thickness will change often. What is the best way to model it?", "order": 11, "responseTimeLimitMs": 60000, "options": [{"id": "q12a", "text": "Set the thickness with a variable, so one edit updates the model", "isCorrect": true}, {"id": "q12b", "text": "Save a separate model for every thickness", "isCorrect": false}, {"id": "q12c", "text": "Scale the whole part up or down", "isCorrect": false}, {"id": "q12d", "text": "Sketch the part again each time", "isCorrect": false}]}, {"id": "q13", "type": "multiple-choice", "text": "A 10-tooth driver meshes with a 40-tooth gear. A 12-tooth gear on the same shaft as the 40-tooth gear drives a 36-tooth gear. What is the overall gear ratio?", "order": 12, "responseTimeLimitMs": 60000, "options": [{"id": "q13a", "text": "7:1", "isCorrect": false}, {"id": "q13b", "text": "12:1", "isCorrect": true}, {"id": "q13c", "text": "1.33:1", "isCorrect": false}, {"id": "q13d", "text": "48:1", "isCorrect": false}]}, {"id": "q14", "type": "multiple-choice", "text": "Two water-filled syringes are connected by a tube. The input syringe&#39;s piston has one quarter the area of the output&#39;s. You push the input in 20 mm. How far does the output move?", "order": 13, "responseTimeLimitMs": 60000, "options": [{"id": "q14a", "text": "80 mm", "isCorrect": false}, {"id": "q14b", "text": "20 mm", "isCorrect": false}, {"id": "q14c", "text": "5 mm", "isCorrect": true}, {"id": "q14d", "text": "0 mm, because water cannot be pushed", "isCorrect": false}]}, {"id": "q15", "type": "multiple-choice", "text": "A 5/2 valve has a push button on one end and a spring on the other. What shifts the valve back when the button is released?", "order": 14, "responseTimeLimitMs": 60000, "options": [{"id": "q15a", "text": "The spring", "isCorrect": true}, {"id": "q15b", "text": "Air pressure from the cylinder", "isCorrect": false}, {"id": "q15c", "text": "The push button", "isCorrect": false}, {"id": "q15d", "text": "Gravity", "isCorrect": false}]}, {"id": "q16", "type": "multiple-choice", "text": "A drawing labels a rounded corner R10. What does that mean?", "order": 15, "responseTimeLimitMs": 60000, "options": [{"id": "q16a", "text": "It has a diameter of 10", "isCorrect": false}, {"id": "q16b", "text": "There are 10 corners", "isCorrect": false}, {"id": "q16c", "text": "It is 10 deep", "isCorrect": false}, {"id": "q16d", "text": "It has a radius of 10", "isCorrect": true}]}, {"id": "q17", "type": "multiple-choice", "text": "A robot can move its gripper to any point in its workspace, but it cannot tilt or turn the gripper. How many degrees of freedom does it have?", "order": 16, "responseTimeLimitMs": 60000, "options": [{"id": "q17a", "text": "1", "isCorrect": false}, {"id": "q17b", "text": "2", "isCorrect": false}, {"id": "q17c", "text": "3", "isCorrect": true}, {"id": "q17d", "text": "6", "isCorrect": false}]}, {"id": "q18", "type": "multiple-choice", "text": "In a pneumatic system, what does the receiver (tank) do?", "order": 17, "responseTimeLimitMs": 60000, "options": [{"id": "q18a", "text": "It stores compressed air, so the system has a reserve", "isCorrect": true}, {"id": "q18b", "text": "It compresses the air", "isCorrect": false}, {"id": "q18c", "text": "It chooses which end of the cylinder gets air", "isCorrect": false}, {"id": "q18d", "text": "It turns the air into a liquid", "isCorrect": false}]}, {"id": "q19", "type": "multiple-choice", "text": "Force = pressure × area. The pressure stays the same, and the piston&#39;s diameter doubles. What happens to the force?", "order": 18, "responseTimeLimitMs": 60000, "options": [{"id": "q19a", "text": "It doubles", "isCorrect": false}, {"id": "q19b", "text": "It stays the same", "isCorrect": false}, {"id": "q19c", "text": "It halves", "isCorrect": false}, {"id": "q19d", "text": "It becomes four times as large", "isCorrect": true}]}, {"id": "q20", "type": "multiple-choice", "text": "A student says that adding an idler gear between two gears doubles the gear ratio. What is wrong with this claim?", "order": 19, "responseTimeLimitMs": 60000, "options": [{"id": "q20a", "text": "Nothing; the claim is correct", "isCorrect": false}, {"id": "q20b", "text": "An idler only reverses the direction, so the ratio stays the same", "isCorrect": true}, {"id": "q20c", "text": "An idler halves the ratio", "isCorrect": false}, {"id": "q20d", "text": "An idler removes all of the torque", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Independent Practice &nbsp;·&nbsp; All Topics</span>
+    <h2>Shift Handoff</h2>
+    <p class="prose">Answer <span class="term">20 mixed questions</span> on your own before you hand Line 3 to the next shift.</p>
+  </div>
+  <aside class="notes">Ten minutes of response time, then five for corrections. Answers: (1) 300 RPM; (2) 120 lb; (3) isolate the air supply and release the stored pressure; (4) to the right of the front view; (5) concentric; (6) articulated; (7) air compresses and a regulator limits the grip force; (8) speed triples and torque drops to a third; (9) a caliper reading to 0.01 mm; (10) the reprogrammable arm; (11) a flow control on the rod-end port is closed too far; (12) a variable; (13) 12:1; (14) 5 mm; (15) the spring; (16) a radius of 10; (17) 3; (18) stores compressed air as a reserve; (19) four times as large; (20) an idler only reverses direction. Cut questions from the end if time is short.</aside>
+</section>
+
+<!-- SLIDE 36 · Fix the misses -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Corrections</span>
+    <h2>Fix the Misses</h2>
+    <p class="prose">For each question the class missed most, answer three questions on your board before we look at the answer.</p>
+    <div class="protocol">
+      <div class="card"><p><span class="num-q">1</span>Which role did the question need: <span class="tech-c">technician</span>, <span class="eng-c">engineer</span>, or <span class="trbl-c">troubleshooter</span>?</p></div>
+      <div class="card"><p><span class="num-q">2</span>Which idea from the semester does it use? Write the rule or formula.</p></div>
+      <div class="card"><p><span class="num-q">3</span>Why is the most popular wrong answer tempting, and what is the mistake in it?</p></div>
+    </div>
+  </div>
+  <aside class="notes">Pick the two or three lowest-scoring questions from the Shift Handoff results, plus any confidently wrong answers from the warmup that the review did not fix.</aside>
+</section>
+
+<!-- SLIDE 37 · Exit ticket -->
+<section
+  data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:36:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "Which way of thinking is hardest for you right now?", "order": 0, "responseTimeLimitMs": 30000, "options": [{"id": "q1a", "text": "Technician: reading drawings, measuring, and following procedures", "isCorrect": false}, {"id": "q1b", "text": "Engineer: calculating, predicting, and designing", "isCorrect": false}, {"id": "q1c", "text": "Troubleshooter: finding faults and checking work", "isCorrect": false}]}, {"id": "q2", "type": "free-response", "text": "Name one topic you will practice before the final exam, and how you will practice it.", "order": 1, "responseTimeLimitMs": 150000}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Exit Ticket</span>
+    <h2>Before the Final</h2>
+    <div class="qa">
+      <p class="q"><span class="num-q">1</span>Which way of thinking is hardest for you right now: technician, engineer, or troubleshooter?</p>
+      <p class="q"><span class="num-q">2</span>Name one topic you will practice before the final, and how you will practice it.</p>
+    </div>
+  </div>
+  <aside class="notes">A good plan names a specific skill and a specific task, such as &ldquo;work three compound gear problems from the unit decks&rdquo; rather than &ldquo;study gears.&rdquo;</aside>
+</section>
+
+</div></div>
+
+<div id="storyboard" class="storyboard" aria-hidden="true">
+  <div id="storyboard-track" class="storyboard-track"></div>
+</div>
+
+<script src="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.js"></script>
+<script>
+function getLiveElementById(id) {
+  return Array.prototype.find.call(
+    document.querySelectorAll('#' + id),
+    function(element) { return !element.closest('#storyboard'); }
+  );
+}
+var SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(parent, tag, attrs, text) {
+  var e = document.createElementNS(SVGNS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+
+/* ── Line 3 work cell map ────────────────────────────────────────────
+   A top view of the cell, drawn into every svg[data-cell-map]. The value
+   picks the lit station: bracket, drive, pusher, robot, all, or done
+   (all lit, each with a check). Unlit stations fade to 30%. */
+function drawCellMap(svg) {
+  var focus = svg.getAttribute('data-cell-map');
+  var C = { line: '#c9d6e6', muted: 'rgba(232,242,255,0.66)', text: '#e8f2ff', hi: '#5daaff', ok: '#4dffb0', card: '#0a1120' };
+  function station(key) {
+    var on = focus === 'all' || focus === 'done' || focus === key;
+    return svgEl(svg, 'g', { opacity: on ? 1 : 0.3 });
+  }
+  function hilite(x, y, w, h) {
+    if (focus === 'all' || focus === 'done') return;
+    svgEl(svg, 'rect', { x: x, y: y, width: w, height: h, rx: 18, fill: 'rgba(93,170,255,0.10)', stroke: C.hi, 'stroke-width': 3, 'stroke-dasharray': '10 8' });
+  }
+  function label(g, x, y, n, t) {
+    var done = focus === 'done';
+    svgEl(g, 'circle', { cx: x, cy: y - 11, r: 19, fill: done ? C.ok : C.hi });
+    svgEl(g, 'text', { x: x, y: y - 1, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: '#060b14' }, done ? '✓' : n);
+    svgEl(g, 'text', { x: x + 28, y: y, 'font-size': 30, 'font-weight': 700, fill: C.text }, t);
+  }
+  var spots = { bracket: [530, 50, 300, 200], drive: [20, 150, 250, 230], pusher: [880, 20, 300, 340], robot: [360, 250, 330, 175] };
+  if (spots[focus]) hilite.apply(null, spots[focus]);
+  // conveyor (always full strength)
+  svgEl(svg, 'rect', { x: 230, y: 160, width: 760, height: 90, rx: 10, fill: '#0d1626', stroke: C.line, 'stroke-width': 3 });
+  for (var i = 0; i < 11; i++) svgEl(svg, 'path', { d: 'M' + (270 + i * 68) + ' 180 l18 25 l-18 25', fill: 'none', stroke: 'rgba(201,214,230,0.35)', 'stroke-width': 3 });
+  [360, 520, 690].forEach(function (x) { svgEl(svg, 'rect', { x: x, y: 178, width: 56, height: 54, rx: 4, fill: '#1c2a40', stroke: C.line, 'stroke-width': 2.5 }); });
+  // 2 · conveyor drive: motor and a gear pair at the left end
+  var d = station('drive');
+  svgEl(d, 'rect', { x: 40, y: 170, width: 100, height: 70, rx: 8, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+  svgEl(d, 'text', { x: 90, y: 214, 'text-anchor': 'middle', 'font-size': 24, fill: C.muted }, 'motor');
+  svgEl(d, 'circle', { cx: 162, cy: 205, r: 20, fill: 'none', stroke: C.line, 'stroke-width': 3, 'stroke-dasharray': '5 4' });
+  svgEl(d, 'circle', { cx: 210, cy: 205, r: 28, fill: 'none', stroke: C.line, 'stroke-width': 3, 'stroke-dasharray': '5 4' });
+  label(d, 60, 300, '2', 'Conveyor drive');
+  // 1 · sensor bracket over the belt
+  var b = station('bracket');
+  svgEl(b, 'path', { d: 'M780 120 V150 M780 120 H900', fill: 'none', stroke: C.line, 'stroke-width': 5 });
+  svgEl(b, 'rect', { x: 760, y: 140, width: 40, height: 30, rx: 4, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+  svgEl(b, 'circle', { cx: 780, cy: 205, r: 30, fill: 'none', stroke: C.hi, 'stroke-width': 2.5, 'stroke-dasharray': '6 6' });
+  label(b, 560, 100, '1', 'Sensor bracket');
+  // 3 · pusher: a cylinder across the belt, pushing boxes into a chute
+  var p = station('pusher');
+  svgEl(p, 'rect', { x: 905, y: 40, width: 50, height: 90, rx: 6, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+  svgEl(p, 'path', { d: 'M930 130 V168 M906 168 H954', fill: 'none', stroke: C.line, 'stroke-width': 5 });
+  svgEl(p, 'path', { d: 'M890 262 H970 L990 320 H870 Z', fill: 'none', stroke: C.line, 'stroke-width': 3 });
+  svgEl(p, 'text', { x: 930, y: 304, 'text-anchor': 'middle', 'font-size': 24, fill: C.muted }, 'chute');
+  label(p, 980, 70, '3', 'Pusher');
+  // 4 · loading robot below the belt, with a parts bin
+  var r = station('robot');
+  svgEl(r, 'rect', { x: 380, y: 300, width: 90, height: 60, rx: 6, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+  svgEl(r, 'text', { x: 425, y: 338, 'text-anchor': 'middle', 'font-size': 24, fill: C.muted }, 'parts');
+  svgEl(r, 'circle', { cx: 560, cy: 330, r: 30, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+  svgEl(r, 'path', { d: 'M560 330 L600 285 L622 222', fill: 'none', stroke: C.line, 'stroke-width': 6, 'stroke-linecap': 'round' });
+  label(r, 420, 405, '4', 'Loading robot');
+}
+
+/* ── Gear trains ──────────────────────────────────────────────────────
+   svg.gear-fig[data-gears] holds a list of gears: {id, t (teeth), mesh or
+   shaft (another gear's id), ang (degrees from that gear, default 0), back
+   (drawn dim, behind a gear on its shaft), label, frag (fragment index)}.
+   Pitch radius = K * teeth, so meshing gears sit K * (t1 + t2) apart.
+   Meshing math: with the parent's tooth phase at the contact line, the
+   child angle is phi + PI - PI/Nc + (phi - thetaP) * Np / Nc, which keeps a
+   gap of the child facing every tooth of the parent as both turn. */
+var GEARS = {};
+function buildGearFig(svg) {
+  var K = 5, list = JSON.parse(svg.getAttribute('data-gears')), by = {};
+  list.forEach(function (g) {
+    by[g.id] = g;
+    var a = (g.ang || 0) * Math.PI / 180;
+    if (g.mesh) { var p = by[g.mesh], dd = K * (p.t + g.t); g.x = p.x + dd * Math.cos(a); g.y = p.y + dd * Math.sin(a); g.phi = a; g.parent = p; }
+    else if (g.shaft) { var s = by[g.shaft]; g.x = s.x; g.y = s.y; g.same = s; }
+    else { g.x = 0; g.y = 0; }
+    g.r = K * g.t;
+  });
+  var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  list.forEach(function (g) { var rr = g.shaft ? Math.max(g.r, g.same.r) : g.r; x0 = Math.min(x0, g.x - g.r - 14); x1 = Math.max(x1, g.x + g.r + 14); y0 = Math.min(y0, g.y - g.r - (g.r > 70 || g.shaft ? 14 : 56)); y1 = Math.max(y1, g.y + rr + 14 + (g.label ? 60 : 0)); });
+  x0 -= 60; x1 += 60;
+  svg.setAttribute('viewBox', [x0, y0, x1 - x0, y1 - y0].join(' '));
+  var scale = Math.min(1, (+svg.getAttribute('data-maxw') || 0) || 1);
+  function toothPath(g) {
+    var N = g.t, rp = g.r, m = 2 * K, ra = rp + 0.8 * m, rr = rp - 0.9 * m, h = Math.PI / N, pts = [];
+    for (var i = 0; i < N; i++) {
+      var a = 2 * Math.PI * i / N;
+      [[rr, a - h], [rr, a - 0.62 * h], [ra, a - 0.3 * h], [ra, a + 0.3 * h], [rr, a + 0.62 * h]].forEach(function (pr) { pts.push((pr[0] * Math.cos(pr[1])).toFixed(1) + ' ' + (pr[0] * Math.sin(pr[1])).toFixed(1)); });
+    }
+    return 'M' + pts.join(' L') + ' Z';
+  }
+  var order = list.filter(function (g) { return g.back; }).concat(list.filter(function (g) { return !g.back; }));
+  order.forEach(function (g) {
+    var grp = svgEl(svg, 'g', { transform: 'translate(' + g.x + ' ' + g.y + ')' });
+    g.rot = svgEl(grp, 'g', {});
+    svgEl(g.rot, 'path', { d: toothPath(g), fill: g.back ? '#0e1828' : '#16233a', stroke: g.back ? 'rgba(201,214,230,0.55)' : '#c9d6e6', 'stroke-width': 3, 'stroke-dasharray': g.back ? '8 6' : null });
+    svgEl(g.rot, 'line', { x1: 0, y1: 0, x2: g.r - 2 * K - 6, y2: 0, stroke: g.back ? 'rgba(201,214,230,0.45)' : '#5daaff', 'stroke-width': 4, 'stroke-linecap': 'round' });
+    svgEl(grp, 'circle', { cx: 0, cy: 0, r: 7, fill: '#c9d6e6' });
+  });
+  // Text last, so no gear covers it. Big gears carry their tooth count inside;
+  // small ones carry it outside their teeth, and a back gear carries it near its rim.
+  list.forEach(function (g) {
+    var front = list.some(function (o) { return o.shaft === g.id; });
+    var tx = g.x, ty;
+    if (g.back || front) ty = g.y - g.r + 2 * K + 34;
+    else if (g.shaft) ty = g.y + g.r + 2 * K + 32;
+    else if (g.r > 70) ty = g.y - 26;
+    else ty = g.y - g.r - 2 * K - 12;
+    svgEl(svg, 'text', { x: tx, y: ty, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 700, fill: '#e8f2ff', stroke: '#0a1120', 'stroke-width': 6, 'paint-order': 'stroke' }, g.t + 'T');
+    if (g.label) {
+      var r = g.shaft ? Math.max(g.r, g.same.r) : g.r;
+      var lab = svgEl(svg, 'text', { x: g.x + (g.lx || 0), y: g.y + r + 2 * K + 44, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 700, fill: '#4dffb0', stroke: '#0a1120', 'stroke-width': 6, 'paint-order': 'stroke' }, g.label.indexOf('|') < 0 ? g.label : '');
+      if (g.label.indexOf('|') >= 0) g.label.split('|').forEach(function (line, k) { svgEl(lab, 'tspan', { x: g.x + (g.lx || 0), dy: k ? 36 : 0 }, line); });
+      if (g.frag) { lab.setAttribute('class', 'fragment fade-up'); lab.setAttribute('data-fragment-index', g.frag); }
+    }
+  });
+  GEARS[svg.id] = { list: list, theta: 0, running: false, raf: null, last: null };
+  setGears(svg.id, 0);
+}
+function setGears(id, theta) {
+  var G = GEARS[id];
+  G.list.forEach(function (g) {
+    if (g.parent) {
+      var p = g.parent;
+      g.th = g.phi + Math.PI - Math.PI / g.t + (g.phi - p.th) * p.t / g.t;
+    } else if (g.same) g.th = g.same.th;
+    else g.th = theta;
+    g.rot.setAttribute('transform', 'rotate(' + (g.th * 180 / Math.PI).toFixed(2) + ')');
+  });
+}
+function initGearRuns(Reveal) {
+  document.querySelectorAll('[data-gear-run]').forEach(function (btn) {
+    if (btn.closest('#storyboard')) return;
+    var id = btn.getAttribute('data-gear-run'), G = GEARS[id];
+    if (!G) return;
+    function stop() { G.running = false; if (G.raf) cancelAnimationFrame(G.raf); G.raf = null; G.last = null; btn.setAttribute('aria-pressed', 'false'); }
+    function frame(ts) {
+      if (G.last !== null) { G.theta += (ts - G.last) / 1000 * 0.9; setGears(id, G.theta); }
+      G.last = ts; G.raf = requestAnimationFrame(frame);
+    }
+    btn.addEventListener('click', function () {
+      if (G.running) { stop(); return; }
+      G.running = true; btn.setAttribute('aria-pressed', 'true'); G.raf = requestAnimationFrame(frame);
+    });
+    Reveal.on('slidechanged', function () { if (G.running) stop(); });
+  });
+}
+
+/* ── Push-button 5/2 circuit tracer ──────────────────────────────────
+   Compressor and receiver feed port 1 of a 5/2 valve (push button left,
+   spring return right). At rest the spring holds the right box on the
+   ports: 1 to 2 feeds the rod end, 4 to 5 vents the cap end. Holding the
+   button shifts the left box onto the ports: 1 to 4 feeds the cap end,
+   2 to 3 vents the rod end. The piston moves at a fixed speed. */
+function initCircuitTracer(root) {
+  var svg = root.querySelector('[data-r="svg"]'), btn = root.querySelector('[data-r="btn"]'), statusEl = root.querySelector('[data-r="status"]');
+  var C = { line: '#c9d6e6', blue: '#5daaff', warn: '#ffd166', dim: 'rgba(201,214,230,0.45)', muted: 'rgba(232,242,255,0.66)', text: '#e8f2ff', fillB: 'rgba(93,170,255,0.28)', card: '#0a1120' };
+  var pressed = false, pos = 0, raf = null, last = null, everPressed = false;
+  function add(tag, a, t) { return svgEl(svg, tag, a, t); }
+  function txt(x, y, t, anchor, size, fill, weight) { return add('text', { x: x, y: y, 'text-anchor': anchor || 'middle', 'font-size': size || 24, 'font-weight': weight || 400, fill: fill || C.muted }, t); }
+  function arrow(x1, y1, x2, y2, col) {
+    add('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, stroke: col, 'stroke-width': 3, fill: 'none' });
+    var a = Math.atan2(y2 - y1, x2 - x1), L = 16, w = 7;
+    add('path', { d: 'M' + x2 + ' ' + y2 + ' L' + (x2 - L * Math.cos(a) + w * Math.sin(a)) + ' ' + (y2 - L * Math.sin(a) - w * Math.cos(a)) + ' L' + (x2 - L * Math.cos(a) - w * Math.sin(a)) + ' ' + (y2 - L * Math.sin(a) + w * Math.cos(a)) + ' Z', fill: col });
+  }
+  function tee(x, col) { add('path', { d: 'M' + x + ' 430 V400 M' + (x - 12) + ' 400 H' + (x + 12), stroke: col, 'stroke-width': 3, fill: 'none' }); }
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var moving = pressed ? pos < 1 : pos > 0;
+    var capFeed = pressed;
+    // air supply
+    add('circle', { cx: 110, cy: 520, r: 34, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+    add('path', { d: 'M110 492 l-14 24 h28 z', fill: C.line });
+    txt(110, 586, 'Compressor', 'middle', 24, C.muted);
+    add('rect', { x: 200, y: 495, width: 130, height: 50, rx: 25, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+    txt(265, 586, 'Receiver', 'middle', 24, C.muted);
+    add('path', { d: 'M144 520 H200 M330 520 H495 V452', stroke: C.blue, 'stroke-width': 5, fill: 'none' });
+    // cylinder
+    var bx0 = 280, bx1 = 620, by0 = 100, by1 = 170, px = 300 + pos * 220;
+    if (capFeed) add('rect', { x: bx0 + 2, y: by0 + 2, width: px - bx0 - 2, height: by1 - by0 - 4, fill: C.fillB });
+    else add('rect', { x: px + 14, y: by0 + 2, width: bx1 - px - 16, height: by1 - by0 - 4, fill: C.fillB });
+    add('rect', { x: bx0, y: by0, width: bx1 - bx0, height: by1 - by0, fill: 'none', stroke: C.line, 'stroke-width': 3 });
+    add('rect', { x: px, y: by0 + 3, width: 14, height: by1 - by0 - 6, fill: C.line });
+    add('rect', { x: px + 14, y: 127, width: 340, height: 16, fill: C.line });
+    txt(330, 94, 'Cap end', 'middle', 24); txt(570, 94, 'Rod end', 'middle', 24);
+    // tubes from ports 4 and 2
+    function tube(d, role) {
+      var a = { d: d, fill: 'none', 'stroke-linejoin': 'round' };
+      if (role === 'feed') { a.stroke = C.blue; a['stroke-width'] = 5; }
+      else if (role === 'exh') { a.stroke = C.warn; a['stroke-width'] = 4; a['stroke-dasharray'] = '10 7'; }
+      else { a.stroke = C.dim; a['stroke-width'] = 3; }
+      add('path', a);
+    }
+    tube('M470 310 V240 H300 V170', capFeed ? 'feed' : (moving ? 'exh' : 'idle'));
+    tube('M520 310 V240 H600 V170', capFeed ? (moving ? 'exh' : 'idle') : 'feed');
+    // valve: two boxes; the active one sits on the port frame x 440..550
+    var o = pressed ? 440 : 330, w = 110, y0 = 330, y1 = 430;
+    add('rect', { x: o, y: y0, width: w, height: y1 - y0, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+    add('rect', { x: o + w, y: y0, width: w, height: y1 - y0, fill: C.card, stroke: C.line, 'stroke-width': 3 });
+    var L = o, R = o + w, onP = pressed ? C.blue : C.line, onR = pressed ? C.line : C.blue;
+    arrow(L + 55, 425, L + 30, 336, onP); arrow(L + 80, 336, L + 90, 425, onP); tee(L + 20, onP);       // pressed box: 1 to 4, 2 to 3, 5 blocked
+    arrow(R + 55, 425, R + 80, 336, onR); arrow(R + 30, 336, R + 20, 425, onR); tee(R + 90, onR);       // rest box: 1 to 2, 4 to 5, 3 blocked
+    // push button (left end) and spring (right end)
+    add('path', { d: 'M' + o + ' 380 H' + (o - 34), stroke: C.line, 'stroke-width': 3, fill: 'none' });
+    add('path', { d: 'M' + (o - 34) + ' 356 a24 24 0 0 0 0 48 Z', fill: pressed ? C.warn : 'none', stroke: pressed ? C.warn : C.line, 'stroke-width': 3 });
+    var sx = o + 2 * w;
+    add('path', { d: 'M' + sx + ' 380 l8 -16 l12 32 l12 -32 l12 32 l12 -32 l8 16', stroke: C.line, 'stroke-width': 3, fill: 'none' });
+    // port stubs, labels, exhausts
+    [[470, '4'], [520, '2']].forEach(function (pp) { add('path', { d: 'M' + pp[0] + ' 310 V330', stroke: C.line, 'stroke-width': 3 }); txt(pp[0] - 14, 322, pp[1], 'end', 24, C.text, 700); });
+    [[460, '5'], [495, '1'], [530, '3']].forEach(function (pp) { add('path', { d: 'M' + pp[0] + ' 430 V452', stroke: C.line, 'stroke-width': 3 }); txt(pp[0] + (pp[1] === '1' ? 14 : pp[1] === '5' ? -12 : 12), 476, pp[1], pp[1] === '5' ? 'end' : 'start', 24, C.text, 700); });
+    var ex5 = !pressed && moving, ex3 = pressed && moving;
+    [[460, ex5], [530, ex3]].forEach(function (e) { add('path', { d: 'M' + (e[0] - 11) + ' 452 h22 l-11 16 z', fill: 'none', stroke: e[1] ? C.warn : C.line, 'stroke-width': 3 }); });
+  }
+  function status() {
+    var m;
+    if (pressed) m = pos < 1 ? 'The button shifts the valve. Air flows from 1 to 4 into the cap end, and the rod end exhausts through 2 to 3. The cylinder extends.'
+      : 'The button is held, so the valve stays shifted and the cylinder stays extended.';
+    else if (pos > 0) m = 'The button is released, so the spring shifts the valve back. Air flows from 1 to 2 into the rod end, and the cap end exhausts through 4 to 5. The cylinder retracts.';
+    else m = everPressed ? 'At rest again: the spring holds the valve, air from 1 to 2 holds the cylinder retracted, and the cap end is open to exhaust through 4 to 5.'
+      : 'Predict first, then hold the button down and let it go.';
+    statusEl.textContent = m;
+  }
+  function step(ts) {
+    if (last !== null) { var dt = (ts - last) / 1000; pos = Math.max(0, Math.min(1, pos + (pressed ? 1 : -1) * dt / 0.9)); }
+    last = ts; draw(); status();
+    if ((pressed && pos < 1) || (!pressed && pos > 0)) raf = requestAnimationFrame(step); else { raf = null; last = null; }
+  }
+  function setPressed(v) {
+    if (v === pressed) return;
+    pressed = v; if (v) everPressed = true;
+    btn.setAttribute('aria-pressed', v ? 'true' : 'false');
+    if (!raf) { last = null; raf = requestAnimationFrame(step); }
+  }
+  btn.addEventListener('pointerdown', function (e) { e.preventDefault(); btn.setPointerCapture && btn.setPointerCapture(e.pointerId); setPressed(true); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { btn.addEventListener(ev, function () { setPressed(false); }); });
+  btn.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); setPressed(true); } });
+  btn.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); setPressed(false); } });
+  draw(); status();
+}
+
+/* ── The slow pusher: Simulation D mystery mode, copied from Fluid Power
+   Deck 8 (8 - Controlling_Speed.html, initSimD with mystery = true).
+   A simplified model, labeled as one on the slide. Flow controls meter
+   out: air entering through one passes its check valve freely, and air
+   leaving is squeezed through the screw-set restriction. A stroke's time
+   depends only on the flow control on the EXHAUSTING port:
+     T = base * sqrt(50 / P) / k,  base 0.5 s extend, 0.4 s retract,
+     k = 1 with none, else 0.1 + 0.15 * turns.
+   Push = P * 0.122 in^2 (10 mm VEX bore). Low sends air to A (rod end),
+   high sends air to B (cap end). */
+function initSlowPusher(root) {
+  var NS = SVGNS;
+  var svg = root.querySelector('[data-r="svg"]');
+  var statusEl = root.querySelector('[data-r="status"]');
+  var logEl = root.querySelector('[data-r="log"]');
+  var C = { line: '#c9d6e6', blue: '#5daaff', warn: '#ffd166', bad: '#ff8a80', ok: '#4dffb0',
+            dim: 'rgba(232,242,255,0.35)', muted: 'rgba(232,242,255,0.66)', fillB: 'rgba(93,170,255,0.28)' };
+  var AREA = 0.122;
+  var st, pos = 0, move = null, raf = null, meas = { ext: undefined, ret: undefined }, trials = [], note = '';
+  var revealed = false, kinds = [];
+  function deal() {
+    if (!kinds.length) { kinds = ['rod', 'cap', 'both']; for (var i = 2; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; } }
+    var kind = kinds.shift(), opts = [0.5, 1, 1.5, 2, 3];
+    function pick() { return opts[Math.floor(Math.random() * opts.length)]; }
+    st = { sig: 0, p: 50, cap: { on: kind !== 'rod', t: pick() }, rod: { on: kind !== 'cap', t: pick() } };
+    pos = 0; move = null; meas = { ext: undefined, ret: undefined }; trials = []; revealed = false;
+    note = 'A new mystery is set. The cylinder is retracted and the regulator is at 50&nbsp;psi.';
+    q('p').value = 50; q('a-cap').value = ''; q('a-rod').value = '';
+  }
+  function q(r) { return root.querySelector('[data-r="' + r + '"]'); }
+  function add(tag, a, t) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; svg.appendChild(e); return e; }
+  function txt(x, y, t, anchor, size, fill, weight) { return add('text', { x: x, y: y, 'text-anchor': anchor || 'middle', style: 'font-family:\'DM Sans\',sans-serif;font-size:' + (size || 22) + 'px;font-weight:' + (weight || 400) + ';fill:' + (fill || C.muted) + ';' }, t); }
+  function k(f) { return !f.on ? 1 : f.t <= 0 ? 0 : 0.1 + 0.15 * f.t; }
+  function strokeT(dir) { var kk = k(dir ? st.rod : st.cap); return kk === 0 ? null : (dir ? 0.5 : 0.4) * Math.sqrt(50 / st.p) / kk; }
+  function turns(f) { return !f.on ? 'none' : f.t <= 0 ? 'closed' : (f.t === 1 ? '1 turn' : f.t + ' turns'); }
+  function fmt(v) { return v === undefined ? '–' : v === null ? 'stalls' : v.toFixed(1) + ' s'; }
+
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var ext = move ? move.dir === 1 : null;
+    var capFeed = move ? move.dir === 1 : st.sig === 1;
+    add('rect', { x: 30, y: 300, width: 150, height: 60, rx: 30, fill: 'none', stroke: C.line, 'stroke-width': 3 });
+    txt(105, 392, 'Tank');
+    add('path', { d: 'M180 330 H230', stroke: C.blue, 'stroke-width': 5, fill: 'none' });
+    add('rect', { x: 230, y: 300, width: 70, height: 60, fill: 'none', stroke: C.line, 'stroke-width': 3 });
+    add('path', { d: 'M244 336 H280', stroke: C.line, 'stroke-width': 3, fill: 'none' });
+    add('path', { d: 'M288 336 l-12 -7 v14 z', fill: C.line });
+    txt(265, 392, 'Regulator');
+    txt(265, 288, st.p + ' psi', 'middle', 24, C.blue, 700);
+    add('path', { d: 'M300 330 H360', stroke: C.blue, 'stroke-width': 5, fill: 'none' });
+    add('rect', { x: 360, y: 290, width: 170, height: 80, rx: 6, fill: '#0a1120', stroke: C.line, 'stroke-width': 3 });
+    txt(445, 322, 'Solenoid', 'middle', 22, C.line, 700);
+    txt(445, 354, 'signal ' + (st.sig ? 'HIGH' : 'LOW'), 'middle', 22, C.warn, 700);
+    txt(400, 284, 'A', 'end', 22, C.blue, 700); txt(490, 284, 'B', 'start', 22, C.blue, 700);
+    var exhausting = !!move;
+    add('path', { d: 'M530 330 H560', stroke: C.line, 'stroke-width': 3, fill: 'none' });
+    add('path', { d: 'M560 318 v24 l18 -12 z', fill: 'none', stroke: exhausting ? C.warn : C.line, 'stroke-width': 3 });
+    txt(586, 338, 'R', 'start', 22, exhausting ? C.warn : C.muted, 700);
+    var bx0 = 720, bx1 = 1040, by0 = 110, by1 = 190, px = 730 + pos * 260;
+    if (capFeed) add('rect', { x: bx0 + 2, y: by0 + 2, width: px - bx0 - 2, height: by1 - by0 - 4, fill: C.fillB });
+    else add('rect', { x: px + 14, y: by0 + 2, width: bx1 - px - 16, height: by1 - by0 - 4, fill: C.fillB });
+    add('rect', { x: bx0, y: by0, width: bx1 - bx0, height: by1 - by0, fill: 'none', stroke: C.line, 'stroke-width': 3 });
+    add('rect', { x: px, y: by0 + 3, width: 14, height: by1 - by0 - 6, fill: C.line });
+    add('rect', { x: px + 14, y: 141, width: 330, height: 18, fill: C.line });
+    txt(770, 220, 'Cap end'); txt(990, 220, 'Rod end');
+    function tube(d, role) {
+      var a = { d: d, fill: 'none', 'stroke-linejoin': 'round' };
+      if (role === 'feed') { a.stroke = C.blue; a['stroke-width'] = 5; }
+      else if (role === 'exh') { a.stroke = C.warn; a['stroke-width'] = 4; a['stroke-dasharray'] = '10 7'; }
+      else { a.stroke = C.line; a['stroke-width'] = 3; }
+      add('path', a);
+    }
+    var aRole = move ? (ext ? 'exh' : 'feed') : (capFeed ? 'idle' : 'feed');
+    var bRole = move ? (ext ? 'feed' : 'exh') : (capFeed ? 'feed' : 'idle');
+    tube('M410 290 V24 H1000 V' + (st.rod.on || !revealed ? 70 : 110), aRole);
+    tube('M480 290 V50 H740 V' + (st.cap.on || !revealed ? 70 : 110), bRole);
+    function fitting(x, f, side) {
+      if (!f.on) return;
+      add('path', { d: 'M' + x + ' 104 V110', stroke: C.line, 'stroke-width': 3 });
+      add('rect', { x: x - 27, y: 70, width: 54, height: 34, rx: 6, fill: '#0a1120', stroke: C.warn, 'stroke-width': 3 });
+      add('path', { d: 'M' + (x - 9) + ' 76 Q' + x + ' 87 ' + (x - 9) + ' 98 M' + (x + 9) + ' 76 Q' + x + ' 87 ' + (x + 9) + ' 98', fill: 'none', stroke: C.warn, 'stroke-width': 2.5 });
+      add('path', { d: 'M' + (x - 14) + ' 100 L' + (x + 12) + ' 74', stroke: C.warn, 'stroke-width': 2.5 });
+      txt(side === 'cap' ? x - 36 : x + 36, 93, turns(f), side === 'cap' ? 'end' : 'start', 22, C.warn, 700);
+    }
+    if (revealed) { fitting(740, st.cap, 'cap'); fitting(1000, st.rod, 'rod'); }
+    else {
+      add('rect', { x: 690, y: 58, width: 370, height: 48, rx: 8, fill: '#3a4556', stroke: C.line, 'stroke-width': 2 });
+      txt(875, 89, 'Covered: what is on each port?', 'middle', 22, '#e8f2ff', 700);
+    }
+    var gx0 = 720, gx1 = 1330, gy0 = 375, gy1 = 265, tmax = 4;
+    function X(t) { return gx0 + Math.min(t, tmax) / tmax * (gx1 - gx0); }
+    function Y(p) { return gy0 - p * (gy0 - gy1); }
+    add('path', { d: 'M' + gx0 + ' ' + gy1 + ' V' + gy0 + ' H' + gx1, fill: 'none', stroke: C.dim, 'stroke-width': 2 });
+    add('path', { d: 'M' + X(2) + ' ' + gy1 + ' V' + gy0, fill: 'none', stroke: C.dim, 'stroke-width': 2, 'stroke-dasharray': '6 6' });
+    txt(gx0 - 8, gy1 + 8, 'out', 'end', 22); txt(gx0 - 8, gy0 - 4, 'in', 'end', 22);
+    txt(gx0, gy0 + 22, '0 s', 'middle', 22); txt(X(2), gy0 + 22, '2 s', 'middle', 22); txt(gx1, gy0 + 22, '4 s', 'end', 22);
+    function trace(T, dir, upto, col) {
+      if (T === undefined || T === null) return;
+      var t = Math.min(upto === undefined ? T : upto, T, tmax), p0 = dir ? 0 : 1, p1 = dir ? t / T : 1 - t / T;
+      add('path', { d: 'M' + X(0) + ' ' + Y(p0) + ' L' + X(t) + ' ' + Y(p1), stroke: col, 'stroke-width': 4, fill: 'none' });
+    }
+    if (move) trace(move.T, move.dir, move.el, move.dir ? C.blue : C.ok);
+    if (!move || move.dir !== 1) trace(meas.ext, 1, undefined, C.blue);
+    if (!move || move.dir !== 0) trace(meas.ret, 0, undefined, C.ok);
+  }
+
+  function status() {
+    q('v-p').textContent = st.p + ' psi';
+    q('v-push').textContent = (st.p * AREA).toFixed(1) + ' lb';
+    q('v-ext').textContent = fmt(meas.ext); q('v-ret').textContent = fmt(meas.ret);
+    root.querySelectorAll('[data-sig]').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.sig === st.sig ? 'true' : 'false'); });
+    var m;
+    if (note) m = note;
+    else if (move) m = (move.dir ? 'Extending: air from B fills the cap end, and air leaving the rod end goes out through R.' : 'Retracting: air from A fills the rod end, and air leaving the cap end goes out through R.') + ' Watch the time.';
+    else m = 'Switch the signal to move the cylinder. Low sends air to A and the rod end; high sends air to B and the cap end. Run both strokes, then record a trial.';
+    statusEl.innerHTML = m;
+    statusEl.classList.toggle('stall', /stall/.test(m));
+  }
+  function render() { draw(); status(); }
+  function setSig(s) {
+    if (move || s === st.sig) return;
+    st.sig = s; note = '';
+    var dir = s, T = strokeT(dir);
+    if ((dir === 1 && pos >= 1) || (dir === 0 && pos <= 0)) { render(); return; }
+    move = { dir: dir, T: T, el: 0, from: pos, t0: null };
+    function step(ts) {
+      if (move.t0 === null) move.t0 = ts;
+      move.el = (ts - move.t0) / 1000;
+      var p = move.from + (dir ? 1 : -1) * move.el / T;
+      pos = Math.max(0, Math.min(1, p));
+      if ((dir && pos >= 1) || (!dir && pos <= 0)) {
+        meas[dir ? 'ext' : 'ret'] = move.from === (dir ? 0 : 1) ? T : meas[dir ? 'ext' : 'ret'];
+        move = null; raf = null; render(); return;
+      }
+      render(); raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+  }
+  root.querySelectorAll('[data-sig]').forEach(function (b) { b.addEventListener('click', function () { setSig(+b.dataset.sig); }); });
+  q('p').addEventListener('input', function () { if (move) { q('p').value = st.p; return; } st.p = +q('p').value; meas = { ext: undefined, ret: undefined }; note = ''; render(); });
+  q('rec').addEventListener('click', function () {
+    if (move) return;
+    if (meas.ext === undefined || meas.ret === undefined) { note = 'Run both strokes with these settings first: switch the signal to high, then back to low.'; render(); return; }
+    trials.push([trials.length + 1, st.p + ' psi', fmt(meas.ext), fmt(meas.ret)]);
+    renderLog();
+  });
+  q('clear').addEventListener('click', function () { trials = []; renderLog(); });
+  function renderLog() {
+    logEl.innerHTML = trials.length ? trials.map(function (r) { return '<tr><td>' + r.join('</td><td>') + '</td></tr>'; }).join('')
+      : '<tr class="empty"><td colspan="4">Run both strokes, then press Record trial.</td></tr>';
+    var box = logEl.closest('.sc-log'); box.scrollTop = box.scrollHeight;
+  }
+  function said(v) { return v === 'none' ? 'none' : (+v === 1 ? '1 turn' : v + ' turns'); }
+  function judge(f, v) { return f.on ? v !== 'none' && Math.abs(+v - f.t) <= 0.5 : v === 'none'; }
+  q('check').addEventListener('click', function () {
+    if (move) return;
+    var a = q('a-cap').value, b = q('a-rod').value;
+    if (!a || !b) { note = 'Choose an answer for both ports first.'; render(); return; }
+    var okC = judge(st.cap, a), okR = judge(st.rod, b);
+    revealed = true;
+    note = '<b>' + (okC && okR ? '&#10003; Solved.' : 'Not quite.') + '</b> Cap end: you said ' + said(a) + '; it has ' + turns(st.cap) + (okC ? ' &#10003;' : ' &#10007;') +
+      '. Rod end: you said ' + said(b) + '; it has ' + turns(st.rod) + (okR ? ' &#10003;' : ' &#10007;') + '. Within half a turn counts.';
+    render();
+  });
+  q('new').addEventListener('click', function () { if (move) return; deal(); renderLog(); render(); });
+  deal();
+  renderLog();
+  render();
+}
+
+// Static drawings are built before Reveal starts, so gear labels can be fragments.
+document.querySelectorAll('svg[data-cell-map]').forEach(drawCellMap);
+document.querySelectorAll('svg.gear-fig[data-gears]').forEach(buildGearFig);
+
+initSyncDeckReveal({
+  deckId: 'ar1-final-exam-review',
+  standaloneHosting: {
+    activeBitsOrigin: 'https://bits.mycode.run',
+  },
+  revealOverrides: {
+    hash: true,
+    hashOneBasedIndex: true,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'none',
+    center: false,
+    controls: true,
+    controlsLayout: 'edges',
+    progress: true,
+    slideNumber: 'c/t',
+    keyboard: true,
+    touch: true,
+    fragments: true,
+    width: 1600,
+    height: 900,
+    margin: 0.04,
+    minScale: 0.2,
+    maxScale: 2.5,
+  },
+  afterInit: function(Reveal) {
+    initGearRuns(Reveal);
+    var ct = getLiveElementById('ct-sim');
+    if (ct) initCircuitTracer(ct);
+    var sp = getLiveElementById('sim-mystery');
+    if (sp) initSlowPusher(sp);
+  },
+});
+</script>
+</body>
+</html>
