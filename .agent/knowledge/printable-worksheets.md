@@ -56,6 +56,41 @@ a column grows too long the page simply continues onto the next sheet.
 
 To rebalance, move a whole section `<h3>` and its questions from one `.ws-col` to the other.
 
+### Worksheets longer than one page: one split per printed page
+
+A single `.ws-split` only reads in order while it fits on one sheet. If the left column runs past
+the page, it continues down the next sheet before the right column starts, so a student turning
+pages sees "B, continued" before B begins. For a worksheet that runs several pages, give each
+printed page its own split and force a page break before every split after the first:
+
+```html
+<style>
+  @media print { .page-split { break-before: page; } }
+</style>
+
+<div class="ws-split">                 <!-- page 1 -->
+  <div class="ws-col"> A, problems 1 to 5 </div>
+  <div class="ws-col"> A, problems 6 to 12 </div>
+</div>
+<div class="ws-split page-split">      <!-- page 2 -->
+  <div class="ws-col"> A continued, then B </div>
+  <div class="ws-col"> <h3 class="cont">B &middot; ..., continued</h3> ... </div>
+</div>
+```
+
+Each page then reads left column, then right column, then the next page. A section may break
+between columns or pages: start the new column with an `h3.cont` "continued" heading. Since
+every split must fit one sheet, check each page with `print_check.py --out` and set
+`data-print-pages` to the split count. When a page overflows, move a whole question into a
+column that has room (keeping the problem order), turn small tables into `.ans` label-and-line
+rows, or tighten print spacing in the page's own `@media print` block. Example:
+`Decks/AR1/First Semester Review/AR1_Final_Exam_Review_Guide.html`.
+
+Two related traps: the library's `.tlabel` does not wrap (`white-space: nowrap`), so a long
+follow-up prompt clips at the column edge. Write it as a short paragraph above the answer lines
+instead. And absolutely placed `label-slot` boxes on a figure that prints at half-column width
+crowd together and overlap. Put the answers on labeled lines below the figure instead.
+
 ## Independent practice on its own page
 
 Section F (the deck's independent practice questions) goes in a single-column block after the
