@@ -158,7 +158,13 @@ including crashing lines, is in `.agent/knowledge/code-tracing.md`.
   `vendor/SyncDeck-Reveal -> /runtime/syncdeck-reveal`.
 - Refresh the browser after edits; no separate staging step is needed for
   normal deck work.
-- Do not kill a running dev server unless requested.
+- Do not kill a running dev server unless requested. Port 4173 is the user's server: use it for
+  checks when it is up, and never stop it.
+- If nothing is listening on 4173, start your own server in the background on a different port
+  (`PORT=4180 npm run dev`, or any free port) instead of asking the user to start one, and pass
+  `--port 4180` to the `.agent/tools/` scripts. Stop that server yourself when your checks are
+  done, by the process you started (never by a pattern that could match the 4173 server); the user
+  generally cannot reach or stop a server an agent starts.
 - The dev server loads its helper modules (`scripts/activity-urls.mjs`, `scripts/markdown-pages.mjs`,
   `scripts/dev-checks.mjs`) when it starts, so restart it after changing them.
 - The dev server runs CI's checks on each page it serves from `Decks/` and prints failures as
