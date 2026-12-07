@@ -107,7 +107,12 @@ function deckQuestions(deckHtml, key) {
     .slice()
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     .filter((q) => Array.isArray(q.options))
-    .map((q) => ({ text: normalize(q.text), options: q.options.map((o) => normalize(o.text)) }));
+    // A deck may number its questions ("**3.** What does..."); the worksheet
+    // numbers them in its own <span class="num">, which is stripped above.
+    .map((q) => ({
+      text: normalize(String(q.text).replace(/^\s*(?:\*\*)?\d+\.(?:\*\*)?\s+/, '')),
+      options: q.options.map((o) => normalize(o.text)),
+    }));
 }
 
 const args = process.argv.slice(2);
