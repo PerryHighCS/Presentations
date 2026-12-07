@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="syncdeck-permalink" content="1d0ndq2">
+<meta name="syncdeck-projects" content="readability">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HPy Semester 1 Exam Review</title>
+<link rel="stylesheet" href="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../Unit%204%20-%20Lists/lists-unit.css">
+<style>
+/* ============================================================
+   HPy Semester 1 Exam Review
+   Color meaning in this deck:
+     amber  (--accent)          = key terms and the current level
+     green  (--result)          = revealed answers
+     red    (--warn)            = misconceptions and errors
+     cyan / violet              = string and number literals, as in code
+   Widgets: a commit-then-check sorter (types, names, error kinds, MVC),
+   a slicing explorer, a range() explorer, the "Which Line Changed?"
+   hidden-bug hunt, and a Unit 4 list trace board (../Unit 4 - Lists/).
+   ============================================================ */
+.lead { font-size: var(--body); line-height: 1.45; color: var(--text); }
+.prose { font-size: var(--body); line-height: 1.45; color: var(--text); margin-bottom: var(--gap-sm); }
+.term { color: var(--accent); font-weight: 700; }
+.ok { color: var(--result); font-weight: 700; }
+.bad { color: var(--warn); font-weight: 700; }
+.str-c { color: var(--syntax-string); }
+.num-c { color: var(--syntax-number); }
+.mono { font-family: var(--font-mono); }
+.grow { flex: 1; min-width: 0; }
+.row { display: flex; gap: var(--gap); align-items: flex-start; }
+.stack { display: flex; flex-direction: column; gap: var(--gap); }
+.mt { margin-top: var(--gap); }
+.mt-lg { margin-top: var(--gap-lg); }
+.next-up { margin-top: var(--gap); font-size: var(--body); color: var(--text); border-left: 4px solid var(--accent); padding: 6px 0 6px 18px; }
+
+/* Code cards: Python is highlighted at build time. */
+.code-card .code-body pre code { font-size: 26px; line-height: 1.45; }
+.code-card.tight .code-body { padding: 12px 18px; }
+.code-card .code-body pre code .ln { display: inline-block; min-width: 1.6ch; margin-right: 18px; color: var(--text-dim); text-align: right; user-select: none; }
+
+/* Level strip on each level's opening slide */
+.lvl-map { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-top: var(--gap-lg); }
+.lvl { border: 1px solid var(--accent-border); border-radius: 10px; padding: 14px 14px 16px; background: var(--bg-card); color: var(--text-dim); }
+.lvl .n { display: block; font-family: var(--font-mono); font-size: 22px; font-weight: 700; }
+.lvl .t { display: block; font-size: 26px; font-weight: 700; margin-top: 4px; }
+.lvl.on { border: 2px solid var(--accent); background: var(--accent-dim); color: var(--text); }
+.lvl.on .n { color: var(--accent); }
+.lvl.done { color: var(--text-muted); }
+.lvl.done .n::after { content: ' \2713'; color: var(--result); }
+
+/* Overview of the seven levels with review emphasis bars */
+.lv-rows { display: flex; flex-direction: column; gap: 10px; margin-top: var(--gap); }
+.lv-row { display: grid; grid-template-columns: 50px 230px 1fr 200px; align-items: center; gap: 18px; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; padding: 6px 18px; }
+a.lv-row { color: var(--text); text-decoration: none; cursor: pointer; transition: border-color 0.15s var(--ease), background 0.15s var(--ease); }
+.reveal a.lv-row:hover, .reveal a.lv-row:focus-visible { color: var(--text); border-color: var(--accent); background: var(--accent-dim); }
+.lv-row .n { font-family: var(--font-mono); font-size: 30px; font-weight: 700; color: var(--accent); }
+.lv-row .t { font-size: 30px; font-weight: 700; }
+.lv-row .d { font-size: 30px; color: var(--text-muted); }
+.lv-bar { height: 18px; border-radius: 9px; background: rgba(242,177,52,0.12); position: relative; }
+.lv-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: var(--accent); }
+.lv-bar b { position: absolute; right: 0; top: -34px; font-size: 22px; color: var(--text-muted); font-weight: 500; }
+
+/* The review cycle */
+.cycle { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-top: var(--gap); }
+.cyc { background: var(--bg-card); border: 1px solid var(--accent-border); border-top: 5px solid var(--accent); border-radius: 10px; padding: 18px 20px; }
+.cyc .k { font-family: var(--font-mono); font-size: 22px; color: var(--text-muted); }
+.cyc h3 { font-size: 34px; color: var(--accent); margin: 4px 0 8px; }
+.cyc p { font-size: 30px; line-height: 1.35; color: var(--text); }
+
+/* Definition cards */
+.cards { display: grid; gap: 18px; }
+.cards.c2 { grid-template-columns: 1fr 1fr; }
+.cards.c3 { grid-template-columns: repeat(3, 1fr); }
+.cards.c4 { grid-template-columns: repeat(4, 1fr); }
+.card { background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 10px; padding: 18px 22px; }
+.card h3 { font-size: 32px; margin-bottom: 6px; }
+.card p { font-size: 30px; line-height: 1.38; color: var(--text); }
+.card p + p { margin-top: 8px; }
+.card.warn { border-color: rgba(255,138,126,0.45); }
+.card.warn h3 { color: var(--warn); }
+
+/* Predict rows: an expression or line, then the answer as a fragment */
+.pr { display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; align-items: baseline; }
+.pr .x { font-family: var(--font-mono); font-size: 28px; color: var(--text); white-space: nowrap; }
+.pr .a { font-family: var(--font-mono); font-size: 28px; color: var(--result); font-weight: 700; }
+.pr .a .why { font-family: var(--font-ui); font-weight: 500; color: var(--text-muted); font-size: 30px; margin-left: 14px; }
+.pr.two { grid-template-columns: auto auto auto auto; }
+.ans-line { font-size: 30px; line-height: 1.4; color: var(--text); border-left: 4px solid var(--result); padding: 4px 0 4px 16px; }
+.ans-line .k { color: var(--result); font-weight: 700; }
+.ans-line code, .card code, .prose code, .lead code { color: var(--text); }
+
+/* Expression breakdown */
+.reduce { display: flex; flex-direction: column; gap: 8px; }
+.reduce .st { display: grid; grid-template-columns: 560px 1fr; gap: 24px; align-items: baseline; }
+.reduce .e { font-family: var(--font-mono); font-size: 34px; color: var(--text); white-space: pre; }
+.reduce .e u { text-decoration: none; border-bottom: 4px solid var(--accent); color: var(--accent); }
+.reduce .w { font-size: 26px; color: var(--text-muted); }
+.reduce .st.final .e { color: var(--result); font-weight: 700; }
+.ladder { display: flex; flex-direction: column; gap: 8px; }
+.ladder div { display: grid; grid-template-columns: 50px 1fr; gap: 12px; align-items: baseline; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; padding: 8px 14px; font-size: 26px; }
+.ladder b { font-family: var(--font-mono); color: var(--accent); }
+.ladder code { font-size: 26px; }
+
+/* Tables: trace tables, operation tables */
+.tt { border-collapse: collapse; font-size: 28px; }
+.tt th, .tt td { border-bottom: 1px solid var(--accent-border); padding: 6px 18px; text-align: center; }
+.tt th { color: var(--text-muted); font-weight: 700; font-size: 24px; }
+.tt td { font-family: var(--font-mono); color: var(--text); }
+.tt td.l { text-align: left; }
+.tt td.blank { color: var(--text-dim); }
+.tt .yes { color: var(--warn); font-weight: 700; }
+.tt .no { color: var(--result); font-weight: 700; }
+.tt tr.fragment td { color: var(--result); }
+.tt td .frag-v { color: var(--result); font-weight: 700; }
+
+/* Scenario list for choosing a loop */
+.scen { display: flex; flex-direction: column; gap: 10px; }
+.scen div { display: grid; grid-template-columns: 1fr 260px; gap: 20px; align-items: center; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; padding: 8px 20px; }
+.scen p { font-size: 30px; line-height: 1.35; }
+.scen .a { font-family: var(--font-mono); font-size: 28px; color: var(--result); font-weight: 700; }
+
+/* Questions listed on a check slide */
+.qlist { display: flex; flex-direction: column; gap: 16px; margin-top: var(--gap); }
+.qlist p { font-size: 30px; line-height: 1.4; }
+.num-q { font-family: var(--font-mono); font-weight: 700; color: var(--accent); margin-right: 12px; }
+
+/* ── Commit-then-check sorter ───────────────────────────────────── */
+.srt { display: flex; flex-direction: column; gap: 14px; }
+.srt-status { display: flex; align-items: center; gap: 14px; white-space: nowrap; min-height: 46px; }
+.srt-badge { display: inline-flex; align-items: center; font-family: var(--font-mono); font-size: 22px; font-weight: 700; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--accent-border); color: var(--text); background: var(--accent-dim); }
+.srt-badge.good { color: var(--result); border-color: rgba(124,217,146,0.6); background: rgba(124,217,146,0.12); }
+.srt-badge.miss { color: var(--warn); border-color: rgba(255,138,126,0.6); background: rgba(255,138,126,0.1); }
+.srt-btn { font-family: var(--font-ui); font-size: 22px; font-weight: 700; padding: 6px 16px; border-radius: 6px; cursor: pointer; border: 1px solid rgba(124,217,146,0.45); background: rgba(124,217,146,0.1); color: var(--result); }
+.srt-btn:disabled { cursor: default; color: var(--text-dim); border-color: var(--accent-border); background: transparent; }
+.srt-btn.alt { border-color: var(--accent-border); background: var(--accent-dim); color: var(--accent); }
+.srt-btn[hidden], .srt-earned[hidden] { display: none; }
+.srt-earned { cursor: pointer; animation: srt-pulse 1.6s ease-in-out infinite; }
+@keyframes srt-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,217,146,0.4); } 50% { box-shadow: 0 0 0 6px rgba(124,217,146,0); } }
+.srt-tray { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; padding: 12px; background: var(--bg-card); border: 1px dashed var(--accent-border); border-radius: 8px; }
+.srt-empty { font-size: 22px; color: var(--text-muted); font-style: italic; }
+.srt-board { display: grid; gap: 16px; }
+.srt-bin { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.srt-bin-hdr { font-size: 24px; font-weight: 800; text-align: center; padding: 6px 10px; border-radius: 6px; color: var(--accent); background: var(--accent-dim); border: 1px solid var(--accent-border); }
+.srt-bin-hdr code { font-size: 26px; color: var(--accent); }
+.srt-items { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; overflow-y: auto; }
+.srt-chip { display: inline-flex; align-items: center; gap: 10px; padding: 4px 14px; border: 1px solid var(--accent-border); border-radius: 10px; background: rgba(245,236,223,0.04); color: var(--text); font-size: 24px; cursor: grab; user-select: none; }
+.srt-chip.mono, .srt-chip code { font-family: var(--font-mono); font-size: 24px; }
+.srt-chip pre { margin: 0; font-family: var(--font-mono); font-size: 24px; line-height: 1.35; white-space: pre; }
+.srt-chip:hover { border-color: var(--accent); }
+.srt-chip.sel { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(242,177,52,0.35); }
+.srt-chip.right { border-color: var(--result); background: rgba(124,217,146,0.12); cursor: default; }
+.srt-chip.wrong { border-color: var(--warn); background: rgba(255,138,126,0.1); cursor: default; }
+.srt-mark { font-weight: 900; font-size: 24px; }
+.srt-chip.right .srt-mark { color: var(--result); }
+.srt-chip.wrong .srt-mark { color: var(--warn); }
+.srt-overlay { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(20,15,11,0.93); opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease); }
+.srt-overlay.visible { opacity: 1; pointer-events: auto; cursor: pointer; }
+.srt-overlay-in { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.srt-overlay .ck { font-size: 200px; line-height: 1; color: var(--result); }
+.srt-overlay .tx { font-size: 80px; font-weight: 800; color: var(--text); }
+.srt-overlay .hn { font-family: var(--font-mono); font-size: 22px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+/* ── Slicing explorer ───────────────────────────────────────────── */
+.slc { display: flex; flex-direction: column; gap: 20px; align-items: center; }
+.slc-cells { display: flex; gap: 12px; }
+.slc-col { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; }
+.slc-i { font-family: var(--font-mono); font-size: 24px; color: var(--syntax-number); }
+.slc-i.neg { color: var(--warn); }
+.slc-box { width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 52px; font-weight: 700; color: var(--text-muted); border: 2px solid var(--accent-border); border-radius: 10px; background: var(--bg-card); }
+.slc-col.on .slc-box { color: var(--bg); background: var(--result); border-color: var(--result); }
+.slc-ord { height: 30px; font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--result); }
+.slc-ctl, .rng-ctl { display: flex; gap: 22px; }
+.knob { display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 10px; padding: 8px 12px; }
+.knob .nm { font-size: 24px; font-weight: 700; color: var(--text-muted); margin-right: 4px; }
+.knob .v { font-family: var(--font-mono); font-size: 30px; font-weight: 700; color: var(--text); min-width: 56px; text-align: center; }
+.kbtn { font-family: var(--font-mono); font-size: 26px; font-weight: 700; width: 44px; height: 44px; border-radius: 8px; cursor: pointer; border: 1px solid var(--accent-border); background: var(--accent-dim); color: var(--accent); }
+.kbtn.blank { width: auto; padding: 0 12px; font-family: var(--font-ui); font-size: 22px; }
+.kbtn.blank[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.slc-out, .rng-out { font-family: var(--font-mono); font-size: 36px; color: var(--text); display: flex; gap: 20px; align-items: baseline; min-height: 52px; }
+.slc-out .arrow, .rng-out .arrow { color: var(--text-muted); }
+.slc-out .res, .rng-out .res { color: var(--result); font-weight: 700; }
+.rng-out .cnt { font-family: var(--font-ui); font-size: 30px; color: var(--text-muted); }
+.presets { display: flex; gap: 12px; align-items: center; }
+.presets .nm { font-size: 22px; color: var(--text-muted); }
+.pbtn { font-family: var(--font-mono); font-size: 24px; padding: 6px 14px; border-radius: 8px; cursor: pointer; border: 1px solid var(--accent-border); background: transparent; color: var(--text); }
+.pbtn:hover, .kbtn:hover { border-color: var(--accent); }
+
+/* ── range() explorer: a number line ────────────────────────────── */
+.rng { display: flex; flex-direction: column; gap: 20px; align-items: center; }
+.rng-line { display: flex; gap: 4px; }
+.rng-t { width: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rng-dot { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--accent-border); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 24px; color: var(--text-dim); position: relative; }
+.rng-t.on .rng-dot { background: var(--result); border-color: var(--result); color: var(--bg); font-weight: 700; }
+.rng-t.stop .rng-dot { border: 3px dashed var(--warn); color: var(--warn); }
+.rng-lab { height: 28px; font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--result); }
+.rng-t.stop .rng-lab { color: var(--warn); }
+
+/* ── Which Line Changed? hidden-bug hunt ────────────────────────── */
+.bh { display: grid; grid-template-columns: 720px 1fr; gap: 28px; align-items: start; }
+.bh-sus { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.bh-s { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; padding: 6px 12px; min-height: 60px; }
+.bh-s .L { font-family: var(--font-mono); font-size: 30px; font-weight: 800; color: var(--accent); }
+.bh-s .D { font-size: 26px; line-height: 1.3; color: var(--text); }
+.bh-s .D code { font-size: 24px; }
+.bh-s.out .D { text-decoration: line-through; color: var(--text-dim); }
+.bh-s.out .L { color: var(--text-dim); }
+.bh-s.accused { border: 2px solid var(--accent); }
+.bh-mini { font-family: var(--font-ui); font-size: 22px; font-weight: 700; padding: 4px 10px; border-radius: 6px; cursor: pointer; border: 1px solid var(--accent-border); background: transparent; color: var(--text-muted); white-space: nowrap; }
+.bh-mini[aria-pressed="true"] { color: var(--warn); border-color: rgba(255,138,126,0.6); }
+.bh-mini.acc { color: var(--accent); background: var(--accent-dim); }
+.bh-mini:disabled { opacity: 0.6; cursor: default; }
+.bh-right { display: flex; flex-direction: column; gap: 12px; }
+.bh-top { display: flex; align-items: center; gap: 12px; }
+.bh-top .nm { font-size: 24px; color: var(--text-muted); font-weight: 700; }
+.bh-runs { margin-left: auto; font-family: var(--font-mono); font-size: 24px; color: var(--text); }
+.bh-runs b { color: var(--accent); }
+.bh-ins { display: flex; gap: 8px; flex-wrap: wrap; }
+.bh-in { font-family: var(--font-mono); font-size: 26px; font-weight: 700; min-width: 70px; padding: 6px 12px; border-radius: 8px; cursor: pointer; border: 1px solid var(--accent-border); background: var(--accent-dim); color: var(--accent); }
+.bh-in:disabled { opacity: 0.55; cursor: default; }
+.bh-log { background: var(--bg-card); border: 1px solid var(--accent-border); border-radius: 8px; padding: 4px 12px; height: 168px; }
+.bh-log table { width: 100%; border-collapse: collapse; }
+.bh-log th { text-align: left; font-size: 22px; color: var(--text-muted); padding: 4px 6px; border-bottom: 1px solid var(--accent-border); }
+.bh-log td { font-family: var(--font-mono); font-size: 24px; color: var(--text); padding: 4px 6px; white-space: nowrap; }
+.bh-log td.diff { color: var(--warn); font-weight: 700; }
+.bh-log td.same { color: var(--result); }
+.bh-log .empty td { font-family: var(--font-ui); color: var(--text-muted); white-space: normal; }
+.bh-res { background: var(--bg-card); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 10px 16px; height: 300px; overflow: hidden; font-size: 26px; line-height: 1.38; color: var(--text); }
+.bh-res p + p { margin-top: 8px; }
+.bh-res .big { font-size: 30px; font-weight: 800; }
+.bh-res.win { border-left-color: var(--result); }
+.bh-res.lose { border-left-color: var(--warn); }
+
+.srt-badge[hidden] { display: none; }
+.code-card.console-sm .code-body pre code { font-size: 24px; }
+.bh-mini[data-strike] { min-width: 128px; }
+
+</style>
+</head>
+<body>
+
+<div class="reveal"><div class="slides">
+
+<!-- SLIDE 01 · Title -->
+<section>
+  <div class="glow" style="width:560px;height:560px;background:radial-gradient(circle,rgba(242,177,52,0.14) 0%,transparent 70%);top:-120px;right:-80px;"></div>
+  <div class="slide-inner slide-center">
+    <span class="slide-tag">HPy &middot; Semester 1 &middot; Final Exam Review</span>
+    <h1 class="title-h1">Semester 1 Exam Review</h1>
+    <p class="lead" style="margin-top:var(--gap);text-align:center;max-width:1180px;">The Big Review for the Big Exam.</p>
+  </div>
+  <aside class="notes">This deck follows the Honors Python Semester 1 Exam Review Blueprint: seven modules (here called levels), each with a refresher, guided practice, independent practice, and a quick check, then a 25-question practice exam with the blueprint&rsquo;s mix. It is modular. Suggested pacing over three periods: Day 1 is the warmup and Levels 1 to 3 (about 45 minutes); Day 2 is Levels 4 and 5 (about 45 minutes); Day 3 is Levels 6 and 7, the practice exam, and fixing the misses (about 50 minutes). Students need whiteboards or the review guide for every predict and trace slide. If time runs short, keep the warmup, Level 3 slicing, all of Level 5, the bug hunt, and the practice exam; trim Level 1 and Level 7 first.</aside>
+</section>
+
+<!-- SLIDE 02 · How we review -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">How We Review</span>
+    <h2>Five Steps for Every Level</h2>
+    <p class="prose">Each level runs through the same five steps. The exam asks you to read code you have never seen, so most of today is spent predicting and tracing, not rereading notes.</p>
+    <div class="cycle"><div class="cyc fragment fade-up"><span class="k">Step 1</span><h3>Recall</h3><p>Say the rule before you use it.</p></div><div class="cyc fragment fade-up"><span class="k">Step 2</span><h3>Predict</h3><p>Decide what the code will do without running it.</p></div><div class="cyc fragment fade-up"><span class="k">Step 3</span><h3>Trace</h3><p>Write down every value as the code runs.</p></div><div class="cyc fragment fade-up"><span class="k">Step 4</span><h3>Verify</h3><p>Check your prediction against the answer.</p></div><div class="cyc fragment fade-up"><span class="k">Step 5</span><h3>Transfer</h3><p>Use the same idea on a new problem.</p></div></div>
+    <p class="prose fragment fade-up mt">The goal is <span class="term">code literacy</span>: you can read an unfamiliar program, run it in your head, explain what it does, and say how to change it.</p>
+  </div>
+  <aside class="notes">The cycle comes from the blueprint. Point to it when students want to run code before predicting: the verify step comes after a written prediction, never before it.</aside>
+</section>
+
+<!-- SLIDE 03 · Seven levels -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">The Review</span>
+    <h2>Seven Levels</h2>
+    <p class="prose">The bars show how much review time each level gets. Loops get the most because almost every exam question has a loop or a trace in it somewhere. Click a level to jump to it.</p>
+    <div class="lv-rows"><a class="lv-row" href="#/level-1" aria-label="Go to Level 1"><span class="n">1</span><span class="t">Fundamentals</span><span class="d">Literals, variables, types, names, and constants.</span><div class="lv-bar"><span style="width:42%"></span></div></a><a class="lv-row" href="#/level-2" aria-label="Go to Level 2"><span class="n">2</span><span class="t">Operators</span><span class="d">Division, floor division, modulo, precedence, and digits.</span><div class="lv-bar"><span style="width:57%"></span></div></a><a class="lv-row" href="#/level-3" aria-label="Go to Level 3"><span class="n">3</span><span class="t">Strings</span><span class="d">Indexes, slices, f-strings, and immutability.</span><div class="lv-bar"><span style="width:71%"></span></div></a><a class="lv-row" href="#/level-4" aria-label="Go to Level 4"><span class="n">4</span><span class="t">Lists</span><span class="d">What list operations change and what they return.</span><div class="lv-bar"><span style="width:42%"></span></div></a><a class="lv-row" href="#/level-5" aria-label="Go to Level 5"><span class="n">5</span><span class="t">Loops</span><span class="d">range, for and while, accumulators, and nested loops.</span><div class="lv-bar"><span style="width:100%"></span></div></a><a class="lv-row" href="#/level-6" aria-label="Go to Level 6"><span class="n">6</span><span class="t">Errors</span><span class="d">Syntax, runtime, and logic errors, and how to fix them.</span><div class="lv-bar"><span style="width:28%"></span></div></a><a class="lv-row" href="#/level-7" aria-label="Go to Level 7"><span class="n">7</span><span class="t">MVC</span><span class="d">Model, view, and controller in an animated game.</span><div class="lv-bar"><span style="width:14%"></span></div></a></div>
+  </div>
+  <aside class="notes">Review emphasis from the blueprint: loops 28%, strings 20%, operators 16%, fundamentals 12%, lists 12%, errors 8%, MVC 4%. These are review weights, not the exam&rsquo;s actual distribution. Tracing is practiced in every level, not as its own topic.</aside>
+</section>
+
+<!-- SLIDE 04 · Warmup instructions -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Warmup &middot; On Your Own</span>
+    <h2>The Warmup</h2>
+    <p class="prose">Answer <span class="term">7 short questions</span>, one from each level. Work alone, and do not run any code.</p>
+    <p class="prose">After each answer, say how sure you are: <span class="term">sure</span>, <span class="term">somewhat sure</span>, or <span class="term">guessing</span>. Be honest. A wrong answer you were sure about tells us exactly what to fix today.</p>
+    <p class="prose">When the warmup ends, open the <span class="term">review guide</span> and mark the readiness checklist on its first page.</p>
+  </div>
+  <aside class="notes">Go over these instructions before advancing: the questions cover the next slide as soon as it opens.</aside>
+</section>
+
+<!-- SLIDE 05 · Warmup -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:4:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "What is the type of the value `\"3.0\"`?", "order": 0, "responseTimeLimitMs": 60000, "options": [{"id": "q1a", "text": "`int`", "isCorrect": false}, {"id": "q1b", "text": "`float`", "isCorrect": false}, {"id": "q1c", "text": "`str`", "isCorrect": true}, {"id": "q1d", "text": "`bool`", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 1, "responseTimeLimitMs": 20000, "options": [{"id": "q2a", "text": "Sure", "isCorrect": false}, {"id": "q2b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q2c", "text": "Guessing", "isCorrect": false}]}, {"id": "q3", "type": "multiple-choice", "text": "What does this print?\n\n```python\nprint(17 % 5 + 17 // 5)\n```", "order": 2, "responseTimeLimitMs": 60000, "options": [{"id": "q3a", "text": "5", "isCorrect": true}, {"id": "q3b", "text": "2", "isCorrect": false}, {"id": "q3c", "text": "3", "isCorrect": false}, {"id": "q3d", "text": "6", "isCorrect": false}]}, {"id": "q4", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 3, "responseTimeLimitMs": 20000, "options": [{"id": "q4a", "text": "Sure", "isCorrect": false}, {"id": "q4b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q4c", "text": "Guessing", "isCorrect": false}]}, {"id": "q5", "type": "multiple-choice", "text": "What does this print?\n\n```python\ns = \"GALAXY\"\nprint(s[1:4])\n```", "order": 4, "responseTimeLimitMs": 60000, "options": [{"id": "q5a", "text": "GAL", "isCorrect": false}, {"id": "q5b", "text": "ALAX", "isCorrect": false}, {"id": "q5c", "text": "LAX", "isCorrect": false}, {"id": "q5d", "text": "ALA", "isCorrect": true}]}, {"id": "q6", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 5, "responseTimeLimitMs": 20000, "options": [{"id": "q6a", "text": "Sure", "isCorrect": false}, {"id": "q6b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q6c", "text": "Guessing", "isCorrect": false}]}, {"id": "q7", "type": "multiple-choice", "text": "What does this print?\n\n```python\nnums = [4, 1, 3]\nx = nums.sort()\nprint(x)\n```", "order": 6, "responseTimeLimitMs": 60000, "options": [{"id": "q7a", "text": "`[1, 3, 4]`", "isCorrect": false}, {"id": "q7b", "text": "`None`", "isCorrect": true}, {"id": "q7c", "text": "`[4, 1, 3]`", "isCorrect": false}, {"id": "q7d", "text": "`3`", "isCorrect": false}]}, {"id": "q8", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 7, "responseTimeLimitMs": 20000, "options": [{"id": "q8a", "text": "Sure", "isCorrect": false}, {"id": "q8b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q8c", "text": "Guessing", "isCorrect": false}]}, {"id": "q9", "type": "multiple-choice", "text": "Which numbers does this loop print?\n\n```python\nfor i in range(10, 0, -4):\n    print(i)\n```", "order": 8, "responseTimeLimitMs": 60000, "options": [{"id": "q9a", "text": "10 6 2 -2", "isCorrect": false}, {"id": "q9b", "text": "6 2", "isCorrect": false}, {"id": "q9c", "text": "10 6", "isCorrect": false}, {"id": "q9d", "text": "10 6 2", "isCorrect": true}]}, {"id": "q10", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 9, "responseTimeLimitMs": 20000, "options": [{"id": "q10a", "text": "Sure", "isCorrect": false}, {"id": "q10b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q10c", "text": "Guessing", "isCorrect": false}]}, {"id": "q11", "type": "multiple-choice", "text": "What happens when this program runs?\n\n```python\nprnt(\"Ready\")\n```", "order": 10, "responseTimeLimitMs": 60000, "options": [{"id": "q11a", "text": "Python reports a `SyntaxError` before anything runs", "isCorrect": false}, {"id": "q11b", "text": "It prints `Ready`", "isCorrect": false}, {"id": "q11c", "text": "It crashes with a `NameError` when it reaches that line", "isCorrect": true}, {"id": "q11d", "text": "It runs but prints the wrong word", "isCorrect": false}]}, {"id": "q12", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 11, "responseTimeLimitMs": 20000, "options": [{"id": "q12a", "text": "Sure", "isCorrect": false}, {"id": "q12b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q12c", "text": "Guessing", "isCorrect": false}]}, {"id": "q13", "type": "multiple-choice", "text": "In an MVC game, which part should store the player&#39;s score?", "order": 12, "responseTimeLimitMs": 60000, "options": [{"id": "q13a", "text": "The view (`redrawAll`)", "isCorrect": false}, {"id": "q13b", "text": "The model (`app.score`)", "isCorrect": true}, {"id": "q13c", "text": "A controller (`onKeyPress`)", "isCorrect": false}, {"id": "q13d", "text": "All three, each with its own copy", "isCorrect": false}]}, {"id": "q14", "type": "multiple-choice", "text": "How sure are you about the question you just answered?", "order": 13, "responseTimeLimitMs": 20000, "options": [{"id": "q14a", "text": "Sure", "isCorrect": false}, {"id": "q14b", "text": "Somewhat sure", "isCorrect": false}, {"id": "q14c", "text": "Guessing", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Warmup &middot; On Your Own</span>
+    <h2>What Do You Remember?</h2>
+    <p class="prose">Answer <span class="term">7 short questions</span> on your own. After each one, say how sure you are.</p>
+  </div>
+  <aside class="notes">About 8 minutes. Collect every response before showing answers. Confidently wrong answers point to misconceptions; guesses point to gaps. Answers: (1) str; (2) 5; (3) ALA; (4) None; (5) 10 6 2; (6) It crashes with a NameError when it reaches that line; (7) The model (app.score). Note which levels need the most time and adjust.</aside>
+</section>
+
+<!-- SLIDE 06 · Level 1 -->
+<section id="level-1">
+  <div class="slide-inner">
+    <span class="slide-tag">Level 1 of 7</span>
+    <h2>Level 1: Fundamentals</h2>
+    <p class="prose">Every program is built from <span class="term">values</span>, <span class="term">names</span>, and <span class="term">expressions</span>. In this level you sort values by type and names by whether Python accepts them.</p>
+    <div class="lvl-map"><div class="lvl on"><span class="n">Level 1</span><span class="t">Fundamentals</span></div><div class="lvl"><span class="n">Level 2</span><span class="t">Operators</span></div><div class="lvl"><span class="n">Level 3</span><span class="t">Strings</span></div><div class="lvl"><span class="n">Level 4</span><span class="t">Lists</span></div><div class="lvl"><span class="n">Level 5</span><span class="t">Loops</span></div><div class="lvl"><span class="n">Level 6</span><span class="t">Errors</span></div><div class="lvl"><span class="n">Level 7</span><span class="t">MVC</span></div></div>
+  </div>
+  <aside class="notes">About 10 minutes for Level 1.</aside>
+</section>
+
+<!-- SLIDE 07 · Literals, variables, expressions -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 1 &middot; Recall</span>
+    <h2>Literals, Variables, and Expressions</h2>
+    <div class="row mt">
+      <div class="code-card" style="width:640px;flex:none;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="tok-nm">MAX_LIVES</span> <span class="tok-op">=</span> <span class="tok-num">3</span>
+<span class="tok-nm">playerName</span> <span class="tok-op">=</span> <span class="tok-str">"Ada"</span>
+<span class="tok-nm">lives</span> <span class="tok-op">=</span> <span class="tok-nm">MAX_LIVES</span> <span class="tok-op">-</span> <span class="tok-num">1</span>
+<span class="tok-nm">isAlive</span> <span class="tok-op">=</span> <span class="tok-nm">lives</span> <span class="tok-op">&gt;</span> <span class="tok-num">0</span></code></pre></div></div>
+      <div class="stack grow"><p class="prose">A <span class="term">literal</span> is a value written directly in the code, such as <code>3</code> or <code>"Ada"</code>.</p><p class="prose fragment fade-up">A <span class="term">variable</span> is a name that refers to a value. A name in <code>UPPER_SNAKE_CASE</code> is a <span class="term">constant</span> by convention.</p><p class="prose fragment fade-up">An <span class="term">expression</span> is anything Python evaluates to a value: <code>MAX_LIVES - 1</code> becomes <code>2</code>, and <code>lives &gt; 0</code> becomes <code>True</code>.</p><p class="prose fragment fade-up">Every value has a <span class="term">type</span>. Quotation marks make a <code>str</code>, no matter what is inside them.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Ask students to point at each literal in the code before the definitions appear: 3, "Ada", 1, and 0. MAX_LIVES - 1 and lives > 0 are expressions.</aside>
+</section>
+
+<!-- SLIDE 08 · Sort by type -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Level 1 &middot; Classify the Code</span>
+    <h2>What Type Does Each One Make?</h2>
+    <p class="prose">Drag each value or expression to the type it produces, or click it and then click a bin. Check your answers when the tray is empty.</p>
+    <div class="srt" data-sort="types" data-prevent-swipe ></div>
+  </div>
+  <aside class="notes">Answers: int is 42, 7 // 7, and len("hi"); float is 4.0 and 7 / 7, because / always makes a float; str is "42", "True", and 'False'; bool is True and 3 &lt; 5. The misconception to listen for: &ldquo;"42" is a number.&rdquo; Quotation marks decide the type.</aside>
+</section>
+
+<!-- SLIDE 09 · Sort the names -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Level 1 &middot; Classify the Code</span>
+    <h2>Valid Names and Good Names</h2>
+    <p class="prose">Python accepts any name that starts with a letter or underscore and uses only letters, digits, and underscores, as long as it is not a keyword. This course also writes variables in <span class="term">camelCase</span> and constants in <span class="term">UPPER_SNAKE_CASE</span>.</p>
+    <div class="srt" data-sort="names" data-prevent-swipe ></div>
+  </div>
+  <aside class="notes">Answers: follows the convention: highScore, MAX_LIVES, player2. Valid but breaks the convention: HighScore and Lives (capitalized), enemyspeed (two words, no capital). Invalid: 2ndPlace (starts with a digit), high-score (minus sign), my score (space), for (keyword). The misconception: a name Python accepts is automatically a good name. Python&rsquo;s own style guide writes variables in snake_case (high_score); that is also valid and also a convention. If an exam question asks about convention, check which convention it means.</aside>
+</section>
+
+<!-- SLIDE 10 · Conventions and Booleans -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 1 &middot; Predict</span>
+    <h2>What Python Does Not Check</h2>
+    <p class="prose">Predict what each program prints. Write your answer before the reveal.</p>
+    <div class="cards c2 mt"><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">constants.py</span></div><div class="code-body"><pre><code><span class="tok-nm">MAX_LIVES</span> <span class="tok-op">=</span> <span class="tok-num">3</span>
+<span class="tok-nm">MAX_LIVES</span> <span class="tok-op">=</span> <span class="tok-num">5</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">MAX_LIVES</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">It prints <span class="k">5</span>. Python lets you reassign a constant. <code>UPPER_SNAKE_CASE</code> is a promise to other programmers, not a rule Python enforces.</p></div><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">booleans.py</span></div><div class="code-body"><pre><code><span class="tok-nm">answer</span> <span class="tok-op">=</span> <span class="tok-str">"False"</span>
+<span class="tok-kw">if</span> <span class="tok-nm">answer</span><span class="tok-op">:</span>
+    <span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-str">"yes"</span><span class="tok-op">)</span>
+<span class="tok-kw">else</span><span class="tok-op">:</span>
+    <span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-str">"no"</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">It prints <span class="k">yes</span>. <code>"False"</code> is a string with five letters, and every non-empty string counts as true. Only the Boolean <code>False</code> is false.</p></div></div>
+    <p class="next-up fragment fade-up">Next: two questions on your own, about a minute each.</p>
+  </div>
+  <aside class="notes">Common misconceptions from the blueprint: constants cannot be reassigned in Python (they can), and quotation marks do not affect type (they decide it). Go over the next-up line before advancing.</aside>
+</section>
+
+<!-- SLIDE 11 · Level 1 check -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:10:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "Which value is a `str`?", "order": 0, "responseTimeLimitMs": 45000, "options": [{"id": "q1a", "text": "`True`", "isCorrect": false}, {"id": "q1b", "text": "`3.14`", "isCorrect": false}, {"id": "q1c", "text": "`\"3.14\"`", "isCorrect": true}, {"id": "q1d", "text": "`314`", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "Which name follows this course&#39;s convention for a variable that counts the coins a player has collected?", "order": 1, "responseTimeLimitMs": 45000, "options": [{"id": "q2a", "text": "`CoinCount`", "isCorrect": false}, {"id": "q2b", "text": "`coin count`", "isCorrect": false}, {"id": "q2c", "text": "`coincount`", "isCorrect": false}, {"id": "q2d", "text": "`coinCount`", "isCorrect": true}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 1 &middot; Check</span>
+    <h2>Level 1 Check</h2>
+    <p class="prose">Answer on your own. The questions open on your screen.</p>
+    <div class="qlist"><p><span class="num-q">1</span>Which value is a <code>str</code>?</p><p><span class="num-q">2</span>Which name follows this course's convention for a variable that counts the coins a player has collected?</p></div>
+  </div>
+  <aside class="notes">Answers: (1) "3.14"; (2) coinCount. </aside>
+</section>
+
+<!-- SLIDE 12 · Level 2 -->
+<section id="level-2">
+  <div class="slide-inner">
+    <span class="slide-tag">Level 2 of 7</span>
+    <h2>Level 2: Operators</h2>
+    <p class="prose">Operators turn values into new values. Most exam mistakes here come from <span class="term">floor division</span>, <span class="term">modulo</span>, and doing the operations in the wrong order.</p>
+    <div class="lvl-map"><div class="lvl done"><span class="n">Level 1</span><span class="t">Fundamentals</span></div><div class="lvl on"><span class="n">Level 2</span><span class="t">Operators</span></div><div class="lvl"><span class="n">Level 3</span><span class="t">Strings</span></div><div class="lvl"><span class="n">Level 4</span><span class="t">Lists</span></div><div class="lvl"><span class="n">Level 5</span><span class="t">Loops</span></div><div class="lvl"><span class="n">Level 6</span><span class="t">Errors</span></div><div class="lvl"><span class="n">Level 7</span><span class="t">MVC</span></div></div>
+  </div>
+  <aside class="notes">About 12 minutes for Level 2.</aside>
+</section>
+
+<!-- SLIDE 13 · Division operators -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 2 &middot; Recall</span>
+    <h2>Three Kinds of Division</h2>
+    <p class="prose">Say each value out loud before it appears.</p>
+    <div class="row mt"><div class="grow"><div class="pr"><span class="x">17 / 5</span><span class="a fragment fade-up">3.4 <span class="why">/ always makes a float</span></span><span class="x">17 // 5</span><span class="a fragment fade-up">3 <span class="why">how many whole 5s fit</span></span><span class="x">17 % 5</span><span class="a fragment fade-up">2 <span class="why">what is left over</span></span><span class="x">19 // 5</span><span class="a fragment fade-up">3 <span class="why">not 4: it rounds down</span></span><span class="x">10 / 2</span><span class="a fragment fade-up">5.0 <span class="why">still a float</span></span><span class="x">3 % 8</span><span class="a fragment fade-up">3 <span class="why">8 does not fit, so all 3 is left</span></span></div></div><div class="card grow fragment fade-up"><h3 class="accent">The remainder rule</h3><p>With a positive divisor, <code>n % 6</code> can only be <span class="term">0, 1, 2, 3, 4, or 5</span>. The remainder is always smaller than the divisor.</p><p><code>//</code> rounds <span class="term">down</span>, never to the nearest whole number, so <code>-7 // 2</code> is <code>-4</code>.</p></div></div>
+  </div>
+  <aside class="notes">Misconceptions from the blueprint: modulo performs division (it gives the remainder), and floor division rounds to the nearest integer (it always rounds down). The -7 // 2 example is for the honors stretch; skip it if the room is struggling.</aside>
+</section>
+
+<!-- SLIDE 14 · Expression breakdown -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 2 &middot; Trace</span>
+    <h2>Break Down an Expression</h2>
+    <div class="row mt" style="gap:48px;"><div class="reduce grow"><div class="st"><span class="e">2 + 3 * <u>4 ** 2</u> // 5 % 3</span><span class="w">Exponent first.</span></div><div class="st fragment fade-up"><span class="e">2 + <u>3 * 16</u> // 5 % 3</span><span class="w"><code>*</code>, <code>//</code>, and <code>%</code> tie, so go left to right.</span></div><div class="st fragment fade-up"><span class="e">2 + <u>48 // 5</u> % 3</span><span class="w">48 holds 9 whole 5s.</span></div><div class="st fragment fade-up"><span class="e">2 + <u>9 % 3</u></span><span class="w">9 divides by 3 with nothing left.</span></div><div class="st fragment fade-up"><span class="e"><u>2 + 0</u></span><span class="w">Addition comes last.</span></div><div class="st final fragment fade-up"><span class="e">2</span><span class="w"></span></div></div><div class="ladder" style="width:400px;"><div><b>1</b><span>Parentheses</span></div><div><b>2</b><span><code>**</code></span></div><div><b>3</b><span><code>*</code> <code>/</code> <code>//</code> <code>%</code>, left to right</span></div><div><b>4</b><span><code>+</code> <code>-</code>, left to right</span></div></div></div>
+  </div>
+  <aside class="notes">Have students write the next line on their boards before each reveal and name which operation runs next. The misconception: expressions always run strictly from left to right.</aside>
+</section>
+
+<!-- SLIDE 15 · Expression practice -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 2 &middot; Practice</span>
+    <h2>Your Turn</h2>
+    <p class="prose">Simplify each expression one operation at a time on your board. Watch for the result&rsquo;s type.</p>
+    <div class="mt"><div class="pr"><span class="x">(8 - 2) ** 2 % 7</span><span class="a fragment fade-up">1 <span class="why">6 ** 2 is 36, and 36 % 7 is 1</span></span><span class="x">10 - 4 / 2 * 3</span><span class="a fragment fade-up">4.0 <span class="why">4 / 2 is 2.0, so the answer is a float</span></span><span class="x">17 // 5 * 2 + 17 % 5</span><span class="a fragment fade-up">8 <span class="why">3 * 2 + 2</span></span><span class="x">2 ** 3 ** 2</span><span class="a fragment fade-up">512 <span class="why">** groups right to left: 3 ** 2 runs first</span></span></div></div>
+  </div>
+  <aside class="notes">The last one is an honors stretch: ** is the only operator here that groups right to left.</aside>
+</section>
+
+<!-- SLIDE 16 · Digits -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 2 &middot; Construct</span>
+    <h2>Pull Digits Apart</h2>
+    <p class="prose"><code>n = 4729</code>. Dividing by 10 shifts the digits right, and <code>% 10</code> keeps only the last one. Predict each value.</p>
+    <div class="row mt" style="gap:60px;"><div><div class="pr"><span class="x">n % 10</span><span class="a fragment fade-up">9 <span class="why">the ones digit</span></span><span class="x">n // 10 % 10</span><span class="a fragment fade-up">2 <span class="why">the tens digit</span></span><span class="x">n // 100 % 10</span><span class="a fragment fade-up">7 <span class="why">the hundreds digit</span></span><span class="x">n // 1000</span><span class="a fragment fade-up">4 <span class="why">the thousands digit</span></span><span class="x">n % 100</span><span class="a fragment fade-up">29 <span class="why">the last two digits</span></span></div></div><div class="card grow fragment fade-up"><h3 class="accent">Now write one</h3><p>Write an expression that gives <code>47</code>, the first two digits.</p><p class="ans-line fragment fade-up"><span class="k">n // 100</span> drops the last two digits.</p></div></div>
+  </div>
+  <aside class="notes">The pattern: // 10 to the power k shifts right k places; % 10 to the power k keeps the last k digits. Students will use this again in the Level 6 bug hunt.</aside>
+</section>
+
+<!-- SLIDE 17 · Compound assignment -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 2 &middot; Trace</span>
+    <h2>Track Compound Assignment</h2>
+    <div class="row mt" style="gap:60px;"><div class="code-card" style="width:520px;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-nm">x</span> <span class="tok-op">=</span> <span class="tok-num">5</span>
+<span class="ln">2</span><span class="tok-nm">x</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-num">3</span>
+<span class="ln">3</span><span class="tok-nm">x</span> <span class="tok-op">*</span><span class="tok-op">=</span> <span class="tok-num">2</span>
+<span class="ln">4</span><span class="tok-nm">x</span> <span class="tok-op">/</span><span class="tok-op">/</span><span class="tok-op">=</span> <span class="tok-num">3</span>
+<span class="ln">5</span><span class="tok-nm">x</span> <span class="tok-op">%</span><span class="tok-op">=</span> <span class="tok-num">4</span>
+<span class="ln">6</span><span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">x</span><span class="tok-op">)</span></code></pre></div></div><table class="tt"><tr><th>After line</th><th>x</th></tr><tr><td>1</td><td><span class="frag-v fragment fade-up">5</span></td></tr><tr><td>2</td><td><span class="frag-v fragment fade-up">8</span></td></tr><tr><td>3</td><td><span class="frag-v fragment fade-up">16</span></td></tr><tr><td>4</td><td><span class="frag-v fragment fade-up">5</span></td></tr><tr><td>5</td><td><span class="frag-v fragment fade-up">1</span></td></tr></table></div>
+    <p class="prose fragment fade-up mt"><code>x += 3</code> means <code>x = x + 3</code>: Python reads the old value, then replaces it.</p>
+    <p class="next-up fragment fade-up">Next: two questions on your own, about a minute each.</p>
+  </div>
+  <aside class="notes">Line 4: 16 // 3 is 5. Line 5: 5 % 4 is 1. The program prints 1.</aside>
+</section>
+
+<!-- SLIDE 18 · Level 2 check -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:17:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "What does this print?\n\n```python\nprint(23 % 4 + 23 // 4)\n```", "order": 0, "responseTimeLimitMs": 60000, "options": [{"id": "q1a", "text": "6", "isCorrect": false}, {"id": "q1b", "text": "8", "isCorrect": true}, {"id": "q1c", "text": "5.75", "isCorrect": false}, {"id": "q1d", "text": "9", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "`n = 583`. Which expression gives the tens digit, 8?", "order": 1, "responseTimeLimitMs": 45000, "options": [{"id": "q2a", "text": "`n % 10`", "isCorrect": false}, {"id": "q2b", "text": "`n // 10 % 10`", "isCorrect": true}, {"id": "q2c", "text": "`n % 100`", "isCorrect": false}, {"id": "q2d", "text": "`n // 100`", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 2 &middot; Check</span>
+    <h2>Level 2 Check</h2>
+    <p class="prose">Answer on your own. The questions open on your screen.</p>
+    <div class="qlist"><p><span class="num-q">1</span>What does this print?</p><p><span class="num-q">2</span><code>n = 583</code>. Which expression gives the tens digit, 8?</p></div>
+  </div>
+  <aside class="notes">Answers: (1) 8; (2) n // 10 % 10. </aside>
+</section>
+
+<!-- SLIDE 19 · Level 3 -->
+<section id="level-3">
+  <div class="slide-inner">
+    <span class="slide-tag">Level 3 of 7</span>
+    <h2>Level 3: Strings</h2>
+    <p class="prose">Strings are sequences of characters, and the same indexing and slicing rules work for lists. Be ready to <span class="term">predict</span> a slice and to <span class="term">write</span> one that produces a given result.</p>
+    <div class="lvl-map"><div class="lvl done"><span class="n">Level 1</span><span class="t">Fundamentals</span></div><div class="lvl done"><span class="n">Level 2</span><span class="t">Operators</span></div><div class="lvl on"><span class="n">Level 3</span><span class="t">Strings</span></div><div class="lvl"><span class="n">Level 4</span><span class="t">Lists</span></div><div class="lvl"><span class="n">Level 5</span><span class="t">Loops</span></div><div class="lvl"><span class="n">Level 6</span><span class="t">Errors</span></div><div class="lvl"><span class="n">Level 7</span><span class="t">MVC</span></div></div>
+  </div>
+  <aside class="notes">About 15 minutes for Level 3.</aside>
+</section>
+
+<!-- SLIDE 20 · Index and slice rules -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 3 &middot; Recall</span>
+    <h2>Indexes and Slices</h2>
+    <div class="cards c2 mt"><div class="card"><h3 class="accent">Indexes</h3><p>Index <code>0</code> is the first character, and index <code>-1</code> is the last. <code>s[i]</code> is one character.</p></div><div class="card fragment fade-up"><h3 class="accent">Slices</h3><p><code>s[start:stop:step]</code> starts at <code>start</code> and stops <span class="term">before</span> <code>stop</code>. The stop index is never included.</p></div><div class="card fragment fade-up"><h3 class="accent">Blanks</h3><p>A blank start or stop means &ldquo;from the end you are walking away from&rdquo; or &ldquo;all the way to the other end.&rdquo; <code>s[::-1]</code> walks backward through everything.</p></div><div class="card fragment fade-up"><h3 class="accent">Immutable</h3><p>A slice builds a <span class="term">new</span> string. Nothing you do to a string changes the original.</p></div></div>
+  </div>
+  <aside class="notes">Misconceptions from the blueprint: the stop index is inclusive, negative indexes are invalid, and slicing modifies the original string.</aside>
+</section>
+
+<!-- SLIDE 21 · Slicing explorer -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Level 3 &middot; Explore</span>
+    <h2>Slice PYTHON</h2>
+    <p class="prose">Change start, stop, and step, or make one blank. The lit cells are the ones the slice picks, numbered in the order it picks them.</p>
+    <div class="slc mt" data-prevent-swipe></div>
+  </div>
+  <aside class="notes">Start with the default [0:6:1], then try the presets. For each preset, have students predict the result on boards before clicking. Point out [4:1:-1]: with a negative step, start must be to the right of stop. Then make start or stop go past the end (8 or -8) to show that slices never crash.</aside>
+</section>
+
+<!-- SLIDE 22 · Predict slices -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 3 &middot; Predict</span>
+    <h2>Predict the Slice</h2>
+    <p class="prose"><code>s = "ARCADE"</code>. Predict each value.</p>
+    <div class="row mt" style="gap:90px;"><div class="pr"><span class="x">s[0]</span><span class="a fragment fade-up">"A"</span><span class="x">s[-1]</span><span class="a fragment fade-up">"E"</span><span class="x">s[1:4]</span><span class="a fragment fade-up">"RCA"</span><span class="x">s[:3]</span><span class="a fragment fade-up">"ARC"</span></div><div class="pr"><span class="x">s[3:]</span><span class="a fragment fade-up">"ADE"</span><span class="x">s[::-1]</span><span class="a fragment fade-up">"EDACRA"</span><span class="x">s[::2]</span><span class="a fragment fade-up">"ACD"</span><span class="x">s[-2:]</span><span class="a fragment fade-up">"DE"</span></div></div>
+  </div>
+  <aside class="notes">Indexes: A 0, R 1, C 2, A 3, D 4, E 5. For s[1:4], count three characters starting at index 1. For s[::2], take every other character starting at index 0.</aside>
+</section>
+
+<!-- SLIDE 23 · Write the slice -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 3 &middot; Construct</span>
+    <h2>Write the Slice</h2>
+    <p class="prose"><code>s = "ARCADE"</code>. Write a slice that gives each result. More than one answer can be right.</p>
+    <div class="mt"><div class="pr"><span class="x">"CAD"</span><span class="a fragment fade-up">s[2:5] <span class="why">start at C, stop before E</span></span><span class="x">"ADE"</span><span class="a fragment fade-up">s[3:] <span class="why">s[-3:] works too</span></span><span class="x">"RAE"</span><span class="a fragment fade-up">s[1::2] <span class="why">every other character from R</span></span><span class="x">"EDA"</span><span class="a fragment fade-up">s[:2:-1] <span class="why">backward from the end, stopping before C</span></span></div></div>
+  </div>
+  <aside class="notes">Accept any slice that produces the result: s[-1:-4:-1] or s[5:2:-1] for "EDA" also work. Ask a student with a different answer to read it to the class and check it together.</aside>
+</section>
+
+<!-- SLIDE 24 · f-strings and immutability -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 3 &middot; Predict</span>
+    <h2>f-Strings and Immutable Strings</h2>
+    <div class="cards c2 mt"><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">fstrings.py</span></div><div class="code-body"><pre><code><span class="tok-nm">name</span> <span class="tok-op">=</span> <span class="tok-str">"Ada"</span>
+<span class="tok-nm">score</span> <span class="tok-op">=</span> <span class="tok-num">120</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-str">f"{name} got {score * 2}"</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">It prints <span class="k">Ada got 240</span>. Python evaluates each expression inside the braces and puts its value in the string.</p></div><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">immutable.py</span></div><div class="code-body"><pre><code><span class="tok-nm">word</span> <span class="tok-op">=</span> <span class="tok-str">"jump"</span>
+<span class="tok-nm">word</span><span class="tok-op">[</span><span class="tok-num">0</span><span class="tok-op">]</span> <span class="tok-op">=</span> <span class="tok-str">"J"</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">word</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">It crashes with a <span class="bad">TypeError</span>: strings cannot be changed in place. Build a new one instead: <code>word = "J" + word[1:]</code>.</p></div></div>
+    <p class="next-up fragment fade-up">Next: two questions on your own, about a minute each.</p>
+  </div>
+  <aside class="notes">Connect to string methods: word.upper() also returns a new string, so it does nothing unless you assign the result.</aside>
+</section>
+
+<!-- SLIDE 25 · Level 3 check -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:24:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "What does this print?\n\n```python\ns = \"KEYBOARD\"\nprint(s[2:6])\n```", "order": 0, "responseTimeLimitMs": 60000, "options": [{"id": "q1a", "text": "YBOA", "isCorrect": true}, {"id": "q1b", "text": "EYBO", "isCorrect": false}, {"id": "q1c", "text": "YBOAR", "isCorrect": false}, {"id": "q1d", "text": "KEYB", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "`s = \"KEYBOARD\"`. Which expression gives `\"DRAOBYEK\"`?", "order": 1, "responseTimeLimitMs": 45000, "options": [{"id": "q2a", "text": "`s[-1]`", "isCorrect": false}, {"id": "q2b", "text": "`s[8:0:-1]`", "isCorrect": false}, {"id": "q2c", "text": "`s[::-1]`", "isCorrect": true}, {"id": "q2d", "text": "`s.reverse()`", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 3 &middot; Check</span>
+    <h2>Level 3 Check</h2>
+    <p class="prose">Answer on your own. The questions open on your screen.</p>
+    <div class="qlist"><p><span class="num-q">1</span>What does this print?</p><p><span class="num-q">2</span><code>s = "KEYBOARD"</code>. Which expression gives <code>"DRAOBYEK"</code>?</p></div>
+  </div>
+  <aside class="notes">Answers: (1) YBOA; (2) s[::-1]. </aside>
+</section>
+
+<!-- SLIDE 26 · Level 4 -->
+<section id="level-4">
+  <div class="slide-inner">
+    <span class="slide-tag">Level 4 of 7</span>
+    <h2>Level 4: Lists</h2>
+    <p class="prose">Lists can change. For every list operation, ask two questions: <span class="term">does it change the list</span>, and <span class="term">what does it return</span>?</p>
+    <div class="lvl-map"><div class="lvl done"><span class="n">Level 1</span><span class="t">Fundamentals</span></div><div class="lvl done"><span class="n">Level 2</span><span class="t">Operators</span></div><div class="lvl done"><span class="n">Level 3</span><span class="t">Strings</span></div><div class="lvl on"><span class="n">Level 4</span><span class="t">Lists</span></div><div class="lvl"><span class="n">Level 5</span><span class="t">Loops</span></div><div class="lvl"><span class="n">Level 6</span><span class="t">Errors</span></div><div class="lvl"><span class="n">Level 7</span><span class="t">MVC</span></div></div>
+  </div>
+  <aside class="notes">About 12 minutes for Level 4. If you have the physical trays and candy from Unit 4, use them for the tracing slide.</aside>
+</section>
+
+<!-- SLIDE 27 · List operations -->
+<section>
+  <div class="slide-inner" style="padding-top:48px;">
+    <span class="slide-tag">Level 4 &middot; Recall</span>
+    <h2>What Changes and What Comes Back</h2>
+    <div class="row" style="gap:48px;align-items:center;"><table class="tt"><tr><th style="text-align:left;">Operation</th><th>Changes the list?</th><th style="text-align:left;">Returns</th></tr><tr><td class="l">nums.append(x)</td><td><span class="fragment fade-up yes" data-fragment-index="0">Yes</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="0">None</span></td></tr><tr><td class="l">nums.insert(i, x)</td><td><span class="fragment fade-up yes" data-fragment-index="1">Yes</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="1">None</span></td></tr><tr><td class="l">nums.remove(x)</td><td><span class="fragment fade-up yes" data-fragment-index="2">Yes</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="2">None</span></td></tr><tr><td class="l">nums.pop()</td><td><span class="fragment fade-up yes" data-fragment-index="3">Yes</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="3">the removed item</span></td></tr><tr><td class="l">nums.sort()</td><td><span class="fragment fade-up yes" data-fragment-index="4">Yes</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="4">None</span></td></tr><tr><td class="l">nums.reverse()</td><td><span class="fragment fade-up yes" data-fragment-index="5">Yes</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="5">None</span></td></tr><tr><td class="l">nums.count(x)</td><td><span class="fragment fade-up no" data-fragment-index="6">No</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="6">an int</span></td></tr><tr><td class="l">nums.index(x)</td><td><span class="fragment fade-up no" data-fragment-index="7">No</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="7">an int</span></td></tr><tr><td class="l">sorted(nums)</td><td><span class="fragment fade-up no" data-fragment-index="8">No</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="8">a new list</span></td></tr><tr><td class="l">reversed(nums)</td><td><span class="fragment fade-up no" data-fragment-index="9">No</span></td><td class="l"><span class="fragment fade-up frag-v" data-fragment-index="9">a reverse iterator</span></td></tr></table><div class="stack grow"><p class="prose">Most methods that change a list return <code>None</code>. <code>pop()</code> is the exception you will see most.</p><p class="prose fragment fade-up"><code>sorted()</code> and <code>reversed()</code> are <span class="term">built-in functions</span>, not list methods. You write <code>sorted(nums)</code>, never <code>nums.sorted()</code>.</p></div></div>
+  </div>
+  <aside class="notes">Have students call out each row before it appears. The blueprint flags reversed() as a built-in function rather than a list method; reversed(nums) gives an iterator, so list(reversed(nums)) is needed to see the values.</aside>
+</section>
+
+<!-- SLIDE 28 · Predict the tray -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 4 &middot; Predict</span>
+    <h2>Predict the List</h2>
+    <div class="row mt" style="gap:60px;"><div class="code-card" style="width:620px;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-nm">numbers</span> <span class="tok-op">=</span> <span class="tok-op">[</span><span class="tok-num">4</span><span class="tok-op">,</span> <span class="tok-num">2</span><span class="tok-op">,</span> <span class="tok-num">7</span><span class="tok-op">,</span> <span class="tok-num">2</span><span class="tok-op">]</span>
+<span class="ln">2</span><span class="tok-nm">numbers</span><span class="tok-op">.</span><span class="tok-nm">sort</span><span class="tok-op">(</span><span class="tok-op">)</span>
+<span class="ln">3</span><span class="tok-nm">x</span> <span class="tok-op">=</span> <span class="tok-nm">numbers</span><span class="tok-op">.</span><span class="tok-nm">pop</span><span class="tok-op">(</span><span class="tok-op">)</span>
+<span class="ln">4</span><span class="tok-nm">numbers</span><span class="tok-op">.</span><span class="tok-nm">append</span><span class="tok-op">(</span><span class="tok-num">5</span><span class="tok-op">)</span>
+<span class="ln">5</span><span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">numbers</span><span class="tok-op">)</span>
+<span class="ln">6</span><span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">x</span><span class="tok-op">)</span></code></pre></div></div><div class="stack grow"><p class="prose">Write the list after each line, and the value of <code>x</code>. Then write exactly what the two <code>print</code> calls show.</p><p class="prose">If you have the trays, act it out: one candy per item, and keep the popped candy in your hand as <code>x</code>.</p></div></div>
+  </div>
+  <aside class="notes">Give boards a minute, then trace it on the next slide.</aside>
+</section>
+
+<!-- SLIDE 29 · Trace the tray -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;padding-top:48px;">
+    <span class="slide-tag">Level 4 &middot; Trace</span>
+    <h2>Trace the List</h2>
+    <div class="lt-board" data-trace="tray" style="margin-top:var(--gap-sm);"></div>
+  </div>
+  <aside class="notes">Step through with the arrow keys. Stop on each line and ask what changed and what came back before advancing.</aside>
+</section>
+
+<!-- SLIDE 30 · Returns None -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 4 &middot; Predict</span>
+    <h2>Changing a List or Returning a Value</h2>
+    <div class="cards c2 mt"><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">sort.py</span></div><div class="code-body"><pre><code><span class="tok-nm">scores</span> <span class="tok-op">=</span> <span class="tok-op">[</span><span class="tok-num">30</span><span class="tok-op">,</span> <span class="tok-num">10</span><span class="tok-op">,</span> <span class="tok-num">20</span><span class="tok-op">]</span>
+<span class="tok-nm">result</span> <span class="tok-op">=</span> <span class="tok-nm">scores</span><span class="tok-op">.</span><span class="tok-nm">sort</span><span class="tok-op">(</span><span class="tok-op">)</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">result</span><span class="tok-op">)</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">scores</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">It prints <span class="k">None</span>, then <span class="k">[10, 20, 30]</span>. <code>sort()</code> changed the list and returned nothing.</p></div><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">sorted.py</span></div><div class="code-body"><pre><code><span class="tok-nm">letters</span> <span class="tok-op">=</span> <span class="tok-op">[</span><span class="tok-str">"b"</span><span class="tok-op">,</span> <span class="tok-str">"a"</span><span class="tok-op">]</span>
+<span class="tok-nm">ordered</span> <span class="tok-op">=</span> <span class="tok-kw">sorted</span><span class="tok-op">(</span><span class="tok-nm">letters</span><span class="tok-op">)</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">letters</span><span class="tok-op">,</span> <span class="tok-nm">ordered</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">It prints <span class="k">[&quot;b&quot;, &quot;a&quot;] [&quot;a&quot;, &quot;b&quot;]</span>. <code>sorted()</code> built a new list and left the old one alone.</p></div></div>
+  </div>
+  <aside class="notes">Python prints lists of strings with single quotes: ['b', 'a']. The quote style does not matter for the review. The misconception: every method returns the changed list.</aside>
+</section>
+
+<!-- SLIDE 31 · Mutability and tuples -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 4 &middot; Compare</span>
+    <h2>Lists, Strings, and Tuples</h2>
+    <div class="cards c3 mt"><div class="card"><h3 class="accent">Lists can change</h3><p><code>nums[0] = 9</code> replaces the first item. The same list now holds a new value.</p></div><div class="card fragment fade-up"><h3 class="accent">Strings cannot</h3><p><code>word[0] = "J"</code> crashes with a <span class="bad">TypeError</span>. Every string operation builds a new string.</p></div><div class="card fragment fade-up"><h3 class="accent">Tuples cannot</h3><p>A tuple is a list that cannot change. A tuple with one item needs a comma: <code>(5,)</code>.</p></div></div>
+    <div class="mt fragment fade-up"><div class="pr"><span class="x">type((5))</span><span class="a fragment fade-up">int <span class="why">parentheses alone only group, like in math</span></span><span class="x">type((5,))</span><span class="a fragment fade-up">tuple <span class="why">the comma makes the tuple</span></span></div></div>
+    <p class="next-up fragment fade-up">Next: two questions on your own, about a minute each.</p>
+  </div>
+  <aside class="notes">The blueprint calls for only a brief tuple refresher because the example exam has one singleton tuple question. Python prints the types as &lt;class 'int'&gt; and &lt;class 'tuple'&gt;.</aside>
+</section>
+
+<!-- SLIDE 32 · Level 4 check -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:31:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "What does this print?\n\n```python\nitems = [3, 1, 2]\ny = items.append(4)\nprint(y)\n```", "order": 0, "responseTimeLimitMs": 60000, "options": [{"id": "q1a", "text": "`[3, 1, 2, 4]`", "isCorrect": false}, {"id": "q1b", "text": "`4`", "isCorrect": false}, {"id": "q1c", "text": "`[4]`", "isCorrect": false}, {"id": "q1d", "text": "`None`", "isCorrect": true}]}, {"id": "q2", "type": "multiple-choice", "text": "Which of these does **not** change the list `nums`?", "order": 1, "responseTimeLimitMs": 45000, "options": [{"id": "q2a", "text": "`sorted(nums)`", "isCorrect": true}, {"id": "q2b", "text": "`nums.sort()`", "isCorrect": false}, {"id": "q2c", "text": "`nums.pop()`", "isCorrect": false}, {"id": "q2d", "text": "`nums.reverse()`", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 4 &middot; Check</span>
+    <h2>Level 4 Check</h2>
+    <p class="prose">Answer on your own. The questions open on your screen.</p>
+    <div class="qlist"><p><span class="num-q">1</span>What does this print?</p><p><span class="num-q">2</span>Which of these does <strong>not</strong> change the list <code>nums</code>?</p></div>
+  </div>
+  <aside class="notes">Answers: (1) None; (2) sorted(nums). </aside>
+</section>
+
+<!-- SLIDE 33 · Level 5 -->
+<section id="level-5">
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 of 7</span>
+    <h2>Level 5: Loops</h2>
+    <p class="prose">Loops are the biggest level, because nearly every exam question that asks for output has a loop in it. You will predict <code>range()</code>, choose a loop, and trace counters, accumulators, and nested loops.</p>
+    <div class="lvl-map"><div class="lvl done"><span class="n">Level 1</span><span class="t">Fundamentals</span></div><div class="lvl done"><span class="n">Level 2</span><span class="t">Operators</span></div><div class="lvl done"><span class="n">Level 3</span><span class="t">Strings</span></div><div class="lvl done"><span class="n">Level 4</span><span class="t">Lists</span></div><div class="lvl on"><span class="n">Level 5</span><span class="t">Loops</span></div><div class="lvl"><span class="n">Level 6</span><span class="t">Errors</span></div><div class="lvl"><span class="n">Level 7</span><span class="t">MVC</span></div></div>
+  </div>
+  <aside class="notes">About 25 minutes for Level 5. This is the level to protect if time is short.</aside>
+</section>
+
+<!-- SLIDE 34 · range rules -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Recall</span>
+    <h2>How range() Counts</h2>
+    <div class="cards c3 mt"><div class="card"><h3 class="accent">range(stop)</h3><p>Counts from 0 up to, but <span class="term">not including</span>, stop. <code>range(4)</code> is 0, 1, 2, 3.</p></div><div class="card fragment fade-up"><h3 class="accent">range(start, stop)</h3><p>Starts at start. <code>range(2, 5)</code> is 2, 3, 4.</p></div><div class="card fragment fade-up"><h3 class="accent">range(start, stop, step)</h3><p>Adds step each time. A <span class="term">negative step</span> counts down, so start must be bigger than stop.</p></div></div>
+    <p class="prose fragment fade-up mt">If the first value is already past stop, the range is <span class="term">empty</span> and the loop body runs zero times. That is not an error.</p>
+  </div>
+  <aside class="notes">Misconception from the blueprint: the stopping value is included in range().</aside>
+</section>
+
+<!-- SLIDE 35 · range explorer -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Level 5 &middot; Explore</span>
+    <h2>Predict the Range</h2>
+    <p class="prose">Set start, stop, and step. Predict the values on your board first, then check the number line.</p>
+    <div class="rng mt" data-prevent-swipe></div>
+  </div>
+  <aside class="notes">It opens on range(8, 0, -2), the blueprint&rsquo;s example: 8, 6, 4, 2, four iterations. Try range(5, 1) to show an empty range, then flip the step to -1.</aside>
+</section>
+
+<!-- SLIDE 36 · Range quick fire -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Predict</span>
+    <h2>Values and Iterations</h2>
+    <p class="prose">Write the values and how many times the loop body runs.</p>
+    <div class="mt"><div class="pr"><span class="x">range(5)</span><span class="a fragment fade-up">0 1 2 3 4 <span class="why">5 times</span></span><span class="x">range(2, 10, 3)</span><span class="a fragment fade-up">2 5 8 <span class="why">3 times</span></span><span class="x">range(10, 0, -3)</span><span class="a fragment fade-up">10 7 4 1 <span class="why">4 times</span></span><span class="x">range(5, 1)</span><span class="a fragment fade-up">nothing <span class="why">0 times: the step is +1</span></span><span class="x">range(1, 10, -1)</span><span class="a fragment fade-up">nothing <span class="why">0 times: counting down from 1 never reaches 10</span></span><span class="x">range(4, 4)</span><span class="a fragment fade-up">nothing <span class="why">0 times: it stops before it starts</span></span></div></div>
+  </div>
+</section>
+
+<!-- SLIDE 37 · Choose the loop -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Recall</span>
+    <h2>for or while?</h2>
+    <p class="prose">Use <code>for</code> to step through a sequence you already have, such as a range or a string. Use <code>while</code> when the repetition depends on a <span class="term">condition</span> that changes as the loop runs.</p>
+    <div class="scen mt"><div><p>Print each letter of a word.</p><span class="a fragment fade-up">for</span></div><div><p>Keep asking for a password until it is correct.</p><span class="a fragment fade-up">while</span></div><div><p>Add up the numbers from 1 to 100.</p><span class="a fragment fade-up">for</span></div><div><p>Roll two dice until both show six.</p><span class="a fragment fade-up">while</span></div><div><p>Move an enemy across the screen while it is still on screen.</p><span class="a fragment fade-up">while</span></div></div>
+  </div>
+  <aside class="notes">From the blueprint&rsquo;s note on exam question 13: a while loop fits when repetition depends on a condition, not merely when the number of iterations is unknown. Any for loop can be rewritten as a while loop, so ask students to justify their choice rather than just name it.</aside>
+</section>
+
+<!-- SLIDE 38 · Counter and accumulator -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Predict</span>
+    <h2>Counters and Accumulators</h2>
+    <p class="prose">A <span class="term">counter</span> adds 1 when something happens. An <span class="term">accumulator</span> adds up values. Both start at 0 <span class="term">before</span> the loop.</p>
+    <div class="cards c2 mt"><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">counter.py</span></div><div class="code-body"><pre><code><span class="tok-nm">word</span> <span class="tok-op">=</span> <span class="tok-str">"banana"</span>
+<span class="tok-nm">count</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="tok-kw">for</span> <span class="tok-nm">ch</span> <span class="tok-kw">in</span> <span class="tok-nm">word</span><span class="tok-op">:</span>
+    <span class="tok-kw">if</span> <span class="tok-nm">ch</span> <span class="tok-op">=</span><span class="tok-op">=</span> <span class="tok-str">"a"</span><span class="tok-op">:</span>
+        <span class="tok-nm">count</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-num">1</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">count</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">It prints <span class="k">3</span>: one for each <code>"a"</code> in <code>"banana"</code>.</p></div><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">evens.py</span></div><div class="code-body"><pre><code><span class="tok-nm">total</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="tok-kw">for</span> <span class="tok-nm">n</span> <span class="tok-kw">in</span> <span class="tok-kw">range</span><span class="tok-op">(</span><span class="tok-num">1</span><span class="tok-op">,</span> <span class="tok-num">11</span><span class="tok-op">)</span><span class="tok-op">:</span>
+    <span class="tok-kw">if</span> <span class="tok-nm">n</span> <span class="tok-op">%</span> <span class="tok-num">2</span> <span class="tok-op">=</span><span class="tok-op">=</span> <span class="tok-num">0</span><span class="tok-op">:</span>
+        <span class="tok-nm">total</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-nm">n</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">total</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">It prints <span class="k">30</span>: 2 + 4 + 6 + 8 + 10.</p></div></div>
+  </div>
+  <aside class="notes">The second one is a conditional accumulator and reuses Level 2: n % 2 == 0 tests for an even number. Ask: what would it print if the range were range(1, 10)? Still 20 + 10? No: 2 + 4 + 6 + 8 = 20.</aside>
+</section>
+
+<!-- SLIDE 39 · Sentinel and while -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Trace</span>
+    <h2>Loops That Wait for a Condition</h2>
+    <div class="cards c2 mt"><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">sentinel.py</span></div><div class="code-body"><pre><code><span class="tok-nm">total</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="tok-nm">num</span> <span class="tok-op">=</span> <span class="tok-kw">int</span><span class="tok-op">(</span><span class="tok-kw">input</span><span class="tok-op">(</span><span class="tok-op">)</span><span class="tok-op">)</span>
+<span class="tok-kw">while</span> <span class="tok-nm">num</span> <span class="tok-op">!</span><span class="tok-op">=</span> <span class="tok-num">0</span><span class="tok-op">:</span>
+    <span class="tok-nm">total</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-nm">num</span>
+    <span class="tok-nm">num</span> <span class="tok-op">=</span> <span class="tok-kw">int</span><span class="tok-op">(</span><span class="tok-kw">input</span><span class="tok-op">(</span><span class="tok-op">)</span><span class="tok-op">)</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">total</span><span class="tok-op">)</span></code></pre></div></div><p class="prose">The user types <span class="num-c mono">5</span>, <span class="num-c mono">3</span>, then <span class="num-c mono">0</span>.</p><p class="ans-line fragment fade-up">It prints <span class="k">8</span>. The body runs twice. If the user types 0 first, the body never runs and it prints 0.</p></div><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">grow.py</span></div><div class="code-body"><pre><code><span class="tok-nm">n</span> <span class="tok-op">=</span> <span class="tok-num">1</span>
+<span class="tok-nm">steps</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="tok-kw">while</span> <span class="tok-nm">n</span> <span class="tok-op">&lt;</span> <span class="tok-num">50</span><span class="tok-op">:</span>
+    <span class="tok-nm">n</span> <span class="tok-op">=</span> <span class="tok-nm">n</span> <span class="tok-op">*</span> <span class="tok-num">3</span>
+    <span class="tok-nm">steps</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-num">1</span>
+<span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">n</span><span class="tok-op">,</span> <span class="tok-nm">steps</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">n goes 1, 3, 9, 27, 81, and steps goes 0, 1, 2, 3, 4. It prints <span class="k">81 4</span>: the loop checks the condition only at the top.</p></div></div>
+  </div>
+  <aside class="notes">The 0 is a sentinel value: it marks the end of the input and is never added. Common mistake on the second program: stopping at 27 because 27 is the last value under 50. The loop body runs once more after the check passes with 27.</aside>
+</section>
+
+<!-- SLIDE 40 · Nested loop table -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Trace</span>
+    <h2>Trace the Variables</h2>
+    <div class="row mt" style="gap:56px;"><div class="code-card" style="width:640px;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-nm">total</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="ln">2</span><span class="tok-kw">for</span> <span class="tok-nm">i</span> <span class="tok-kw">in</span> <span class="tok-kw">range</span><span class="tok-op">(</span><span class="tok-num">3</span><span class="tok-op">)</span><span class="tok-op">:</span>
+<span class="ln">3</span>    <span class="tok-nm">subtotal</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="ln">4</span>    <span class="tok-kw">for</span> <span class="tok-nm">j</span> <span class="tok-kw">in</span> <span class="tok-kw">range</span><span class="tok-op">(</span><span class="tok-num">2</span><span class="tok-op">)</span><span class="tok-op">:</span>
+<span class="ln">5</span>        <span class="tok-nm">subtotal</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-nm">i</span> <span class="tok-op">+</span> <span class="tok-nm">j</span>
+<span class="ln">6</span>    <span class="tok-nm">total</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-nm">subtotal</span>
+<span class="ln">7</span><span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">total</span><span class="tok-op">)</span></code></pre></div></div><div class="stack"><p class="prose" style="max-width:640px;">Fill in the table with the values <span class="term">right after</span> each run of the inner loop&rsquo;s body. Then predict what it prints.</p><table class="tt"><tr><th>i</th><th>j</th><th>subtotal</th><th>total</th></tr><tr><td>0</td><td>0</td><td class="blank">___</td><td class="blank">___</td></tr><tr><td>0</td><td>1</td><td class="blank">___</td><td class="blank">___</td></tr><tr><td>1</td><td>0</td><td class="blank">___</td><td class="blank">___</td></tr><tr><td>1</td><td>1</td><td class="blank">___</td><td class="blank">___</td></tr><tr><td>2</td><td>0</td><td class="blank">___</td><td class="blank">___</td></tr><tr><td>2</td><td>1</td><td class="blank">___</td><td class="blank">___</td></tr></table></div></div>
+  </div>
+  <aside class="notes">Students fill this in on boards or in the review guide before the next slide.</aside>
+</section>
+
+<!-- SLIDE 41 · Nested loop check -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Verify</span>
+    <h2>Check Your Table</h2>
+    <div class="row mt" style="gap:56px;"><div class="code-card" style="width:640px;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-nm">total</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="ln">2</span><span class="tok-kw">for</span> <span class="tok-nm">i</span> <span class="tok-kw">in</span> <span class="tok-kw">range</span><span class="tok-op">(</span><span class="tok-num">3</span><span class="tok-op">)</span><span class="tok-op">:</span>
+<span class="ln">3</span>    <span class="tok-nm">subtotal</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="ln">4</span>    <span class="tok-kw">for</span> <span class="tok-nm">j</span> <span class="tok-kw">in</span> <span class="tok-kw">range</span><span class="tok-op">(</span><span class="tok-num">2</span><span class="tok-op">)</span><span class="tok-op">:</span>
+<span class="ln">5</span>        <span class="tok-nm">subtotal</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-nm">i</span> <span class="tok-op">+</span> <span class="tok-nm">j</span>
+<span class="ln">6</span>    <span class="tok-nm">total</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-nm">subtotal</span>
+<span class="ln">7</span><span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">total</span><span class="tok-op">)</span></code></pre></div></div><div class="stack"><table class="tt"><tr><th>i</th><th>j</th><th>subtotal</th><th>total</th></tr><tr class="fragment fade-up"><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr class="fragment fade-up"><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr class="fragment fade-up"><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr class="fragment fade-up"><td>1</td><td>1</td><td>3</td><td>1</td></tr><tr class="fragment fade-up"><td>2</td><td>0</td><td>2</td><td>4</td></tr><tr class="fragment fade-up"><td>2</td><td>1</td><td>5</td><td>4</td></tr></table><p class="ans-line fragment fade-up">It prints <span class="k">9</span>: the subtotals 1, 3, and 5 add up to 9.</p></div></div>
+    <p class="prose fragment fade-up mt"><code>subtotal = 0</code> sits inside the outer loop, so it <span class="term">resets</span> for every value of <code>i</code>. <code>total</code> only changes after the inner loop finishes.</p>
+  </div>
+  <aside class="notes">Misconceptions from the blueprint: the inner loop runs only once, and an accumulator keeps its value even when it is set back to 0. total is still 0 in the first two rows because line 6 has not run yet.</aside>
+</section>
+
+<!-- SLIDE 42 · Nested pattern -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Predict</span>
+    <h2>A Nested Pattern</h2>
+    <div class="row mt" style="gap:60px;"><div class="code-card" style="width:640px;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-kw">for</span> <span class="tok-nm">row</span> <span class="tok-kw">in</span> <span class="tok-kw">range</span><span class="tok-op">(</span><span class="tok-num">3</span><span class="tok-op">)</span><span class="tok-op">:</span>
+<span class="ln">2</span>    <span class="tok-nm">line</span> <span class="tok-op">=</span> <span class="tok-str">""</span>
+<span class="ln">3</span>    <span class="tok-kw">for</span> <span class="tok-nm">col</span> <span class="tok-kw">in</span> <span class="tok-kw">range</span><span class="tok-op">(</span><span class="tok-nm">row</span> <span class="tok-op">+</span> <span class="tok-num">1</span><span class="tok-op">)</span><span class="tok-op">:</span>
+<span class="ln">4</span>        <span class="tok-nm">line</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-str">"*"</span>
+<span class="ln">5</span>    <span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">line</span><span class="tok-op">)</span></code></pre></div></div><div class="stack grow"><p class="prose">What does this print? How many times does line 4 run in total?</p><div class="code-card fragment fade-up" style="width:300px;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">console</span></div><div class="code-body"><pre><code>*
+**
+***</code></pre></div></div><p class="ans-line fragment fade-up">Line 4 runs <span class="k">6</span> times: once, then twice, then three times, because the inner range depends on <code>row</code>.</p></div></div>
+  </div>
+  <aside class="notes">Ask what changes if line 2 moves above line 1: the stars keep piling up, printing *, ***, and ******.</aside>
+</section>
+
+<!-- SLIDE 43 · Find the mistake -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Debug</span>
+    <h2>Where Does It Reset?</h2>
+    <div class="row mt" style="gap:60px;"><div class="code-card" style="width:660px;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-nm">rows</span> <span class="tok-op">=</span> <span class="tok-op">[</span><span class="tok-str">"#.#"</span><span class="tok-op">,</span> <span class="tok-str">"##."</span><span class="tok-op">,</span> <span class="tok-str">"#.."</span><span class="tok-op">]</span>
+<span class="ln">2</span><span class="tok-kw">for</span> <span class="tok-nm">row</span> <span class="tok-kw">in</span> <span class="tok-nm">rows</span><span class="tok-op">:</span>
+<span class="ln">3</span>    <span class="tok-nm">count</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="ln">4</span>    <span class="tok-kw">for</span> <span class="tok-nm">ch</span> <span class="tok-kw">in</span> <span class="tok-nm">row</span><span class="tok-op">:</span>
+<span class="ln">5</span>        <span class="tok-kw">if</span> <span class="tok-nm">ch</span> <span class="tok-op">=</span><span class="tok-op">=</span> <span class="tok-str">"#"</span><span class="tok-op">:</span>
+<span class="ln">6</span>            <span class="tok-nm">count</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-num">1</span>
+<span class="ln">7</span><span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">count</span><span class="tok-op">)</span></code></pre></div></div><div class="stack grow"><p class="prose">This program should count every <code>"#"</code> in the grid, which is 5. It prints 1. Find the mistake and fix it.</p><p class="ans-line fragment fade-up"><code>count = 0</code> is inside the outer loop, so the count <span class="bad">resets</span> for every row. Only the last row&rsquo;s count, 1, survives.</p><p class="ans-line fragment fade-up">Move <code>count = 0</code> above line 2, so it runs <span class="k">once</span>, before the loops start.</p></div></div>
+    <p class="next-up fragment fade-up">Next: three questions on your own, about a minute each.</p>
+  </div>
+  <aside class="notes">This is the same reset idea as the nested trace, but here the reset is a bug. Ask: when is resetting inside the loop the right choice? When you want a separate count for each row, as with subtotal.</aside>
+</section>
+
+<!-- SLIDE 44 · Level 5 check -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:43:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "Which values does `range(3, 15, 4)` produce?", "order": 0, "responseTimeLimitMs": 45000, "options": [{"id": "q1a", "text": "3 7 11 15", "isCorrect": false}, {"id": "q1b", "text": "3 7 11", "isCorrect": true}, {"id": "q1c", "text": "4 8 12", "isCorrect": false}, {"id": "q1d", "text": "3 6 9 12", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "How many times does this print a star?\n\n```python\nfor i in range(4):\n    for j in range(3):\n        print(\"*\")\n```", "order": 1, "responseTimeLimitMs": 60000, "options": [{"id": "q2a", "text": "7", "isCorrect": false}, {"id": "q2b", "text": "4", "isCorrect": false}, {"id": "q2c", "text": "3", "isCorrect": false}, {"id": "q2d", "text": "12", "isCorrect": true}]}, {"id": "q3", "type": "multiple-choice", "text": "What does this print?\n\n```python\nx = 20\ncount = 0\nwhile x > 1:\n    x = x // 2\n    count += 1\nprint(count)\n```", "order": 2, "responseTimeLimitMs": 60000, "options": [{"id": "q3a", "text": "5", "isCorrect": false}, {"id": "q3b", "text": "3", "isCorrect": false}, {"id": "q3c", "text": "4", "isCorrect": true}, {"id": "q3d", "text": "10", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 5 &middot; Check</span>
+    <h2>Level 5 Check</h2>
+    <p class="prose">Answer on your own. The questions open on your screen.</p>
+    <div class="qlist"><p><span class="num-q">1</span>Which values does <code>range(3, 15, 4)</code> produce?</p><p><span class="num-q">2</span>How many times does this print a star?</p><p><span class="num-q">3</span>What does this print?</p></div>
+  </div>
+  <aside class="notes">Answers: (1) 3 7 11; (2) 12; (3) 4. </aside>
+</section>
+
+<!-- SLIDE 45 · Level 6 -->
+<section id="level-6">
+  <div class="slide-inner">
+    <span class="slide-tag">Level 6 of 7</span>
+    <h2>Level 6: Errors</h2>
+    <p class="prose">Every bug is one of three kinds. You will <span class="term">classify</span> errors, then track down a hidden bug from test results alone.</p>
+    <div class="lvl-map"><div class="lvl done"><span class="n">Level 1</span><span class="t">Fundamentals</span></div><div class="lvl done"><span class="n">Level 2</span><span class="t">Operators</span></div><div class="lvl done"><span class="n">Level 3</span><span class="t">Strings</span></div><div class="lvl done"><span class="n">Level 4</span><span class="t">Lists</span></div><div class="lvl done"><span class="n">Level 5</span><span class="t">Loops</span></div><div class="lvl on"><span class="n">Level 6</span><span class="t">Errors</span></div><div class="lvl"><span class="n">Level 7</span><span class="t">MVC</span></div></div>
+  </div>
+  <aside class="notes">About 15 minutes for Level 6.</aside>
+</section>
+
+<!-- SLIDE 46 · Three kinds of errors -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 6 &middot; Recall</span>
+    <h2>Three Kinds of Errors</h2>
+    <div class="cards c3 mt"><div class="card"><h3 class="accent">Syntax error</h3><p>Python cannot read the code, so <span class="term">nothing runs</span>. Examples: a missing colon, an unclosed parenthesis, a name that starts with a digit.</p></div><div class="card fragment fade-up"><h3 class="accent">Runtime error</h3><p>The code starts, then <span class="term">crashes</span> at one line. Examples: <code>TypeError</code>, <code>NameError</code>, <code>IndexError</code>, <code>ZeroDivisionError</code>.</p></div><div class="card fragment fade-up"><h3 class="accent">Logic error</h3><p>The code runs to the end with <span class="term">no message</span>, but the answer is wrong. Only tracing or testing finds it.</p></div></div>
+    <p class="prose fragment fade-up mt">A misspelled function such as <code>prnt("hi")</code> is a <span class="term">runtime</span> error, not a syntax error. Python can read it; it only fails when that line runs and the name does not exist.</p>
+  </div>
+  <aside class="notes">The prnt example is the most common mix-up, which is why it was in the warmup.</aside>
+</section>
+
+<!-- SLIDE 47 · Bug detective -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Level 6 &middot; Classify</span>
+    <h2>Bug Detective</h2>
+    <p class="prose">Sort each snippet by what happens when it runs. The comment says what the code is supposed to do.</p>
+    <div class="srt" data-sort="errors" data-prevent-swipe ></div>
+  </div>
+  <aside class="notes">Answers: syntax is the missing colon and the unclosed parenthesis; runtime is "16" + 1 (TypeError) and prnt (NameError); logic is area = width + height and range(1, 10) for 1 to 10; no error is the plain range(3) loop and name[1:10], because a slice past the end never crashes (name[10] would). Ask students to name the fix for each bug.</aside>
+</section>
+
+<!-- SLIDE 48 · Bug hunt briefing -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 6 &middot; Troubleshoot</span>
+    <h2>Which Line Changed?</h2>
+    <div class="row mt" style="gap:48px;"><div class="code-card" style="width:640px;"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-kw">def</span> <span class="tok-nm">digitSum</span><span class="tok-op">(</span><span class="tok-nm">n</span><span class="tok-op">)</span><span class="tok-op">:</span>
+<span class="ln">2</span>    <span class="tok-nm">total</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="ln">3</span>    <span class="tok-kw">while</span> <span class="tok-nm">n</span> <span class="tok-op">&gt;</span> <span class="tok-num">0</span><span class="tok-op">:</span>
+<span class="ln">4</span>        <span class="tok-nm">total</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-nm">n</span> <span class="tok-op">%</span> <span class="tok-num">10</span>
+<span class="ln">5</span>        <span class="tok-nm">n</span> <span class="tok-op">=</span> <span class="tok-nm">n</span> <span class="tok-op">/</span><span class="tok-op">/</span> <span class="tok-num">10</span>
+<span class="ln">6</span>    <span class="tok-kw">return</span> <span class="tok-nm">total</span></code></pre></div></div><div class="stack grow"><p class="prose"><code>digitSum</code> adds up the digits of a whole number, so <code>digitSum(352)</code> should return 10. A teammate changed <span class="term">one line</span>, and the tests now fail.</p><p class="prose">You get <span class="term">three test runs</span>. Each shows what the function should return and what it actually returned. Strike the suspects your readings rule out, then accuse one.</p><p class="prose">Before each run, trace each suspect on that input. Pick inputs that make the suspects disagree.</p></div></div>
+  </div>
+  <aside class="notes">Go over the rules before advancing. On the next slide, run it as a class first: let pairs propose an input and justify it on boards before you click. Then click New bug and let pairs run a round on their own devices if they have the deck open.</aside>
+</section>
+
+<!-- SLIDE 49 · Bug hunt -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;padding-top:40px;">
+    <span class="slide-tag">Level 6 &middot; Troubleshoot</span>
+    <h2 style="margin-bottom:0;">Which Line Changed?</h2>
+    <div class="bh mt" data-prevent-swipe><div><div class="code-card tight"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">intended.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-kw">def</span> <span class="tok-nm">digitSum</span><span class="tok-op">(</span><span class="tok-nm">n</span><span class="tok-op">)</span><span class="tok-op">:</span>
+<span class="ln">2</span>    <span class="tok-nm">total</span> <span class="tok-op">=</span> <span class="tok-num">0</span>
+<span class="ln">3</span>    <span class="tok-kw">while</span> <span class="tok-nm">n</span> <span class="tok-op">&gt;</span> <span class="tok-num">0</span><span class="tok-op">:</span>
+<span class="ln">4</span>        <span class="tok-nm">total</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-nm">n</span> <span class="tok-op">%</span> <span class="tok-num">10</span>
+<span class="ln">5</span>        <span class="tok-nm">n</span> <span class="tok-op">=</span> <span class="tok-nm">n</span> <span class="tok-op">/</span><span class="tok-op">/</span> <span class="tok-num">10</span>
+<span class="ln">6</span>    <span class="tok-kw">return</span> <span class="tok-nm">total</span></code></pre></div></div><div class="bh-sus"><div class="bh-s" data-s="A"><span class="L">A</span><span class="D">Line 4 became <code>total += n // 10</code></span><span style="display:flex;gap:6px;"><button type="button" class="bh-mini" data-strike aria-pressed="false">Rule out</button><button type="button" class="bh-mini acc" data-accuse>Accuse</button></span></div><div class="bh-s" data-s="B"><span class="L">B</span><span class="D">Line 2 moved inside the loop, above line 4</span><span style="display:flex;gap:6px;"><button type="button" class="bh-mini" data-strike aria-pressed="false">Rule out</button><button type="button" class="bh-mini acc" data-accuse>Accuse</button></span></div><div class="bh-s" data-s="C"><span class="L">C</span><span class="D">Line 3 became <code>while n &gt; 10:</code></span><span style="display:flex;gap:6px;"><button type="button" class="bh-mini" data-strike aria-pressed="false">Rule out</button><button type="button" class="bh-mini acc" data-accuse>Accuse</button></span></div><div class="bh-s" data-s="D"><span class="L">D</span><span class="D">Line 6 was indented into the loop</span><span style="display:flex;gap:6px;"><button type="button" class="bh-mini" data-strike aria-pressed="false">Rule out</button><button type="button" class="bh-mini acc" data-accuse>Accuse</button></span></div></div></div><div class="bh-right"><div class="bh-top"><span class="nm">Run digitSum on:</span><span class="bh-runs">Runs left: <b>3</b></span></div><div class="bh-ins"><button type="button" class="bh-in" data-n="0">0</button><button type="button" class="bh-in" data-n="7">7</button><button type="button" class="bh-in" data-n="10">10</button><button type="button" class="bh-in" data-n="11">11</button><button type="button" class="bh-in" data-n="55">55</button><button type="button" class="bh-in" data-n="100">100</button><button type="button" class="bh-in" data-n="909">909</button></div><div class="bh-log"><table><thead><tr><th>Test</th><th>Should return</th><th>Returned</th></tr></thead><tbody><tr class="empty"><td colspan="3">Pick an input above to run a test.</td></tr></tbody></table></div><div class="bh-res"><p>Run up to three tests. Each one shows what <code>digitSum</code> should return and what it actually returned. Strike the suspects your readings rule out, then accuse one.</p></div><div><button type="button" class="srt-btn alt" data-new>New bug</button></div></div></div>
+  </div>
+  <aside class="notes">What each suspect returns. Input 0: A 0, B UnboundLocalError, C 0, D None. Input 7: A 0, B 7, C 0, D 7. Input 10: A 1, B 1, C 0, D 0. Input 100: A 11, B 1, C 0, D 0. Inputs 11, 55, and 909 are wrong for every suspect in ways that rarely separate them: 55 returns 5 for all four. A strong path: run 7, which splits A and C from B and D, then 10, which splits each pair. The record credits a strike only when one of the student&rsquo;s own readings ruled that suspect out.</aside>
+</section>
+
+<!-- SLIDE 50 · Read the traceback -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 6 &middot; Debug</span>
+    <h2>Read the Error Message</h2>
+    <div class="row mt" style="gap:48px;"><div class="stack" style="width:880px;"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">main.py</span></div><div class="code-body"><pre><code><span class="ln">1</span><span class="tok-nm">age</span> <span class="tok-op">=</span> <span class="tok-str">"16"</span>
+<span class="ln">2</span><span class="tok-kw">print</span><span class="tok-op">(</span><span class="tok-nm">age</span> <span class="tok-op">+</span> <span class="tok-num">1</span><span class="tok-op">)</span></code></pre></div></div><div class="code-card console-sm"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">console</span></div><div class="code-body"><pre><code>Traceback (most recent call last):
+  File "main.py", line 2, in &lt;module&gt;
+    print(age + 1)
+<span class="bad">TypeError: can only concatenate str (not "int") to str</span></code></pre></div></div></div><div class="stack grow"><p class="prose">Read the message from the <span class="term">bottom</span> up: the last line names the error, and the line above it shows where it happened.</p><p class="ans-line fragment fade-up"><code>age</code> holds the string <code>"16"</code>, and <code>+</code> cannot join a string and an int.</p><p class="ans-line fragment fade-up">Fix: <span class="k">print(int(age) + 1)</span> prints 17. <code>print(age + "1")</code> runs too, but prints 161, which is a logic error.</p></div></div>
+    <p class="next-up fragment fade-up">Next: two questions on your own, about a minute each.</p>
+  </div>
+  <aside class="notes">Selecting the right correction is part of the blueprint: a fix that removes the crash can still leave a logic error.</aside>
+</section>
+
+<!-- SLIDE 51 · Level 6 check -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:50:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "This loop should add up the numbers in the list, but it prints 5. What kind of error is it?\n\n```python\ntotal = 0\nfor n in [4, 5]:\n    total = n\nprint(total)\n```", "order": 0, "responseTimeLimitMs": 60000, "options": [{"id": "q1a", "text": "A syntax error", "isCorrect": false}, {"id": "q1b", "text": "A runtime error", "isCorrect": false}, {"id": "q1c", "text": "A logic error", "isCorrect": true}, {"id": "q1d", "text": "No error", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "`print(\"Lives: \" + 3)` crashes with a `TypeError`. Which line fixes it?", "order": 1, "responseTimeLimitMs": 45000, "options": [{"id": "q2a", "text": "`print(\"Lives: \" + int(\"3\"))`", "isCorrect": false}, {"id": "q2b", "text": "`print(Lives: + 3)`", "isCorrect": false}, {"id": "q2c", "text": "`print(\"Lives: \" - 3)`", "isCorrect": false}, {"id": "q2d", "text": "`print(\"Lives: \" + str(3))`", "isCorrect": true}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 6 &middot; Check</span>
+    <h2>Level 6 Check</h2>
+    <p class="prose">Answer on your own. The questions open on your screen.</p>
+    <div class="qlist"><p><span class="num-q">1</span>This loop should add up the numbers in the list, but it prints 5. What kind of error is it?</p><p><span class="num-q">2</span><code>print("Lives: " + 3)</code> crashes with a <code>TypeError</code>. Which line fixes it?</p></div>
+  </div>
+  <aside class="notes">Answers: (1) A logic error; (2) print("Lives: " + str(3)). </aside>
+</section>
+
+<!-- SLIDE 52 · Level 7 -->
+<section id="level-7">
+  <div class="slide-inner">
+    <span class="slide-tag">Level 7 of 7</span>
+    <h2>Level 7: MVC</h2>
+    <p class="prose">Every <code>cmu_graphics</code> game, including your final project, is split into a <span class="term">model</span>, a <span class="term">view</span>, and <span class="term">controllers</span>.</p>
+    <div class="lvl-map"><div class="lvl done"><span class="n">Level 1</span><span class="t">Fundamentals</span></div><div class="lvl done"><span class="n">Level 2</span><span class="t">Operators</span></div><div class="lvl done"><span class="n">Level 3</span><span class="t">Strings</span></div><div class="lvl done"><span class="n">Level 4</span><span class="t">Lists</span></div><div class="lvl done"><span class="n">Level 5</span><span class="t">Loops</span></div><div class="lvl done"><span class="n">Level 6</span><span class="t">Errors</span></div><div class="lvl on"><span class="n">Level 7</span><span class="t">MVC</span></div></div>
+  </div>
+  <aside class="notes">About 6 minutes for Level 7.</aside>
+</section>
+
+<!-- SLIDE 53 · MVC recall -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 7 &middot; Recall</span>
+    <h2>Model, View, and Controller</h2>
+    <div class="cards c3 mt"><div class="card"><h3 class="str-c">Model</h3><p>All the data the game remembers, stored on <code>app</code>, such as <code>app.score</code>.</p></div><div class="card fragment fade-up"><h3 class="ok">View</h3><p><code>redrawAll</code> draws the game from the model. It only <span class="term">reads</span> the model.</p></div><div class="card fragment fade-up"><h3 class="num-c">Controller</h3><p>Event handlers such as <code>onKeyPress</code> and <code>onStep</code> respond to input and <span class="term">update</span> the model. They never draw.</p></div></div>
+    <p class="prose fragment fade-up mt">You never call <code>redrawAll</code> or an event handler yourself. The app calls them, and it redraws after every event.</p>
+  </div>
+  <aside class="notes">Same definitions as the Unit 3 deck. onAppStart is the controller that sets up the model.</aside>
+</section>
+
+<!-- SLIDE 54 · Who does what -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;">
+    <span class="slide-tag">Level 7 &middot; Classify</span>
+    <h2>Who Does What?</h2>
+    <p class="prose">In a simple arcade game, which part of the program is responsible for each job?</p>
+    <div class="srt" data-sort="mvc" data-prevent-swipe ></div>
+  </div>
+  <aside class="notes">Answers: model is storing the score, the player&rsquo;s position, and whether the game is over; view is displaying the score, drawing the player, and drawing the Game Over screen; controller is responding to a spacebar press and moving the player each step.</aside>
+</section>
+
+<!-- SLIDE 55 · Break the rules -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 7 &middot; Debug</span>
+    <h2>Which Rule Does It Break?</h2>
+    <div class="cards c2 mt"><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">game_a.py</span></div><div class="code-body"><pre><code><span class="tok-kw">def</span> <span class="tok-nm">onKeyPress</span><span class="tok-op">(</span><span class="tok-nm">app</span><span class="tok-op">,</span> <span class="tok-nm">key</span><span class="tok-op">)</span><span class="tok-op">:</span>
+    <span class="tok-nm">app</span><span class="tok-op">.</span><span class="tok-nm">score</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-num">1</span>
+    <span class="tok-nm">drawLabel</span><span class="tok-op">(</span><span class="tok-nm">app</span><span class="tok-op">.</span><span class="tok-nm">score</span><span class="tok-op">,</span> <span class="tok-num">200</span><span class="tok-op">,</span> <span class="tok-num">50</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">The <span class="bad">controller draws</span>. Delete the <code>drawLabel</code> line: <code>redrawAll</code> already shows the score.</p></div><div class="stack"><div class="code-card"><div class="code-hdr"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:6px;">game_b.py</span></div><div class="code-body"><pre><code><span class="tok-kw">def</span> <span class="tok-nm">redrawAll</span><span class="tok-op">(</span><span class="tok-nm">app</span><span class="tok-op">)</span><span class="tok-op">:</span>
+    <span class="tok-nm">app</span><span class="tok-op">.</span><span class="tok-nm">score</span> <span class="tok-op">+</span><span class="tok-op">=</span> <span class="tok-num">1</span>
+    <span class="tok-nm">drawLabel</span><span class="tok-op">(</span><span class="tok-nm">app</span><span class="tok-op">.</span><span class="tok-nm">score</span><span class="tok-op">,</span> <span class="tok-num">200</span><span class="tok-op">,</span> <span class="tok-num">30</span><span class="tok-op">)</span></code></pre></div></div><p class="ans-line fragment fade-up">The <span class="bad">view changes the model</span>, so the score climbs on every redraw. Move the update into a controller such as <code>onStep</code>.</p></div></div>
+    <p class="next-up fragment fade-up">Next: one question on your own.</p>
+  </div>
+  <aside class="notes">Connect to the final project: these are the two rule breaks most often seen in Retro Arcade code.</aside>
+</section>
+
+<!-- SLIDE 56 · Level 7 check -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:55:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "In a `cmu_graphics` game, which function should change `app.playerX` when the right arrow key is pressed?", "order": 0, "responseTimeLimitMs": 45000, "options": [{"id": "q1a", "text": "`redrawAll`", "isCorrect": false}, {"id": "q1b", "text": "`onKeyPress`", "isCorrect": true}, {"id": "q1c", "text": "`onAppStart`", "isCorrect": false}, {"id": "q1d", "text": "`drawRect`", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Level 7 &middot; Check</span>
+    <h2>Level 7 Check</h2>
+    <p class="prose">Answer on your own. The questions open on your screen.</p>
+    <div class="qlist"><p><span class="num-q">1</span>In a <code>cmu_graphics</code> game, which function should change <code>app.playerX</code> when the right arrow key is pressed?</p></div>
+  </div>
+  <aside class="notes">Answers: (1) onKeyPress. </aside>
+</section>
+
+<!-- SLIDE 57 · Practice exam instructions -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Practice Exam</span>
+    <h2>The Practice Exam</h2>
+    <p class="prose">Answer <span class="term">25 mixed questions</span> on your own in about 25 minutes. The levels are mixed together, the way they will be on the final.</p>
+    <p class="prose">Do not run any code. Trace on scratch paper or in section H of your review guide: write each variable&rsquo;s values as they change.</p>
+    <p class="prose">When you finish, update the readiness checklist in your guide.</p>
+  </div>
+  <aside class="notes">Go over these instructions before advancing: the questions cover the next slide as soon as it opens.</aside>
+</section>
+
+<!-- SLIDE 58 · Practice exam -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:57:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "What does this print?\n\n```python\nprint(29 // 4)\n```", "order": 0, "responseTimeLimitMs": 90000, "options": [{"id": "q1a", "text": "7.25", "isCorrect": false}, {"id": "q1b", "text": "7", "isCorrect": true}, {"id": "q1c", "text": "8", "isCorrect": false}, {"id": "q1d", "text": "1", "isCorrect": false}]}, {"id": "q2", "type": "multiple-choice", "text": "What does this print?\n\n```python\ns = \"CONSOLE\"\nprint(s[2:5])\n```", "order": 1, "responseTimeLimitMs": 90000, "options": [{"id": "q2a", "text": "NSOL", "isCorrect": false}, {"id": "q2b", "text": "ONS", "isCorrect": false}, {"id": "q2c", "text": "NSO", "isCorrect": true}, {"id": "q2d", "text": "NSOLE", "isCorrect": false}]}, {"id": "q3", "type": "multiple-choice", "text": "How many times does the body of this loop run?\n\n```python\nfor i in range(4, 20, 5):\n    print(i)\n```", "order": 2, "responseTimeLimitMs": 90000, "options": [{"id": "q3a", "text": "3", "isCorrect": false}, {"id": "q3b", "text": "16", "isCorrect": false}, {"id": "q3c", "text": "5", "isCorrect": false}, {"id": "q3d", "text": "4", "isCorrect": true}]}, {"id": "q4", "type": "multiple-choice", "text": "Which value is a `bool`?", "order": 3, "responseTimeLimitMs": 60000, "options": [{"id": "q4a", "text": "`True`", "isCorrect": true}, {"id": "q4b", "text": "`\"True\"`", "isCorrect": false}, {"id": "q4c", "text": "`1`", "isCorrect": false}, {"id": "q4d", "text": "`\"yes\"`", "isCorrect": false}]}, {"id": "q5", "type": "multiple-choice", "text": "What does this print?\n\n```python\nnums = [5, 3, 8]\nnums.insert(1, 9)\nprint(nums)\n```", "order": 4, "responseTimeLimitMs": 90000, "options": [{"id": "q5a", "text": "`[9, 5, 3, 8]`", "isCorrect": false}, {"id": "q5b", "text": "`[5, 9, 3, 8]`", "isCorrect": true}, {"id": "q5c", "text": "`[5, 3, 8, 9]`", "isCorrect": false}, {"id": "q5d", "text": "`[5, 1, 9, 3, 8]`", "isCorrect": false}]}, {"id": "q6", "type": "multiple-choice", "text": "What does this print?\n\n```python\ntotal = 0\nfor k in range(1, 5):\n    total += k * k\nprint(total)\n```", "order": 5, "responseTimeLimitMs": 90000, "options": [{"id": "q6a", "text": "10", "isCorrect": false}, {"id": "q6b", "text": "25", "isCorrect": false}, {"id": "q6c", "text": "30", "isCorrect": true}, {"id": "q6d", "text": "55", "isCorrect": false}]}, {"id": "q7", "type": "multiple-choice", "text": "`n = 8352`. Which expression gives 35?", "order": 6, "responseTimeLimitMs": 60000, "options": [{"id": "q7a", "text": "`n % 100`", "isCorrect": false}, {"id": "q7b", "text": "`n // 100`", "isCorrect": false}, {"id": "q7c", "text": "`n // 100 % 10`", "isCorrect": false}, {"id": "q7d", "text": "`n // 10 % 100`", "isCorrect": true}]}, {"id": "q8", "type": "multiple-choice", "text": "`s = \"CONSOLE\"`. Which expression gives `\"ELOSNOC\"`?", "order": 7, "responseTimeLimitMs": 60000, "options": [{"id": "q8a", "text": "`s[::-1]`", "isCorrect": true}, {"id": "q8b", "text": "`s[7:0:-1]`", "isCorrect": false}, {"id": "q8c", "text": "`s[-1:]`", "isCorrect": false}, {"id": "q8d", "text": "`s.reverse()`", "isCorrect": false}]}, {"id": "q9", "type": "multiple-choice", "text": "What kind of error does this code have?\n\n```python\nlives = 3\nprint(\"Lives left: \" + lives)\n```", "order": 8, "responseTimeLimitMs": 90000, "options": [{"id": "q9a", "text": "A syntax error", "isCorrect": false}, {"id": "q9b", "text": "A runtime error", "isCorrect": true}, {"id": "q9c", "text": "A logic error", "isCorrect": false}, {"id": "q9d", "text": "No error", "isCorrect": false}]}, {"id": "q10", "type": "multiple-choice", "text": "What does this print?\n\n```python\nx = 100\ncount = 0\nwhile x > 10:\n    x = x // 3\n    count += 1\nprint(x, count)\n```", "order": 9, "responseTimeLimitMs": 90000, "options": [{"id": "q10a", "text": "11 2", "isCorrect": false}, {"id": "q10b", "text": "1 4", "isCorrect": false}, {"id": "q10c", "text": "3 3", "isCorrect": true}, {"id": "q10d", "text": "3 2", "isCorrect": false}]}, {"id": "q11", "type": "multiple-choice", "text": "Which name follows this course&#39;s convention for a constant that holds the top speed?", "order": 10, "responseTimeLimitMs": 60000, "options": [{"id": "q11a", "text": "`maxSpeed`", "isCorrect": false}, {"id": "q11b", "text": "`MaxSpeed`", "isCorrect": false}, {"id": "q11c", "text": "`max-speed`", "isCorrect": false}, {"id": "q11d", "text": "`MAX_SPEED`", "isCorrect": true}]}, {"id": "q12", "type": "multiple-choice", "text": "`n` is a positive whole number. Which values can `n % 7` produce?", "order": 11, "responseTimeLimitMs": 60000, "options": [{"id": "q12a", "text": "0 through 6", "isCorrect": true}, {"id": "q12b", "text": "1 through 7", "isCorrect": false}, {"id": "q12c", "text": "0 through 7", "isCorrect": false}, {"id": "q12d", "text": "Any whole number", "isCorrect": false}]}, {"id": "q13", "type": "multiple-choice", "text": "What does this print?\n\n```python\nitem = \"coin\"\ncount = 3\nprint(f\"{count} {item}s\")\n```", "order": 12, "responseTimeLimitMs": 90000, "options": [{"id": "q13a", "text": "`{count} {item}s`", "isCorrect": false}, {"id": "q13b", "text": "`count items`", "isCorrect": false}, {"id": "q13c", "text": "`3 coin s`", "isCorrect": false}, {"id": "q13d", "text": "`3 coins`", "isCorrect": true}]}, {"id": "q14", "type": "multiple-choice", "text": "How many lines does this print?\n\n```python\nfor i in range(3):\n    for j in range(i):\n        print(i, j)\n```", "order": 13, "responseTimeLimitMs": 90000, "options": [{"id": "q14a", "text": "6", "isCorrect": false}, {"id": "q14b", "text": "3", "isCorrect": true}, {"id": "q14c", "text": "9", "isCorrect": false}, {"id": "q14d", "text": "2", "isCorrect": false}]}, {"id": "q15", "type": "multiple-choice", "text": "Which line creates a tuple that holds one item, the number 4?", "order": 14, "responseTimeLimitMs": 60000, "options": [{"id": "q15a", "text": "`t = (4)`", "isCorrect": false}, {"id": "q15b", "text": "`t = [4]`", "isCorrect": false}, {"id": "q15c", "text": "`t = (4,)`", "isCorrect": true}, {"id": "q15d", "text": "`t = tuple(4)`", "isCorrect": false}]}, {"id": "q16", "type": "multiple-choice", "text": "In a `cmu_graphics` game, which function should call `drawCircle(app.x, app.y, 20)`?", "order": 15, "responseTimeLimitMs": 60000, "options": [{"id": "q16a", "text": "`onAppStart`", "isCorrect": false}, {"id": "q16b", "text": "`redrawAll`", "isCorrect": true}, {"id": "q16c", "text": "`onKeyPress`", "isCorrect": false}, {"id": "q16d", "text": "`onStep`", "isCorrect": false}]}, {"id": "q17", "type": "multiple-choice", "text": "What does this print?\n\n```python\nword = \"lava\"\nword.upper()\nprint(word)\n```", "order": 16, "responseTimeLimitMs": 90000, "options": [{"id": "q17a", "text": "`lava`", "isCorrect": true}, {"id": "q17b", "text": "`LAVA`", "isCorrect": false}, {"id": "q17c", "text": "`Lava`", "isCorrect": false}, {"id": "q17d", "text": "Nothing, because it crashes", "isCorrect": false}]}, {"id": "q18", "type": "multiple-choice", "text": "A game keeps spawning enemies until the player&#39;s lives reach 0. Which loop fits best?", "order": 17, "responseTimeLimitMs": 60000, "options": [{"id": "q18a", "text": "`for i in range(lives):`", "isCorrect": false}, {"id": "q18b", "text": "`for enemy in enemies:`", "isCorrect": false}, {"id": "q18c", "text": "`while lives > 0:`", "isCorrect": true}, {"id": "q18d", "text": "No loop is needed", "isCorrect": false}]}, {"id": "q19", "type": "multiple-choice", "text": "What does this print?\n\n```python\nprint(2 + 12 // 5 * 2 ** 2)\n```", "order": 18, "responseTimeLimitMs": 90000, "options": [{"id": "q19a", "text": "8", "isCorrect": false}, {"id": "q19b", "text": "2", "isCorrect": false}, {"id": "q19c", "text": "18", "isCorrect": false}, {"id": "q19d", "text": "10", "isCorrect": true}]}, {"id": "q20", "type": "multiple-choice", "text": "What does this print?\n\n```python\na = [3, 1, 2]\nb = sorted(a)\na.reverse()\nprint(a, b)\n```", "order": 19, "responseTimeLimitMs": 90000, "options": [{"id": "q20a", "text": "`[1, 2, 3] [1, 2, 3]`", "isCorrect": false}, {"id": "q20b", "text": "`[3, 2, 1] [1, 2, 3]`", "isCorrect": false}, {"id": "q20c", "text": "`[2, 1, 3] None`", "isCorrect": false}, {"id": "q20d", "text": "`[2, 1, 3] [1, 2, 3]`", "isCorrect": true}]}, {"id": "q21", "type": "multiple-choice", "text": "The user types 4, then 6, then -1. What does this print?\n\n```python\ntotal = 0\nnum = int(input())\nwhile num != -1:\n    total += num\n    num = int(input())\nprint(total)\n```", "order": 20, "responseTimeLimitMs": 90000, "options": [{"id": "q21a", "text": "10", "isCorrect": true}, {"id": "q21b", "text": "9", "isCorrect": false}, {"id": "q21c", "text": "4", "isCorrect": false}, {"id": "q21d", "text": "0", "isCorrect": false}]}, {"id": "q22", "type": "multiple-choice", "text": "`s = \"SPRITE\"`. What is `s[-2]`?", "order": 21, "responseTimeLimitMs": 60000, "options": [{"id": "q22a", "text": "`\"E\"`", "isCorrect": false}, {"id": "q22b", "text": "`\"T\"`", "isCorrect": true}, {"id": "q22c", "text": "`\"I\"`", "isCorrect": false}, {"id": "q22d", "text": "`\"R\"`", "isCorrect": false}]}, {"id": "q23", "type": "multiple-choice", "text": "This function should return the average of `a` and `b`, but `avg(4, 8)` returns `8.0`. What is wrong?\n\n```python\ndef avg(a, b):\n    return a + b / 2\n```", "order": 22, "responseTimeLimitMs": 90000, "options": [{"id": "q23a", "text": "It is a syntax error: `return` needs parentheses", "isCorrect": false}, {"id": "q23b", "text": "It is a runtime error: Python cannot divide whole numbers", "isCorrect": false}, {"id": "q23c", "text": "It is a logic error: the division happens first, so it should be `(a + b) / 2`", "isCorrect": true}, {"id": "q23d", "text": "It is a logic error: it should use `//` instead of `/`", "isCorrect": false}]}, {"id": "q24", "type": "multiple-choice", "text": "What does this print?\n\n```python\nx = \"5\"\ny = 2\nprint(x * y)\n```", "order": 23, "responseTimeLimitMs": 90000, "options": [{"id": "q24a", "text": "10", "isCorrect": false}, {"id": "q24b", "text": "55", "isCorrect": true}, {"id": "q24c", "text": "`5 2`", "isCorrect": false}, {"id": "q24d", "text": "Nothing, because it crashes with a `TypeError`", "isCorrect": false}]}, {"id": "q25", "type": "multiple-choice", "text": "What does this print?\n\n```python\nfor row in range(3):\n    total = 0\n    for col in range(4):\n        total += 1\nprint(total)\n```", "order": 24, "responseTimeLimitMs": 90000, "options": [{"id": "q25a", "text": "4", "isCorrect": true}, {"id": "q25b", "text": "12", "isCorrect": false}, {"id": "q25c", "text": "3", "isCorrect": false}, {"id": "q25d", "text": "0", "isCorrect": false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Practice Exam</span>
+    <h2>Practice Exam</h2>
+    <p class="prose">Answer <span class="term">25 questions</span> on your own. Trace on paper, and do not run any code.</p>
+  </div>
+  <aside class="notes">About 25 minutes. The mix follows the blueprint: fundamentals 3, operators 4, strings 5, lists 3, loops 7, errors 2, MVC 1. Answers: (1) 7; (2) NSO; (3) 4; (4) True; (5) [5, 9, 3, 8]; (6) 30; (7) n // 10 % 100; (8) s[::-1]; (9) A runtime error; (10) 3 3; (11) MAX_SPEED; (12) 0 through 6; (13) 3 coins; (14) 3; (15) t = (4,); (16) redrawAll; (17) lava; (18) while lives &gt; 0:; (19) 10; (20) [2, 1, 3] [1, 2, 3]; (21) 10; (22) "T"; (23) It is a logic error: the division happens first, so it should be (a + b) / 2; (24) 55; (25) 4.</aside>
+</section>
+
+<!-- SLIDE 59 · Fix the misses -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Corrections</span>
+    <h2>Fix the Misses</h2>
+    <p class="prose">For each question the class missed most, answer three questions on your board before we look at the answer.</p>
+    <div class="stack mt"><div class="card"><p><span class="num-q">1</span>Which level does the question come from?</p></div><div class="card"><p><span class="num-q">2</span>Which rule does it use? Write the rule, or trace the code in a table.</p></div><div class="card"><p><span class="num-q">3</span>Why is the most popular wrong answer tempting, and what is the mistake in it?</p></div></div>
+  </div>
+  <aside class="notes">Pick the two or three lowest-scoring practice questions, plus any confidently wrong warmup answers the review did not fix.</aside>
+</section>
+
+<!-- SLIDE 60 · Exit ticket -->
+<section data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:59:0"
+  data-activity-options='{"questions": [{"id": "q1", "type": "multiple-choice", "text": "Which level is hardest for you right now?", "order": 0, "responseTimeLimitMs": 30000, "options": [{"id": "q1a", "text": "Level 1: Fundamentals", "isCorrect": false}, {"id": "q1b", "text": "Level 2: Operators", "isCorrect": false}, {"id": "q1c", "text": "Level 3: Strings", "isCorrect": false}, {"id": "q1d", "text": "Level 4: Lists", "isCorrect": false}, {"id": "q1e", "text": "Level 5: Loops", "isCorrect": false}, {"id": "q1f", "text": "Level 6: Errors", "isCorrect": false}, {"id": "q1g", "text": "Level 7: MVC", "isCorrect": false}]}, {"id": "q2", "type": "free-response", "text": "Name one skill you will practice before the final exam, and how you will practice it.", "order": 1, "responseTimeLimitMs": 150000}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Exit Ticket</span>
+    <h2>Before the Final</h2>
+    <div class="qlist"><p><span class="num-q">1</span>Which level is hardest for you right now?</p><p><span class="num-q">2</span>Name one skill you will practice before the final, and how you will practice it.</p></div>
+  </div>
+  <aside class="notes">A good plan names a specific skill and task, such as &ldquo;trace three nested loops from Unit 2 in a table&rdquo; rather than &ldquo;study loops.&rdquo;</aside>
+</section>
+
+</div></div>
+
+<div id="storyboard" class="storyboard" aria-hidden="true">
+  <div id="storyboard-track" class="storyboard-track"></div>
+</div>
+
+<script src="../Unit%204%20-%20Lists/lists-unit.js"></script>
+<script>
+  var N = '@n';
+  var LIST_TRACES = {
+    tray: {
+      cols: '560px minmax(0,1fr)',
+      file: 'tray.py',
+      code: [
+        'numbers = [4, 2, 7, 2]',
+        'numbers.sort()',
+        'x = numbers.pop()',
+        'numbers.append(5)',
+        'print(numbers)',
+        'print(x)',
+      ].join('\n'),
+      consoleLines: 2,
+      sayLines: 3,
+      steps: [
+        { line: 1, say: 'Predict first: what is in the list after each line?' },
+        { line: 2, frames: [['global', { numbers: N }]], objs: { n: ['4', '2', '7', '2'] }, say: 'One list with four items.' },
+        { line: 3, objs: { n: ['2', '2', '4', '7'] }, hl: { n: { hl: [0, 1, 2, 3] } },
+          say: '<code>sort()</code> rearranged the same list. It returned <code>None</code>, which nothing kept.' },
+        { line: 4, frames: [['global', { numbers: N, x: '7' }]], objs: { n: ['2', '2', '4'] },
+          say: '<code>pop()</code> removed the last item and <strong>returned</strong> it, so <code>x</code> is 7.' },
+        { line: 5, objs: { n: ['2', '2', '4', '5'] }, hl: { n: { add: [3] } },
+          say: '<code>append(5)</code> added to the end and returned <code>None</code>.' },
+        { line: 6, print: '[2, 2, 4, 5]', say: 'The list holds four items again, but not the same four.' },
+        { line: 7, print: '7', say: '<code>x</code> kept the value that <code>pop()</code> returned.' },
+      ],
+    },
+  };
+  ListsUnit.prepare(LIST_TRACES);
+</script>
+<script>
+var SORTS = {
+ "types": {
+  "trayH": 132,
+  "binH": 230,
+  "bins": [
+   {
+    "key": "int",
+    "label": "<code>int</code>"
+   },
+   {
+    "key": "float",
+    "label": "<code>float</code>"
+   },
+   {
+    "key": "str",
+    "label": "<code>str</code>"
+   },
+   {
+    "key": "bool",
+    "label": "<code>bool</code>"
+   }
+  ],
+  "items": [
+   {
+    "id": "a",
+    "html": "<code>42</code>",
+    "correct": "int"
+   },
+   {
+    "id": "b",
+    "html": "<code>\"42\"</code>",
+    "correct": "str"
+   },
+   {
+    "id": "c",
+    "html": "<code>4.0</code>",
+    "correct": "float"
+   },
+   {
+    "id": "d",
+    "html": "<code>7 / 7</code>",
+    "correct": "float"
+   },
+   {
+    "id": "e",
+    "html": "<code>7 // 7</code>",
+    "correct": "int"
+   },
+   {
+    "id": "f",
+    "html": "<code>True</code>",
+    "correct": "bool"
+   },
+   {
+    "id": "g",
+    "html": "<code>\"True\"</code>",
+    "correct": "str"
+   },
+   {
+    "id": "h",
+    "html": "<code>3 &lt; 5</code>",
+    "correct": "bool"
+   },
+   {
+    "id": "i",
+    "html": "<code>'False'</code>",
+    "correct": "str"
+   },
+   {
+    "id": "j",
+    "html": "<code>len(\"hi\")</code>",
+    "correct": "int"
+   }
+  ]
+ },
+ "names": {
+  "trayH": 132,
+  "binH": 230,
+  "bins": [
+   {
+    "key": "good",
+    "label": "Valid and follows the convention"
+   },
+   {
+    "key": "style",
+    "label": "Valid but breaks the convention"
+   },
+   {
+    "key": "bad",
+    "label": "Invalid: Python rejects it"
+   }
+  ],
+  "items": [
+   {
+    "id": "a",
+    "html": "<code>highScore</code>",
+    "correct": "good"
+   },
+   {
+    "id": "b",
+    "html": "<code>MAX_LIVES</code>",
+    "correct": "good"
+   },
+   {
+    "id": "c",
+    "html": "<code>player2</code>",
+    "correct": "good"
+   },
+   {
+    "id": "d",
+    "html": "<code>HighScore</code>",
+    "correct": "style"
+   },
+   {
+    "id": "e",
+    "html": "<code>Lives</code>",
+    "correct": "style"
+   },
+   {
+    "id": "f",
+    "html": "<code>enemyspeed</code>",
+    "correct": "style"
+   },
+   {
+    "id": "g",
+    "html": "<code>2ndPlace</code>",
+    "correct": "bad"
+   },
+   {
+    "id": "h",
+    "html": "<code>high-score</code>",
+    "correct": "bad"
+   },
+   {
+    "id": "i",
+    "html": "<code>my score</code>",
+    "correct": "bad"
+   },
+   {
+    "id": "j",
+    "html": "<code>for</code>",
+    "correct": "bad"
+   }
+  ]
+ },
+ "errors": {
+  "trayH": 214,
+  "binH": 228,
+  "bins": [
+   {
+    "key": "syn",
+    "label": "Syntax error"
+   },
+   {
+    "key": "run",
+    "label": "Runtime error"
+   },
+   {
+    "key": "log",
+    "label": "Logic error"
+   },
+   {
+    "key": "none",
+    "label": "No error"
+   }
+  ],
+  "items": [
+   {
+    "id": "a",
+    "html": "<pre><span class=\"tok-kw\">if</span> <span class=\"tok-nm\">score</span> <span class=\"tok-op\">&gt;</span> <span class=\"tok-num\">10</span>\n    <span class=\"tok-kw\">print</span><span class=\"tok-op\">(</span><span class=\"tok-nm\">score</span><span class=\"tok-op\">)</span></pre>",
+    "correct": "syn"
+   },
+   {
+    "id": "b",
+    "html": "<pre><span class=\"tok-kw\">print</span><span class=\"tok-op\">(</span><span class=\"tok-str\">\"Game over\"</span></pre>",
+    "correct": "syn"
+   },
+   {
+    "id": "c",
+    "html": "<pre><span class=\"tok-nm\">age</span> <span class=\"tok-op\">=</span> <span class=\"tok-str\">\"16\"</span>\n<span class=\"tok-kw\">print</span><span class=\"tok-op\">(</span><span class=\"tok-nm\">age</span> <span class=\"tok-op\">+</span> <span class=\"tok-num\">1</span><span class=\"tok-op\">)</span></pre>",
+    "correct": "run"
+   },
+   {
+    "id": "d",
+    "html": "<pre><span class=\"tok-nm\">prnt</span><span class=\"tok-op\">(</span><span class=\"tok-str\">\"hi\"</span><span class=\"tok-op\">)</span></pre>",
+    "correct": "run"
+   },
+   {
+    "id": "e",
+    "html": "<pre><span class=\"tok-cm\"># area of a rectangle</span>\n<span class=\"tok-nm\">area</span> <span class=\"tok-op\">=</span> <span class=\"tok-nm\">width</span> <span class=\"tok-op\">+</span> <span class=\"tok-nm\">height</span></pre>",
+    "correct": "log"
+   },
+   {
+    "id": "f",
+    "html": "<pre><span class=\"tok-cm\"># print 1 to 10</span>\n<span class=\"tok-kw\">for</span> <span class=\"tok-nm\">i</span> <span class=\"tok-kw\">in</span> <span class=\"tok-kw\">range</span><span class=\"tok-op\">(</span><span class=\"tok-num\">1</span><span class=\"tok-op\">,</span> <span class=\"tok-num\">10</span><span class=\"tok-op\">)</span><span class=\"tok-op\">:</span>\n    <span class=\"tok-kw\">print</span><span class=\"tok-op\">(</span><span class=\"tok-nm\">i</span><span class=\"tok-op\">)</span></pre>",
+    "correct": "log"
+   },
+   {
+    "id": "g",
+    "html": "<pre><span class=\"tok-kw\">for</span> <span class=\"tok-nm\">i</span> <span class=\"tok-kw\">in</span> <span class=\"tok-kw\">range</span><span class=\"tok-op\">(</span><span class=\"tok-num\">3</span><span class=\"tok-op\">)</span><span class=\"tok-op\">:</span>\n    <span class=\"tok-kw\">print</span><span class=\"tok-op\">(</span><span class=\"tok-nm\">i</span><span class=\"tok-op\">)</span></pre>",
+    "correct": "none"
+   },
+   {
+    "id": "h",
+    "html": "<pre><span class=\"tok-nm\">name</span> <span class=\"tok-op\">=</span> <span class=\"tok-str\">\"Ada\"</span>\n<span class=\"tok-kw\">print</span><span class=\"tok-op\">(</span><span class=\"tok-nm\">name</span><span class=\"tok-op\">[</span><span class=\"tok-num\">1</span><span class=\"tok-op\">:</span><span class=\"tok-num\">10</span><span class=\"tok-op\">]</span><span class=\"tok-op\">)</span></pre>",
+    "correct": "none"
+   }
+  ]
+ },
+ "mvc": {
+  "trayH": 172,
+  "binH": 220,
+  "bins": [
+   {
+    "key": "m",
+    "label": "Model"
+   },
+   {
+    "key": "v",
+    "label": "View"
+   },
+   {
+    "key": "c",
+    "label": "Controller"
+   }
+  ],
+  "items": [
+   {
+    "id": "a",
+    "html": "Store the player&rsquo;s score",
+    "correct": "m"
+   },
+   {
+    "id": "b",
+    "html": "Display the player&rsquo;s score",
+    "correct": "v"
+   },
+   {
+    "id": "c",
+    "html": "Respond to a spacebar press",
+    "correct": "c"
+   },
+   {
+    "id": "d",
+    "html": "Store the player&rsquo;s position",
+    "correct": "m"
+   },
+   {
+    "id": "e",
+    "html": "Draw the player",
+    "correct": "v"
+   },
+   {
+    "id": "f",
+    "html": "Move the player on each step",
+    "correct": "c"
+   },
+   {
+    "id": "g",
+    "html": "Remember whether the game is over",
+    "correct": "m"
+   },
+   {
+    "id": "h",
+    "html": "Draw the Game Over screen",
+    "correct": "v"
+   }
+  ]
+ }
+};
+function getLiveAll(sel) {
+  return Array.prototype.filter.call(document.querySelectorAll(sel), function (el) {
+    return !el.closest('#storyboard') && !el.closest('.story-scene');
+  });
+}
+function shuffled(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function onEnter(Reveal, section, fn) {
+  Reveal.on('slidechanged', function (e) { if (e.currentSlide === section) fn(); });
+}
+
+/* ── Commit-then-check sorter ────────────────────────────────────────
+   Generalized from initClassifyIO (CSP First Semester Review Day 3) to
+   any number of bins, with items authored in SORTS. Every chip starts in
+   the tray in a fresh shuffled order; Check unlocks once all are placed,
+   then locks the board and marks each chip. A perfect first run in this
+   browser session earns a "Perfect" badge and overlay. Sorter.prepare()
+   builds the markup before initSyncDeckReveal so storyboard thumbnails
+   show it; Sorter.attach(Reveal) wires the live copies. */
+var Sorter = (function () {
+  function strip(h) { return h.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+  function chip(item, st) {
+    var cls = 'srt-chip';
+    if (st && st.selected === item.id) cls += ' sel';
+    var mark = '';
+    if (st && st.locked && st.placement[item.id] !== 'tray') {
+      var ok = st.placement[item.id] === item.correct;
+      cls += ok ? ' right' : ' wrong';
+      mark = '<span class="srt-mark" aria-hidden="true">' + (ok ? '&#10003;' : '&#10007;') + '</span>';
+    }
+    return '<div class="' + cls + '" draggable="' + !(st && st.locked) + '" data-item="' + item.id +
+      '" tabindex="0" role="button" aria-label="' + strip(item.html).replace(/"/g, '&quot;') + '">' + item.html + mark + '</div>';
+  }
+  function build(root) {
+    var cfg = SORTS[root.getAttribute('data-sort')];
+    var h = '<div class="srt-status"><span class="srt-badge" data-placed>0 of ' + cfg.items.length + ' placed</span>' +
+      '<span class="srt-badge" data-score hidden></span>' +
+      '<button type="button" class="srt-btn" data-check disabled>Check My Answers</button>' +
+      '<button type="button" class="srt-btn alt" data-again hidden>Try Again</button>' +
+      '<button type="button" class="srt-badge good srt-earned" data-earned hidden title="Perfect on the first try. Click to show it again.">&#10003; Perfect</button></div>' +
+      '<div class="srt-tray" data-bin="tray" tabindex="0" aria-label="Not sorted yet" style="height:' + cfg.trayH + 'px">' +
+      cfg.items.map(function (i) { return chip(i); }).join('') + '</div>' +
+      '<div class="srt-board" style="grid-template-columns:repeat(' + cfg.bins.length + ',1fr)">' +
+      cfg.bins.map(function (b) {
+        return '<div class="srt-bin" data-bin="' + b.key + '"><div class="srt-bin-hdr">' + b.label + '</div>' +
+          '<div class="srt-items" data-items="' + b.key + '" tabindex="0" aria-label="' + strip(b.label) + '" style="height:' + cfg.binH + 'px"></div></div>';
+      }).join('') + '</div>';
+    root.innerHTML = h;
+    var section = root.closest('section');
+    var ov = document.createElement('div');
+    ov.className = 'srt-overlay';
+    ov.setAttribute('data-sort-overlay', root.getAttribute('data-sort'));
+    ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = '<div class="srt-overlay-in"><span class="ck">&#10003;</span><span class="tx">Perfect!</span><span class="hn">Click to keep exploring the board</span></div>';
+    section.appendChild(ov);
+  }
+  function wire(root, Reveal) {
+    var key = root.getAttribute('data-sort');
+    var cfg = SORTS[key];
+    var section = root.closest('section');
+    var tray = root.querySelector('.srt-tray');
+    var placedB = root.querySelector('[data-placed]');
+    var scoreB = root.querySelector('[data-score]');
+    var checkBtn = root.querySelector('[data-check]');
+    var againBtn = root.querySelector('[data-again]');
+    var earnedB = root.querySelector('[data-earned]');
+    var overlay = section.querySelector('[data-sort-overlay="' + key + '"]');
+    var N = cfg.items.length;
+    var MISSED = 'hpy-s1-review:' + key + '-missed', EARNED = 'hpy-s1-review:' + key + '-perfect';
+    function stored(k) { try { return sessionStorage.getItem(k) === '1'; } catch (e) { return false; } }
+    function store(k) { try { sessionStorage.setItem(k, '1'); } catch (e) { /* no storage */ } }
+    var everMissed = stored(MISSED), earned = stored(EARNED);
+    var st = { placement: {}, order: [], selected: null, locked: false };
+    function reset() {
+      cfg.items.forEach(function (i) { st.placement[i.id] = 'tray'; });
+      st.order = shuffled(cfg.items); st.selected = null; st.locked = false;
+    }
+    function render() {
+      function inBin(b) { return st.order.filter(function (i) { return st.placement[i.id] === b; }); }
+      var t = inBin('tray');
+      tray.innerHTML = t.length ? t.map(function (i) { return chip(i, st); }).join('') : '<span class="srt-empty">Everything is placed. Check your answers.</span>';
+      cfg.bins.forEach(function (b) {
+        root.querySelector('[data-items="' + b.key + '"]').innerHTML = inBin(b.key).map(function (i) { return chip(i, st); }).join('');
+      });
+      placedB.textContent = (N - t.length) + ' of ' + N + ' placed';
+      checkBtn.disabled = st.locked || t.length > 0;
+      earnedB.hidden = !earned;
+    }
+    function place(id, bin) { if (st.locked || !id) return; st.placement[id] = bin; st.selected = null; render(); }
+    function check() {
+      if (st.locked) return;
+      st.locked = true;
+      var right = cfg.items.filter(function (i) { return st.placement[i.id] === i.correct; }).length;
+      if (right < N) { everMissed = true; store(MISSED); }
+      var perfect = right === N && !everMissed;
+      if (perfect && !earned) { earned = true; store(EARNED); }
+      render();
+      placedB.hidden = true; scoreB.hidden = false;
+      scoreB.textContent = right + ' of ' + N + ' correct';
+      scoreB.className = 'srt-badge ' + (right === N ? 'good' : 'miss');
+      checkBtn.hidden = true; againBtn.hidden = false;
+      overlay.classList.toggle('visible', perfect);
+    }
+    function again() {
+      reset(); placedB.hidden = false; scoreB.hidden = true; checkBtn.hidden = false; againBtn.hidden = true;
+      overlay.classList.remove('visible'); render();
+    }
+    function toggle(c) { if (st.locked) return; var id = c.getAttribute('data-item'); st.selected = st.selected === id ? null : id; render(); }
+    root.addEventListener('click', function (e) {
+      var c = e.target.closest('.srt-chip'); if (c) { toggle(c); return; }
+      var z = e.target.closest('[data-bin]'); if (z && st.selected) place(st.selected, z.getAttribute('data-bin'));
+    });
+    root.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var c = e.target.closest('.srt-chip'); if (c) { e.preventDefault(); toggle(c); return; }
+      var z = e.target.closest('[data-bin]'); if (z && st.selected) { e.preventDefault(); place(st.selected, z.getAttribute('data-bin')); }
+    });
+    root.addEventListener('dragstart', function (e) {
+      var c = e.target.closest('.srt-chip'); if (!c || st.locked) return;
+      e.dataTransfer.setData('text/plain', c.getAttribute('data-item')); st.selected = c.getAttribute('data-item');
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-bin]'), function (z) {
+      z.addEventListener('dragover', function (e) { if (!st.locked) e.preventDefault(); });
+      z.addEventListener('drop', function (e) {
+        if (st.locked) return; e.preventDefault();
+        place(e.dataTransfer.getData('text/plain') || st.selected, z.getAttribute('data-bin'));
+      });
+    });
+    checkBtn.addEventListener('click', check);
+    againBtn.addEventListener('click', again);
+    overlay.addEventListener('click', function () { overlay.classList.remove('visible'); });
+    earnedB.addEventListener('click', function () { overlay.classList.add('visible'); });
+    reset(); render();
+    onEnter(Reveal, section, again);
+  }
+  return {
+    prepare: function () { Array.prototype.forEach.call(document.querySelectorAll('.srt[data-sort]'), build); },
+    attach: function (Reveal) { getLiveAll('.srt[data-sort]').forEach(function (r) { wire(r, Reveal); }); }
+  };
+})();
+
+/* ── Slicing explorer ────────────────────────────────────────────────
+   Start, stop, and step each step by ±1 or go blank, and the cells a
+   slice picks light up with their pick order underneath. pySlice follows
+   Python's rules for defaults, negative indexes, and clamping. */
+function pySlice(n, a, b, c) {
+  c = c == null ? 1 : c;
+  var out = [], i;
+  function fix(v, lo, hi) { if (v < 0) v += n; return Math.max(lo, Math.min(hi, v)); }
+  if (c > 0) {
+    a = a == null ? 0 : fix(a, 0, n); b = b == null ? n : fix(b, 0, n);
+    for (i = a; i < b; i += c) out.push(i);
+  } else {
+    a = a == null ? n - 1 : fix(a, -1, n - 1); b = b == null ? -1 : fix(b, -1, n - 1);
+    for (i = a; i > b; i += c) out.push(i);
+  }
+  return out;
+}
+var Slicer = (function () {
+  var WORD = 'PYTHON', DEF = { a: 0, b: 6, c: 1 };
+  var PRESETS = [[1, 4, null], [-3, null, null], [null, null, 2], [null, null, -1], [4, 1, -1]];
+  function fmt(v) { return v == null ? '' : String(v); }
+  function expr(s) { return '"' + WORD + '"[' + fmt(s.a) + ':' + fmt(s.b) + (s.c == null ? '' : ':' + s.c) + ']'; }
+  function knob(k, name) {
+    return '<div class="knob" data-k="' + k + '"><span class="nm">' + name + '</span>' +
+      '<button type="button" class="kbtn" data-d="-1" aria-label="' + name + ' down">&minus;</button><span class="v"></span>' +
+      '<button type="button" class="kbtn" data-d="1" aria-label="' + name + ' up">+</button>' +
+      '<button type="button" class="kbtn blank" data-blank aria-pressed="false">blank</button></div>';
+  }
+  function build(root) {
+    var cells = '';
+    for (var i = 0; i < WORD.length; i++) {
+      cells += '<div class="slc-col" data-i="' + i + '"><span class="slc-i">' + i + '</span><span class="slc-box">' + WORD[i] +
+        '</span><span class="slc-i neg">' + (i - WORD.length) + '</span><span class="slc-ord"></span></div>';
+    }
+    root.innerHTML = '<div class="slc-cells">' + cells + '</div>' +
+      '<div class="slc-ctl">' + knob('a', 'start') + knob('b', 'stop') + knob('c', 'step') + '</div>' +
+      '<div class="slc-out"><span class="ex"></span><span class="arrow">&rarr;</span><span class="res"></span></div>' +
+      '<div class="presets"><span class="nm">Try:</span>' + PRESETS.map(function (p, j) {
+        return '<button type="button" class="pbtn" data-p="' + j + '">' + expr({ a: p[0], b: p[1], c: p[2] }).slice(8) + '</button>';
+      }).join('') + '</div>';
+    render(root, { a: DEF.a, b: DEF.b, c: DEF.c });
+  }
+  function render(root, s) {
+    var picks = pySlice(WORD.length, s.a, s.b, s.c);
+    Array.prototype.forEach.call(root.querySelectorAll('.slc-col'), function (col) {
+      var i = +col.getAttribute('data-i'), k = picks.indexOf(i);
+      col.classList.toggle('on', k >= 0);
+      col.querySelector('.slc-ord').textContent = k >= 0 ? (k + 1) : '';
+    });
+    ['a', 'b', 'c'].forEach(function (k) {
+      var kn = root.querySelector('.knob[data-k="' + k + '"]');
+      kn.querySelector('.v').textContent = s[k] == null ? '–' : s[k];
+      kn.querySelector('[data-blank]').setAttribute('aria-pressed', s[k] == null ? 'true' : 'false');
+    });
+    root.querySelector('.ex').textContent = expr(s);
+    root.querySelector('.res').textContent = '"' + picks.map(function (i) { return WORD[i]; }).join('') + '"';
+  }
+  function wire(root, Reveal) {
+    var s = { a: DEF.a, b: DEF.b, c: DEF.c };
+    root.addEventListener('click', function (e) {
+      var p = e.target.closest('[data-p]');
+      if (p) { var v = PRESETS[+p.getAttribute('data-p')]; s = { a: v[0], b: v[1], c: v[2] }; render(root, s); return; }
+      var kn = e.target.closest('.knob'); if (!kn) return;
+      var k = kn.getAttribute('data-k');
+      if (e.target.closest('[data-blank]')) { s[k] = s[k] == null ? DEF[k] : null; render(root, s); return; }
+      var d = e.target.closest('[data-d]'); if (!d) return;
+      var cur = s[k] == null ? DEF[k] : s[k], next = cur + (+d.getAttribute('data-d'));
+      if (k === 'c') { if (next === 0) next += +d.getAttribute('data-d'); next = Math.max(-3, Math.min(3, next)); }
+      else next = Math.max(-8, Math.min(8, next));
+      s[k] = next; render(root, s);
+    });
+    onEnter(Reveal, root.closest('section'), function () { s = { a: DEF.a, b: DEF.b, c: DEF.c }; render(root, s); });
+  }
+  return {
+    prepare: function () { Array.prototype.forEach.call(document.querySelectorAll('.slc'), build); },
+    attach: function (Reveal) { getLiveAll('.slc').forEach(function (r) { wire(r, Reveal); }); }
+  };
+})();
+
+/* ── range() explorer ────────────────────────────────────────────────
+   A number line from -4 to 16. The values range() produces light up with
+   their order, the stop value is marked as never included, and the
+   expression is written in its shortest form. */
+var RangeLab = (function () {
+  var LO = -4, HI = 16, DEF = { a: 8, b: 0, c: -2 };
+  var PRESETS = [[0, 5, 1], [2, 10, 3], [8, 0, -2], [5, 1, 1], [10, 0, -3]];
+  function expr(s) {
+    if (s.c === 1 && s.a === 0) return 'range(' + s.b + ')';
+    if (s.c === 1) return 'range(' + s.a + ', ' + s.b + ')';
+    return 'range(' + s.a + ', ' + s.b + ', ' + s.c + ')';
+  }
+  function vals(s) {
+    var out = [], i;
+    if (s.c > 0) for (i = s.a; i < s.b; i += s.c) out.push(i);
+    else for (i = s.a; i > s.b; i += s.c) out.push(i);
+    return out;
+  }
+  function knob(k, name) {
+    return '<div class="knob" data-k="' + k + '"><span class="nm">' + name + '</span>' +
+      '<button type="button" class="kbtn" data-d="-1" aria-label="' + name + ' down">&minus;</button><span class="v"></span>' +
+      '<button type="button" class="kbtn" data-d="1" aria-label="' + name + ' up">+</button></div>';
+  }
+  function build(root) {
+    var line = '';
+    for (var i = LO; i <= HI; i++) line += '<div class="rng-t" data-v="' + i + '"><span class="rng-dot">' + i + '</span><span class="rng-lab"></span></div>';
+    root.innerHTML = '<div class="rng-ctl">' + knob('a', 'start') + knob('b', 'stop') + knob('c', 'step') + '</div>' +
+      '<div class="rng-line">' + line + '</div>' +
+      '<div class="rng-out"><span class="ex"></span><span class="arrow">&rarr;</span><span class="res"></span><span class="cnt"></span></div>' +
+      '<div class="presets"><span class="nm">Try:</span>' + PRESETS.map(function (p, j) {
+        return '<button type="button" class="pbtn" data-p="' + j + '">' + expr({ a: p[0], b: p[1], c: p[2] }) + '</button>';
+      }).join('') + '</div>';
+    render(root, { a: DEF.a, b: DEF.b, c: DEF.c });
+  }
+  function render(root, s) {
+    var v = vals(s);
+    Array.prototype.forEach.call(root.querySelectorAll('.rng-t'), function (t) {
+      var x = +t.getAttribute('data-v'), k = v.indexOf(x);
+      t.classList.toggle('on', k >= 0);
+      t.classList.toggle('stop', x === s.b);
+      t.querySelector('.rng-lab').textContent = k >= 0 ? (k + 1) : (x === s.b ? 'stop' : '');
+    });
+    ['a', 'b', 'c'].forEach(function (k) { root.querySelector('.knob[data-k="' + k + '"] .v').textContent = s[k]; });
+    root.querySelector('.ex').textContent = expr(s);
+    root.querySelector('.res').textContent = '[' + v.join(', ') + ']';
+    root.querySelector('.cnt').textContent = v.length === 0 ? 'empty: the body runs 0 times' : v.length === 1 ? '1 iteration' : v.length + ' iterations';
+  }
+  function wire(root, Reveal) {
+    var s = { a: DEF.a, b: DEF.b, c: DEF.c };
+    root.addEventListener('click', function (e) {
+      var p = e.target.closest('[data-p]');
+      if (p) { var q = PRESETS[+p.getAttribute('data-p')]; s = { a: q[0], b: q[1], c: q[2] }; render(root, s); return; }
+      var d = e.target.closest('[data-d]'); if (!d) return;
+      var k = d.closest('.knob').getAttribute('data-k'), step = +d.getAttribute('data-d'), next = s[k] + step;
+      if (k === 'c') { if (next === 0) next += step; next = Math.max(-5, Math.min(5, next)); }
+      else next = Math.max(LO, Math.min(HI, next));
+      s[k] = next; render(root, s);
+    });
+    onEnter(Reveal, root.closest('section'), function () { s = { a: DEF.a, b: DEF.b, c: DEF.c }; render(root, s); });
+  }
+  return {
+    prepare: function () { Array.prototype.forEach.call(document.querySelectorAll('.rng'), build); },
+    attach: function (Reveal) { getLiveAll('.rng').forEach(function (r) { wire(r, Reveal); }); }
+  };
+})();
+
+/* ── Which Line Changed? ─────────────────────────────────────────────
+   A hidden-bug hunt built to .agent/knowledge/troubleshooting-activities.md.
+   A teammate changed one line of digitSum. Each suspect is simulated for
+   real, so every reading is what Python would print. Students spend three
+   test runs, strike the suspects their readings rule out, and accuse one.
+   The record says which strikes their own readings supported. Bugs are
+   dealt from a shuffled deck, so "New bug" shows all four before repeats. */
+var BugHunt = (function () {
+  var INPUTS = [0, 7, 10, 11, 55, 100, 909], BUDGET = 3;
+  function fd(n) { return Math.floor(n / 10); }
+  var RUN = {
+    ok: function (n) { var t = 0; while (n > 0) { t += n % 10; n = fd(n); } return String(t); },
+    A: function (n) { var t = 0; while (n > 0) { t += fd(n); n = fd(n); } return String(t); },
+    B: function (n) { var t = null; while (n > 0) { t = 0; t += n % 10; n = fd(n); } return t === null ? 'UnboundLocalError' : String(t); },
+    C: function (n) { var t = 0; while (n > 10) { t += n % 10; n = fd(n); } return String(t); },
+    D: function (n) { var t = 0; while (n > 0) { t += n % 10; n = fd(n); return String(t); } return 'None'; }
+  };
+  var WHY = {
+    A: 'Line 4 used <code>n // 10</code>, which cuts the last digit off instead of reading it. The loop adds what is left after each cut, so <code>digitSum(100)</code> adds 10 and then 1.',
+    B: '<code>total = 0</code> ran at the top of every pass, so only the last digit read, the leading digit, survived. With <code>n = 0</code> the loop never ran, <code>total</code> was never created, and <code>return total</code> crashed.',
+    C: '<code>while n &gt; 10</code> stops while one digit is still left, so the leading digit is never added. A one-digit input such as 7 returns 0.',
+    D: '<code>return</code> inside the loop ends the call after the first pass, so only the ones digit comes back. With <code>n = 0</code> the loop never runs, and a function that reaches its end without <code>return</code> gives <code>None</code>.'
+  };
+  function wire(root, Reveal) {
+    var deck = [], st;
+    function deal() {
+      if (!deck.length) deck = shuffled(['A', 'B', 'C', 'D']);
+      st = { bug: deck.pop(), runs: [], out: {}, accused: null };
+    }
+    var insEl = root.querySelector('.bh-ins'), logEl = root.querySelector('.bh-log tbody'), runsEl = root.querySelector('.bh-runs b');
+    var resEl = root.querySelector('.bh-res');
+    function render() {
+      runsEl.textContent = BUDGET - st.runs.length;
+      Array.prototype.forEach.call(insEl.querySelectorAll('.bh-in'), function (b) {
+        b.disabled = st.accused !== null || st.runs.length >= BUDGET || st.runs.indexOf(+b.getAttribute('data-n')) >= 0;
+      });
+      logEl.innerHTML = st.runs.length ? st.runs.map(function (n) {
+        var got = RUN[st.bug](n), exp = RUN.ok(n);
+        return '<tr><td>digitSum(' + n + ')</td><td>' + exp + '</td><td class="' + (got === exp ? 'same' : 'diff') + '">' + got + '</td></tr>';
+      }).join('') : '<tr class="empty"><td colspan="3">Pick an input above to run a test.</td></tr>';
+      Array.prototype.forEach.call(root.querySelectorAll('.bh-s'), function (row) {
+        var L = row.getAttribute('data-s');
+        row.classList.toggle('out', !!st.out[L]);
+        row.classList.toggle('accused', st.accused === L);
+        var strike = row.querySelector('[data-strike]'), acc = row.querySelector('[data-accuse]');
+        strike.setAttribute('aria-pressed', st.out[L] ? 'true' : 'false');
+        strike.textContent = st.out[L] ? 'Ruled out' : 'Rule out';
+        strike.disabled = st.accused !== null;
+        acc.disabled = st.accused !== null || !!st.out[L];
+      });
+      if (st.accused === null) {
+        resEl.className = 'bh-res';
+        resEl.innerHTML = '<p>Run up to three tests. Each one shows what <code>digitSum</code> should return and what it actually returned. Strike the suspects your readings rule out, then accuse one.</p>';
+        return;
+      }
+      var win = st.accused === st.bug;
+      var backed = [], unbacked = [];
+      Object.keys(st.out).forEach(function (L) {
+        if (!st.out[L]) return;
+        var proof = st.runs.some(function (n) { return RUN[L](n) !== RUN[st.bug](n); });
+        (proof ? backed : unbacked).push(L);
+      });
+      resEl.className = 'bh-res ' + (win ? 'win' : 'lose');
+      resEl.innerHTML = '<p class="big">' + (win ? 'Correct: suspect ' + st.bug + ' changed the line.' : 'Not ' + st.accused + '. Suspect ' + st.bug + ' changed the line.') + '</p>' +
+        '<p>' + (backed.length ? 'Your readings ruled out ' + backed.join(', ') + '. ' : '') +
+        (unbacked.length ? 'You struck ' + unbacked.join(', ') + ' without a reading that ruled it out. ' : '') +
+        (!backed.length && !unbacked.length ? 'You struck no suspects before accusing. ' : '') + '</p>' +
+        '<p>' + WHY[st.bug] + '</p>';
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('.bh-in');
+      if (b && !b.disabled) { st.runs.push(+b.getAttribute('data-n')); render(); return; }
+      var s = e.target.closest('[data-strike]');
+      if (s && !s.disabled) { var L = s.closest('.bh-s').getAttribute('data-s'); st.out[L] = !st.out[L]; render(); return; }
+      var a = e.target.closest('[data-accuse]');
+      if (a && !a.disabled) { st.accused = a.closest('.bh-s').getAttribute('data-s'); render(); return; }
+      if (e.target.closest('[data-new]')) { deal(); render(); }
+    });
+    deal(); render();
+  }
+  return { attach: function (Reveal) { getLiveAll('.bh').forEach(function (r) { wire(r, Reveal); }); } };
+})();
+
+Sorter.prepare();
+Slicer.prepare();
+RangeLab.prepare();
+</script>
+<script src="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.js"></script>
+<script>
+  initSyncDeckReveal({
+    deckId: 'hpy-semester-1-exam-review',
+    standaloneHosting: {
+      activeBitsOrigin: 'https://bits.mycode.run',
+    },
+    afterInit: function (Reveal) {
+      ListsUnit.attach(Reveal);
+      Sorter.attach(Reveal);
+      Slicer.attach(Reveal);
+      RangeLab.attach(Reveal);
+      BugHunt.attach(Reveal);
+    },
+    revealOverrides: {
+      hash: true,
+      hashOneBasedIndex: true,
+      transition: 'fade',
+      transitionSpeed: 'fast',
+      backgroundTransition: 'none',
+      center: false,
+      controls: true,
+      controlsLayout: 'edges',
+      progress: true,
+      slideNumber: 'c/t',
+      keyboard: true,
+      touch: true,
+      fragments: true,
+      width: 1600,
+      height: 900,
+      margin: 0.04,
+      minScale: 0.2,
+      maxScale: 2.5,
+    },
+  });
+</script>
+</body>
+</html>
