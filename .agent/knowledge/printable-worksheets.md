@@ -119,7 +119,9 @@ split, which always starts a new printed page:
   options sit under its code. Fill the left column first so the questions still read in order.
 - Keep the questions and options in the same order as the deck's activity JSON. Paper may
   format differently (`<code>` where the activity has backticks, an inline SVG where it has a
-  thumbnail image), but the words must match.
+  thumbnail image), but the words must match. To number the questions online as well, start
+  each activity question's `text` with `**N.** ` matching the worksheet's number; the check
+  ignores that prefix.
 - `node scripts/check-worksheet-sync.mjs` (run in CI) fails if the count, the text (code blocks
   included), or the options differ. The check is optional: it runs only on blocks with
   `data-practice-source`, so a worksheet that does not copy a deck's questions needs nothing. When you change a practice question in a deck, change the worksheet too; the
