@@ -197,8 +197,6 @@ export const DOCUMENT_STYLE = `
     border-bottom: 1px solid var(--border);
     font-size: 15px;
   }
-  .bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
-  .bar a:hover, .bar a:focus-visible { text-decoration: underline; }
   /* Copy page, with Copy Markdown behind a chevron menu. */
   .copy-split { position: relative; display: inline-flex; }
   .copy-split > button:first-child { border-radius: 6px 0 0 6px; }
@@ -208,7 +206,7 @@ export const DOCUMENT_STYLE = `
   .copy-menu {
     position: absolute;
     top: calc(100% + 4px);
-    right: 0;
+    left: 0;
     z-index: 10;
     min-width: 100%;
     padding: 4px;
@@ -485,9 +483,8 @@ const COPY_SCRIPT = `
 })();
 `;
 
-// Renders a complete document page. `backHref` points at the folder's index
-// page, relative to the page itself.
-export async function renderDocumentPage(source, { filePath, backHref = 'index.html', backLabel = 'Back to folder' } = {}) {
+// Renders a complete document page.
+export async function renderDocumentPage(source, { filePath } = {}) {
   const title = titleFromMarkdown(source, filePath || 'Document');
   const { body, headings } = renderBody(source, await loadMarked());
   const contentsHtml = renderContents(headings);
@@ -506,7 +503,6 @@ export async function renderDocumentPage(source, { filePath, backHref = 'index.h
 </head>
 <body>
   <header class="bar">
-    <a href="${escapeHtml(backHref)}">&larr; ${escapeHtml(backLabel)}</a>
     <span class="copy-split">
       <button type="button" data-copy="auto" title="Copy the selected text, or the whole page if nothing is selected">Copy</button>
       <button type="button" class="split-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="copy-menu" aria-label="More copy options" title="More copy options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
