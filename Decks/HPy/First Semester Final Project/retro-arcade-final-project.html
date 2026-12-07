@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="syncdeck-doc-type" content="document" />
+<meta name="worksheet-id" content="hpy-sem1-retro-arcade-final-project">
+<title>The Retro Arcade: Semester 1 Final Project</title>
+<link rel="stylesheet" href="../../shared/worksheet/worksheet.css">
+<link rel="stylesheet" href="../worksheet-theme.css">
+<style>
+  /* ── Project description ─────────────────────────────── */
+  .ws .lede { font-size: 18px; margin: 0 0 10px; }
+  .ws .prose p { margin: 0 0 8px; }
+  .ws .prose ul { margin: 2px 0 10px; padding-left: 22px; }
+  .ws .prose li { margin: 0 0 2px; }
+  .ws .prose h4 { margin: 10px 0 2px; font-size: 16px; color: var(--ws-band-text); }
+  .ws .req-table { width: calc(100% - 2px); border-collapse: collapse; margin: 4px 0 8px; }
+  .ws .req-table th, .ws .req-table td { border: 1px solid var(--ws-border); padding: 5px 8px; vertical-align: top; text-align: left; }
+  .ws .req-table thead th { background: var(--ws-soft); }
+  .ws .req-table tbody th { width: 22%; font-weight: 700; }
+  .ws .phase { margin: 0 0 6px; }
+  .ws .phase b { color: var(--ws-band-text); }
+
+  /* ── Planning guide ──────────────────────────────────── */
+  .ws .eg { margin: 2px 0 2px; font-size: 15px; color: var(--ws-muted); font-style: italic; }
+  .ws .sketch-row { display: grid; grid-template-columns: 30% 1fr; gap: 14px; margin: 6px 0 12px; break-inside: avoid; }
+  .ws .sketch-row h4 { margin: 0 0 4px; font-size: 16px; }
+  .ws .sketch-row ul { margin: 0; padding-left: 18px; font-size: 15px; color: var(--ws-muted); }
+  .ws .sketch { border: 1.5px solid var(--ws-text); border-radius: 4px; min-height: 240px; }
+  .ws .sketch.tall { min-height: 320px; }
+  .ws .list-q { margin: 0 0 10px; }
+  .ws .checklist { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 4px; }
+  .ws .checklist label { display: flex; gap: 8px; align-items: baseline; }
+  .ws .checklist input { accent-color: var(--ws-accent); margin: 0; flex: 0 0 auto; }
+  .ws .status { display: flex; gap: 24px; align-items: baseline; margin: 6px 0; }
+  .ws .status label { display: flex; gap: 6px; align-items: baseline; }
+  .ws .status input { accent-color: var(--ws-accent); margin: 0; }
+  .ws .teacher { border: 1.5px dashed var(--ws-border); border-radius: 4px; padding: 6px 10px; margin-top: 10px; }
+  .ws .teacher h4 { margin: 0 0 4px; font-size: 16px; }
+
+  /* ── Rubric ──────────────────────────────────────────── */
+  .ws .rubric { width: calc(100% - 2px); border-collapse: collapse; table-layout: fixed; margin-top: 6px; }
+  .ws .rubric th, .ws .rubric td { border: 1px solid var(--ws-border); padding: 6px 8px; vertical-align: top; text-align: left; font-size: 15px; line-height: 1.35; }
+  .ws .rubric thead th { background: var(--ws-band); color: var(--ws-band-text); text-align: center; }
+  .ws .rubric thead th span { display: block; font-size: 20px; }
+  /* The fuller descriptions (level 3) get the most room. */
+  .ws .rubric col.cat { width: 14%; }
+  .ws .rubric col.l3 { width: 26%; }
+  .ws .rubric col.l2 { width: 19%; }
+  .ws .rubric col.l1 { width: 18%; }
+  .ws .rubric col.l0 { width: 16%; }
+  .ws .rubric col.score { width: 7%; }
+  .ws .rubric tbody th { font-weight: 700; background: var(--ws-soft); }
+  /* The label stays a block so its text and <code> runs flow as one paragraph;
+     the radio sits in a left gutter. */
+  .ws .rubric td label { display: block; position: relative; padding-left: 22px; cursor: pointer; }
+  .ws .rubric td input[type="radio"] { position: absolute; left: 0; top: 3px; margin: 0; accent-color: var(--ws-accent); }
+  .ws .rubric td.score { vertical-align: middle; text-align: center; }
+  .ws .rubric td.score input { width: 100%; text-align: center; }
+  .ws .rubric tr { break-inside: avoid; }
+  /* On narrow screens a long word (Conventions, conditionals) would run past its
+     cell: let it hyphenate there. Code names never hyphenate. */
+  @media screen and (max-width: 860px) {
+    .ws .rubric th, .ws .rubric td { hyphens: auto; overflow-wrap: break-word; }
+  }
+  .ws .rubric code { hyphens: none; }
+  .ws .rubric code { font-size: 0.95em; }
+  /* Fira Code would draw == and != as single ligature glyphs. */
+  .ws code, .ws pre.code { font-variant-ligatures: none; }
+  .ws .total-row { display: flex; justify-content: flex-end; gap: 24px; margin-top: 8px; }
+  .ws .total-row .ans input { width: 60px; flex: 0 0 auto; }
+
+  @media print {
+    /* The rubric's five columns need the room: it prints at the compact size. */
+    section[data-ws="rubric"] { --ws-print-scale: 1; }
+    section[data-ws="desc"], section[data-ws="plan"] { --ws-print-scale: 1.25; }
+    .page-break { break-before: page; }
+    .ws .lede { font-size: 9.5pt; margin-bottom: 4pt; }
+    .ws .prose p { margin-bottom: 3pt; }
+    .ws .prose ul { margin: 0 0 4pt; padding-left: 12pt; }
+    .ws .prose li { margin: 0; }
+    .ws .prose h4 { font-size: 8.5pt; margin: 4pt 0 1pt; }
+    .ws .req-table th, .ws .req-table td { padding: 2pt 4pt; }
+    .ws .phase { margin-bottom: 3pt; }
+    .ws .eg { font-size: 7.5pt; }
+    .ws .sketch-row { gap: 8pt; margin: 3pt 0 6pt; }
+    .ws .sketch-row h4 { font-size: 9pt; }
+    .ws .sketch-row ul { font-size: 7.5pt; padding-left: 10pt; }
+    .ws .sketch { min-height: 2.05in; border-width: 1pt; }
+    .ws .sketch.tall { min-height: 2.6in; }
+    .ws .checklist { gap: 1pt; }
+    .ws .checklist input, .ws .status input { width: 9pt; height: 9pt; }
+    .ws .teacher { padding: 3pt 6pt; margin-top: 6pt; }
+    .ws .teacher h4 { font-size: 9pt; }
+    .ws .rubric th, .ws .rubric td { padding: 2pt 4pt; font-size: 8pt; line-height: 1.2; }
+    .ws .rubric thead th { padding: 1pt 4pt; }
+    /* Print text is small enough that the category column can be narrower,
+       which keeps the rubric to one page. */
+    .ws .rubric col.cat { width: 11%; }
+    .ws .rubric col.l3 { width: 28%; }
+    .ws .rubric col.l2 { width: 21%; }
+    .ws .rubric col.l1 { width: 19%; }
+    .ws .rubric col.l0 { width: 14%; }
+    .ws .rubric thead th span { font-size: 11pt; }
+    .ws .rubric td label { padding-left: 11pt; }
+    .ws .rubric td input[type="radio"] { width: 8pt; height: 8pt; top: 1pt; }
+    .ws .rubric td.score input { height: 14pt; }
+    .ws .total-row { margin-top: 4pt; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ws-bar">
+  <a href="index.html">← Back to folder</a>
+  <div class="ws-actions">
+    <button type="button" class="primary" id="print-btn">Print&hellip;</button>
+    <button type="button" id="clear-btn">Clear my answers</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PART 1 · PROJECT DESCRIPTION
+     ═══════════════════════════════════════════════════════════ -->
+<section class="ws" data-ws="desc" data-print="Project Description" data-print-pages="2" aria-labelledby="desc-title">
+  <h2 id="desc-title">The Retro Arcade: Honors Python Semester Final Project</h2>
+  <div class="prose">
+    <h3>The Challenge</h3>
+    <p class="lede">The golden age of arcade gaming produced some of the most recognizable video games in history. Despite limited processing power, memory, graphics, and sound, game developers created engaging experiences through clever programming, interesting mechanics, and creative design.</p>
+    <p>For your semester final project, you will become one of those developers. Your challenge is to <b>design and develop an original retro-style video game using Python and CMU Graphics</b>. Your game may be inspired by a classic arcade or console game, combine mechanics from several different games, or introduce an entirely original concept.</p>
+    <p>At the end of the project, we will turn our classroom into a retro arcade, where you will showcase your game and play the games your classmates built.</p>
+
+    <h3>Project Objectives</h3>
+    <p>Your game should demonstrate your ability to do the following:</p>
+    <ul>
+      <li>Apply the programming concepts introduced throughout the semester.</li>
+      <li>Use top-down design to break a complex problem into manageable tasks.</li>
+      <li>Organize and manipulate collections of data using lists.</li>
+      <li>Develop reusable functions that perform specific tasks.</li>
+      <li>Use Boolean expressions and conditionals to make decisions.</li>
+      <li>Respond to user input and events.</li>
+      <li>Test, debug, and refine a program.</li>
+      <li>Develop a complete, interactive experience for a player.</li>
+    </ul>
+
+    <h3>Game Requirements</h3>
+    <h4>Title Screen</h4>
+    <ul>
+      <li>An original game title.</li>
+      <li>A brief explanation of the game&#39;s objective.</li>
+      <li>Instructions that explain how to play.</li>
+      <li>A way to begin the game.</li>
+    </ul>
+    <h4>Gameplay</h4>
+    <ul>
+      <li>Meaningful player interaction using the keyboard, the mouse, or both.</li>
+      <li>A clear objective or challenge.</li>
+      <li>Dynamic game elements that change during gameplay.</li>
+      <li>Multiple game objects that are managed by the program.</li>
+      <li>A way to track player progress, such as score, lives, time, or levels.</li>
+      <li>A challenge that increases as the game goes on.</li>
+    </ul>
+    <h4>End Screen</h4>
+    <ul>
+      <li>A clear indication that the game has ended.</li>
+      <li>Feedback about the player&#39;s performance.</li>
+      <li>A way to restart the game without restarting the program.</li>
+    </ul>
+
+    <h3 class="page-break">Programming Requirements</h3>
+    <p>Your program must demonstrate each of these concepts through meaningful use. The rubric at the end of this packet shows how each one is scored.</p>
+    <table class="req-table">
+      <thead><tr><th scope="col">Concept</th><th scope="col">Requirement</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Conditionals</th><td>At least 10 meaningful <code>if</code>, <code>elif</code>, or <code>else</code> decisions, including correct use of the logical operators <code>and</code>, <code>or</code>, and <code>not</code>.</td></tr>
+        <tr><th scope="row">Variables</th><td>At least 5 meaningful variables, usually stored on <code>app</code> (such as <code>app.score</code>), that include an <code>int</code>, a <code>str</code>, and a <code>bool</code>.</td></tr>
+        <tr><th scope="row">Functions</th><td>At least 3 functions you define with <code>def</code>, separate from the CMU Graphics event handlers, that work correctly and are called by your program.</td></tr>
+        <tr><th scope="row">Helper Functions</th><td>Each function has one clear job, takes what it needs as parameters, and reduces repeated or complicated code elsewhere in the program.</td></tr>
+        <tr><th scope="row">Loops</th><td><code>for</code> and <code>while</code> loops repeat tasks and process lists correctly, without skipping items or running forever.</td></tr>
+        <tr><th scope="row">Lists</th><td>At least 3 meaningful lists are created and used, and several list methods (such as <code>append</code>, <code>remove</code>, and <code>pop</code>) manage data during gameplay.</td></tr>
+        <tr><th scope="row">Naming</th><td>Variables, lists, and functions have meaningful, descriptive camelCase names.</td></tr>
+        <tr><th scope="row">Documentation</th><td>Comments explain the purpose of your functions, your event handlers, and any complex sections of code.</td></tr>
+      </tbody>
+    </table>
+    <p>Every programming construct must contribute to how your game works. <b>Including a concept without a meaningful purpose does not demonstrate proficiency.</b></p>
+
+    <h3>Design Expectations</h3>
+    <p>Your game should capture the spirit of retro gaming. That might mean simple geometric graphics, pixel art, a limited color palette, repetitive gameplay, challenges that keep getting harder, or a focus on reaching a high score.</p>
+    <p>You are not being graded on your artistic ability, so simple graphics are perfectly acceptable. Focus on making a game that is enjoyable, understandable, and functional. <b>A small, polished game is better than an ambitious, unfinished one.</b></p>
+
+    <h3>Development Process</h3>
+    <p class="phase"><b>Phase 1: Concept and Planning.</b> Develop your game concept, identify its core mechanics, and complete the planning guide in this packet. Get approval before you begin development.</p>
+    <p class="phase"><b>Phase 2: Prototype.</b> Build a simplified version of your game that shows player interaction and the primary game mechanic. Do not worry about visual polish yet.</p>
+    <p class="phase"><b>Phase 3: Development.</b> Add the remaining game mechanics, manage the game objects, track player progress, and build the title, gameplay, and end screens.</p>
+    <p class="phase"><b>Phase 4: Playtesting and Refinement.</b> Have other people play your game. Look for programming errors, confusing instructions, gameplay problems, and chances to improve.</p>
+    <p class="phase"><b>Phase 5: Arcade Showcase.</b> Present your finished game during the classroom arcade showcase. Be ready to demonstrate it and explain how your program works.</p>
+
+    <h3>Assessment</h3>
+    <p>Your project will be evaluated in three areas. <b>Programming Proficiency</b> measures how well you demonstrate the programming concepts from this semester. <b>Game Development</b> measures how well your program delivers a complete, working, understandable game. <b>Individual Understanding</b> measures how well you can explain your design decisions, trace your code, and show that you understand the techniques your project uses.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PART 2 · PLANNING GUIDE
+     ═══════════════════════════════════════════════════════════ -->
+<section class="ws" data-ws="plan" data-print="Planning Guide" data-print-pages="9" aria-labelledby="plan-title">
+  <h2 id="plan-title">The Retro Arcade: Game Development Planning Guide</h2>
+  <div class="name-row"><label for="plan-name">Developer</label><input type="text" id="plan-name" data-save="name" autocomplete="off"></div>
+  <div class="name-row"><label for="plan-working-title">Working game title</label><input type="text" id="plan-working-title" data-save="plan-working-title" autocomplete="off"></div>
+  <p class="intro">Complete every part of this guide before you start writing code, then bring it to your teacher for approval. You may change your plan later as you build and test your game.</p>
+
+  <h3>Part 1 &middot; Game Concept</h3>
+  <p>Before you write any code, decide what you want to create. Think about the experience of playing your game rather than the details of building it.</p>
+  <div class="q"><p><span class="num">1.</span>What is the name of your game?</p>
+    <textarea rows="1" data-lines="1" data-save="plan-1" aria-label="1. Name of your game"></textarea></div>
+  <div class="q"><p><span class="num">2.</span>What existing games, if any, inspired your idea?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-2" aria-label="2. Games that inspired your idea"></textarea></div>
+  <div class="q"><p><span class="num">3.</span>Describe your game in three to five sentences, as if you were explaining it to someone who has never played it.</p>
+    <textarea rows="5" data-lines="5" data-save="plan-3" aria-label="3. Describe your game"></textarea></div>
+  <div class="ws-split">
+  <div class="ws-col">
+  <div class="q"><p><span class="num">4.</span>What is the player&#39;s primary objective?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-4" aria-label="4. Player's primary objective"></textarea></div>
+  <div class="q"><p><span class="num">5.</span>What actions can the player perform?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-5" aria-label="5. Player actions"></textarea></div>
+  <div class="q"><p><span class="num">6.</span>What obstacles or challenges will the player encounter?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-6" aria-label="6. Obstacles or challenges"></textarea></div>
+  </div>
+  <div class="ws-col">
+  <div class="q"><p><span class="num">7.</span>How will the player measure their success or progress?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-7" aria-label="7. Measuring success or progress"></textarea></div>
+  <div class="q"><p><span class="num">8.</span>What causes the game to end?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-8" aria-label="8. What ends the game"></textarea></div>
+  <div class="q"><p><span class="num">9.</span>How will the game become more challenging as the player progresses?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-9" aria-label="9. How the challenge increases"></textarea></div>
+  </div>
+  </div>
+
+  <h3 class="page-break">Part 2 &middot; Visual Design</h3>
+  <p>Sketch the three main screens of your game. Your sketches do not need to be artistic or detailed; they only need to show the layout, the important visual elements, and the information the player sees.</p>
+  <div class="sketch-row">
+    <div><h4>Title Screen</h4><p class="eg">Consider:</p><ul><li>Game title</li><li>Instructions</li><li>Game objective</li><li>How the player starts the game</li></ul></div>
+    <div class="sketch" role="img" aria-label="Space to sketch the title screen"></div>
+  </div>
+  <div class="sketch-row">
+    <div><h4>Gameplay Screen</h4><p class="eg">Consider:</p><ul><li>Objects the player controls</li><li>Enemies, obstacles, or collectibles</li><li>Score and other progress indicators</li><li>Boundaries and the playing area</li><li>Other information the player needs</li></ul></div>
+    <div class="sketch" role="img" aria-label="Space to sketch the gameplay screen"></div>
+  </div>
+  <div class="sketch-row">
+    <div><h4>End Screen</h4><p class="eg">Consider:</p><ul><li>Final score or results</li><li>Winning or losing messages</li><li>How the player restarts the game</li></ul></div>
+    <div class="sketch" role="img" aria-label="Space to sketch the end screen"></div>
+  </div>
+
+  <h3 class="page-break">Part 3 &middot; Game Mechanics</h3>
+  <p>Game mechanics are the rules and interactions that decide how a game works. List at least five important mechanics in your game, what causes each one to happen, and what should happen as a result.</p>
+  <p class="eg">Example: Collect a coin. Trigger: the player touches a coin. Result: the coin disappears and the score increases.</p>
+  <table class="fill-table fit-labels" data-key="plan-mech" data-cols="Game mechanic|Trigger or condition|Expected result" data-rows="1|2|3|4|5" data-lines="2"></table>
+  <div class="q"><p><span class="num">10.</span>Which of these mechanics is most important to making your game playable? It should be the focus of your first prototype.</p>
+    <textarea rows="2" data-lines="2" data-save="plan-10" aria-label="10. Most important mechanic"></textarea></div>
+
+  <h3>Part 4 &middot; Variables and Game Data</h3>
+  <p>What information will your program need to remember throughout the game? In CMU Graphics, game data is stored as properties of <code>app</code> and given its starting value in <code>onAppStart</code>. List at least five variables, including at least one <code>int</code>, one <code>str</code>, and one <code>bool</code>. You may find you need more as you build.</p>
+  <p class="eg">Example: <code>app.score</code>, type <code>int</code>, starts at <code>0</code>, tracks the player&#39;s points.</p>
+  <table class="fill-table fit-labels" data-key="plan-var" data-cols="Variable|Data type|Initial value|Purpose" data-rows="1|2|3|4|5" data-lines="1"></table>
+
+  <h3 class="page-break">Part 5 &middot; Collections and Lists</h3>
+  <p>Games often contain collections of similar objects. Instead of writing separate code for every object, developers use lists to organize, access, and change whole collections. Plan at least three meaningful lists for your game. Not every list needs to change during gameplay: some hold information that stays constant, while others grow, shrink, or change as the game goes on.</p>
+  <table class="fill-table" data-key="plan-list" data-cols="List 1|List 2|List 3" data-rows="Proposed name|What will the list contain?|When will items be added?|When will items be removed, replaced, or changed?|How will the program process the items? (for example, with a loop)" data-lines="2"></table>
+  <div class="q"><p><span class="num">11.</span>Which list methods (such as <code>append</code>, <code>remove</code>, <code>pop</code>, <code>insert</code>, or <code>index</code>) do you expect to use, and why?</p>
+    <textarea rows="3" data-lines="3" data-save="plan-11" aria-label="11. List methods you expect to use"></textarea></div>
+
+  <h3 class="page-break">Part 6 &middot; Decisions and Conditionals</h3>
+  <p>Your program will make decisions based on user input, game conditions, and interactions between objects. List at least ten decisions it will need to make. You do not need to write the Python code yet.</p>
+  <p class="eg">Example: Has a projectile hit an enemy? If true, remove the projectile and the enemy, and increase the score.</p>
+  <table class="fill-table fit-labels" data-key="plan-dec" data-cols="Decision or condition|What happens when it is true?" data-rows="1|2|3|4|5|6|7|8|9|10" data-lines="2"></table>
+  <div class="q"><p><span class="num">12.</span>Describe two decisions that need to check more than one condition with <code>and</code>, <code>or</code>, or <code>not</code>.</p>
+    <textarea rows="3" data-lines="3" data-save="plan-12" aria-label="12. Decisions that use logical operators"></textarea></div>
+
+  <h3 class="page-break">Part 7 &middot; Event-Driven Programming</h3>
+  <p>Decide how your program will respond to user input and to the passing of time. Describe what each event handler will do in your game. Every game needs <code>onAppStart</code> and <code>redrawAll</code>; leave a row blank if your game does not use that handler.</p>
+  <table class="fill-table" data-key="plan-evt" data-cols="Responsibilities in your game" data-rows="onAppStart(app)|redrawAll(app)|onStep(app)|onKeyPress(app, key)|onKeyRelease(app, key)|onKeyHold(app, keys)|onMousePress(app, mouseX, mouseY)|onMouseRelease(app, mouseX, mouseY)|onMouseMove(app, mouseX, mouseY)|onMouseDrag(app, mouseX, mouseY)" data-lines="1"></table>
+  <div class="q"><p><span class="num">13.</span>What tasks will need to happen over and over while the game is being played?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-13" aria-label="13. Repeated tasks"></textarea></div>
+  <div class="q"><p><span class="num">14.</span>What tasks will happen only in response to player input?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-14" aria-label="14. Tasks that respond to input"></textarea></div>
+
+  <h3 class="page-break">Part 8 &middot; Top-Down Design</h3>
+  <p>Rather than writing your whole game at once, break it into smaller, manageable tasks. Start with the major responsibilities of your program, such as preparing the game, moving the player, updating game objects, detecting interactions, tracking progress, and managing game states. Then divide each responsibility into smaller functions. Draw your top-down design diagram below.</p>
+  <div class="sketch tall" role="img" aria-label="Space to draw your top-down design diagram"></div>
+  <p style="margin-top:10px;">List at least three functions you expect to write. Each function should have one clear job; an event handler can call several helper functions to do a larger task.</p>
+  <table class="fill-table fit-labels" data-key="plan-fn" data-cols="Function name|Responsibility|Parameters (information needed)|Return value, if any" data-rows="1|2|3|4" data-lines="2"></table>
+
+  <h3 class="page-break">Part 9 &middot; Game States</h3>
+  <p>Your program must behave differently on the title screen, during play, and on the end screen. Complete the table for each state.</p>
+  <table class="fill-table fit-labels" data-key="plan-state" data-cols="What is displayed?|What can the player do?" data-rows="Title|Playing|Game Over" data-lines="2"></table>
+  <div class="ws-split">
+  <div class="ws-col">
+  <div class="q"><p><span class="num">15.</span>How will your program remember which state it is in? (Hint: which <code>app</code> property will you use?)</p>
+    <textarea rows="2" data-lines="2" data-save="plan-15" aria-label="15. How the program remembers its state"></textarea></div>
+  </div>
+  <div class="ws-col">
+  <div class="q"><p><span class="num">16.</span>What causes the program to move from one state to another?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-16" aria-label="16. What causes state changes"></textarea></div>
+  </div>
+  </div>
+  <div class="q"><p><span class="num">17.</span>Which variables, lists, and game objects must be reset when the player starts a new game?</p>
+    <textarea rows="2" data-lines="2" data-save="plan-17" aria-label="17. What must be reset"></textarea></div>
+
+  <h3>Part 10 &middot; Development Priorities</h3>
+  <p>Professional developers rank features so they can deliver a working product even when time runs short. <b>Must Have</b> features are required for the game to be playable. <b>Should Have</b> features complete your original vision. <b>Could Have</b> features are extras you will try only after everything else works.</p>
+  <table class="fill-table fit-labels" data-key="plan-prio" data-cols="Must have|Should have|Could have" data-rows="1|2|3" data-lines="1"></table>
+  <div class="q"><p><span class="num">18.</span>Describe your Minimum Playable Game: the simplest version of your game that someone could successfully play. This is your first major development goal.</p>
+    <textarea rows="3" data-lines="3" data-save="plan-18" aria-label="18. Minimum playable game"></textarea></div>
+
+  <h3 class="page-break">Part 11 &middot; Anticipated Challenges</h3>
+  <div class="q"><p><span class="num">19.</span>Which part of your game do you expect to be the most difficult to program?</p>
+    <textarea rows="3" data-lines="3" data-save="plan-19" aria-label="19. Most difficult part"></textarea></div>
+  <div class="q"><p><span class="num">20.</span>Which programming concepts or techniques might you need to review?</p>
+    <textarea rows="3" data-lines="3" data-save="plan-20" aria-label="20. Concepts to review"></textarea></div>
+  <div class="q"><p><span class="num">21.</span>How could you simplify your game if development turns out to be harder than expected?</p>
+    <textarea rows="3" data-lines="3" data-save="plan-21" aria-label="21. How you could simplify"></textarea></div>
+
+  <h3>Part 12 &middot; Project Approval</h3>
+  <p>Review your proposal before you bring it for approval. Check each statement that is true of your plan.</p>
+  <ul class="checklist">
+    <li><label><input type="checkbox" data-check="plan-ok-1">My game has a clear objective.</label></li>
+    <li><label><input type="checkbox" data-check="plan-ok-2">My game provides meaningful player interaction.</label></li>
+    <li><label><input type="checkbox" data-check="plan-ok-3">My game is complex enough to demonstrate the required programming concepts.</label></li>
+    <li><label><input type="checkbox" data-check="plan-ok-4">My game has three meaningful uses for lists.</label></li>
+    <li><label><input type="checkbox" data-check="plan-ok-5">I have identified appropriate uses for loops and conditionals.</label></li>
+    <li><label><input type="checkbox" data-check="plan-ok-6">I have broken my program into smaller tasks and functions.</label></li>
+    <li><label><input type="checkbox" data-check="plan-ok-7">I have identified a realistic first prototype.</label></li>
+    <li><label><input type="checkbox" data-check="plan-ok-8">My project can reasonably be finished in the time available.</label></li>
+  </ul>
+  <div class="teacher">
+    <h4>For the teacher</h4>
+    <label class="tlabel" for="plan-feedback">Teacher feedback</label>
+    <textarea id="plan-feedback" rows="3" data-lines="3" data-save="plan-feedback"></textarea>
+    <label class="tlabel" for="plan-revisions">Required revisions</label>
+    <textarea id="plan-revisions" rows="3" data-lines="3" data-save="plan-revisions"></textarea>
+    <div class="status" role="radiogroup" aria-label="Project status">
+      <b>Project status:</b>
+      <label><input type="radio" name="plan-status" value="approved">Approved</label>
+      <label><input type="radio" name="plan-status" value="revise">Revise and resubmit</label>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PART 3 · RUBRIC
+     ═══════════════════════════════════════════════════════════ -->
+<div class="ws-blank" aria-hidden="true"></div>
+
+<section class="ws" data-ws="rubric" data-print="Rubric" data-print-pages="1" aria-labelledby="rubric-title">
+  <h2 id="rubric-title">The Retro Arcade: Programming Rubric</h2>
+  <div class="name-row"><label for="rubric-name">Developer</label><input type="text" id="rubric-name" data-save="name" autocomplete="off"></div>
+  <p class="intro">Before you turn in your game, mark the description in each row that best matches your program. Your teacher scores the last column.</p>
+  <table class="rubric">
+    <colgroup><col class="cat"><col class="l3"><col class="l2"><col class="l1"><col class="l0"><col class="score"></colgroup>
+    <thead><tr>
+      <th scope="col">Category</th>
+      <th scope="col"><span>3</span>Strong Evidence</th>
+      <th scope="col"><span>2</span>Approaching Evidence</th>
+      <th scope="col"><span>1</span>Limited Evidence</th>
+      <th scope="col"><span>0</span>No Evidence</th>
+      <th scope="col">Score</th>
+    </tr></thead>
+    <tbody>
+      <tr data-row="cond"><th scope="row">Conditionals</th>
+        <td><label><input type="radio" name="rubric-cond" value="3">At least 10 meaningful <code>if</code>, <code>elif</code>, or <code>else</code> decisions use values stored in variables. Logical operators (<code>and</code>, <code>or</code>, <code>not</code>) correctly combine conditions where a decision depends on more than one. The decisions change what the game does or shows, with at least three different outcomes.</label></td>
+        <td><label><input type="radio" name="rubric-cond" value="2">Fewer than 10 meaningful decisions, or a logical operator is missing or used incorrectly (for example, <code>if key == &#39;a&#39; or &#39;d&#39;:</code>). The decisions still change the game, with at least two different outcomes.</label></td>
+        <td><label><input type="radio" name="rubric-cond" value="1">A few conditionals are present, but they do not use stored values to decide, or their results do not change the game.</label></td>
+        <td><label><input type="radio" name="rubric-cond" value="0">The program has no conditionals.</label></td>
+        <td class="score"><input type="text" data-save="rubric-cond-score" aria-label="Teacher score, Conditionals" autocomplete="off"></td></tr>
+
+      <tr data-row="var"><th scope="row">Variables</th>
+        <td><label><input type="radio" name="rubric-var" value="3">At least 5 meaningful variables (usually <code>app</code> properties such as <code>app.score</code>) are set in <code>onAppStart</code> and read or updated as the game runs. Together they include an <code>int</code>, a <code>str</code>, and a <code>bool</code>.</label></td>
+        <td><label><input type="radio" name="rubric-var" value="2">Fewer than 5 meaningful variables run the game, or one of the three types (<code>int</code>, <code>str</code>, <code>bool</code>) is missing.</label></td>
+        <td><label><input type="radio" name="rubric-var" value="1">Variables are created, but most are never used to run the game, or only one data type appears.</label></td>
+        <td><label><input type="radio" name="rubric-var" value="0">The game stores no data in variables; values are typed directly into the code.</label></td>
+        <td class="score"><input type="text" data-save="rubric-var-score" aria-label="Teacher score, Variables" autocomplete="off"></td></tr>
+
+      <tr data-row="fn"><th scope="row">Functions</th>
+        <td><label><input type="radio" name="rubric-fn" value="3">At least 3 functions defined with <code>def</code>, separate from the event handlers (<code>onStep</code>, <code>redrawAll</code>, and the others), work correctly and are called by the program.</label></td>
+        <td><label><input type="radio" name="rubric-fn" value="2">At least 3 functions are defined, but one is never called, has an error, or does not finish its job.</label></td>
+        <td><label><input type="radio" name="rubric-fn" value="1">Only 1 or 2 defined functions work and are called.</label></td>
+        <td><label><input type="radio" name="rubric-fn" value="0">No functions are defined; all of the code is written inside the event handlers.</label></td>
+        <td class="score"><input type="text" data-save="rubric-fn-score" aria-label="Teacher score, Functions" autocomplete="off"></td></tr>
+
+      <tr data-row="help"><th scope="row">Helper Functions</th>
+        <td><label><input type="radio" name="rubric-help" value="3">Each helper has one clear job and a good name, takes the information it needs as parameters, and <code>return</code>s a result when the caller needs one. The helpers make the event handlers shorter and remove repeated code.</label></td>
+        <td><label><input type="radio" name="rubric-help" value="2">Helpers exist but are only partly useful: weak names, more than one job, leftover repeated code, or awkward parameters (one is never used, or a value is printed instead of returned).</label></td>
+        <td><label><input type="radio" name="rubric-help" value="1">Helpers are missing where code repeats, are never called, give wrong results, or make the code harder to read.</label></td>
+        <td><label><input type="radio" name="rubric-help" value="0">No helper functions are present.</label></td>
+        <td class="score"><input type="text" data-save="rubric-help-score" aria-label="Teacher score, Helper Functions" autocomplete="off"></td></tr>
+
+      <tr data-row="loop"><th scope="row">Loops</th>
+        <td><label><input type="radio" name="rubric-loop" value="3"><code>for</code> and <code>while</code> loops are used correctly for the right tasks, such as processing every item in a list or repeating with <code>range()</code>. Bounds, updates, and exit conditions are clear, and items are removed from a list safely during a loop (by looping over a copy or looping backward).</label></td>
+        <td><label><input type="radio" name="rubric-loop" value="2">A loop is present and mostly works, but its bounds, its updates, or the choice of <code>for</code> or <code>while</code> is awkward or slightly off.</label></td>
+        <td><label><input type="radio" name="rubric-loop" value="1">Loops are missing where they are needed, or a loop skips items, runs one time too many or too few, or never ends (for example, removing items from the list it is looping over).</label></td>
+        <td><label><input type="radio" name="rubric-loop" value="0">No loops are present, or no loop works correctly.</label></td>
+        <td class="score"><input type="text" data-save="rubric-loop-score" aria-label="Teacher score, Loops" autocomplete="off"></td></tr>
+
+      <tr data-row="list"><th scope="row">Lists</th>
+        <td><label><input type="radio" name="rubric-list" value="3">At least 3 meaningful lists are created and used in gameplay. Several list methods (such as <code>append</code>, <code>remove</code>, <code>pop</code>, <code>insert</code>, or <code>index</code>) manage the data while the game runs.</label></td>
+        <td><label><input type="radio" name="rubric-list" value="2">3 lists are created and used correctly, but only one list method is used.</label></td>
+        <td><label><input type="radio" name="rubric-list" value="1">Fewer than 3 lists are used, and few or no list methods.</label></td>
+        <td><label><input type="radio" name="rubric-list" value="0">The program does not use lists or list methods.</label></td>
+        <td class="score"><input type="text" data-save="rubric-list-score" aria-label="Teacher score, Lists" autocomplete="off"></td></tr>
+
+      <tr data-row="name"><th scope="row">Naming Conventions</th>
+        <td><label><input type="radio" name="rubric-name" value="3">All variables, <code>app</code> properties, lists, and functions have descriptive camelCase names that say what they hold or do (<code>enemySpeed</code>, <code>moveBullets</code>).</label></td>
+        <td><label><input type="radio" name="rubric-name" value="2">Most names are descriptive and follow camelCase.</label></td>
+        <td><label><input type="radio" name="rubric-name" value="1">Some names are descriptive, but others are unclear (<code>temp2</code>, <code>stuff</code>, <code>l</code>).</label></td>
+        <td><label><input type="radio" name="rubric-name" value="0">Names give no clue about their purpose.</label></td>
+        <td class="score"><input type="text" data-save="rubric-name-score" aria-label="Teacher score, Naming Conventions" autocomplete="off"></td></tr>
+
+      <tr data-row="doc"><th scope="row">Comments</th>
+        <td><label><input type="radio" name="rubric-doc" value="3"><code>#</code> comments or docstrings correctly explain the purpose of every function and event handler, and of any complex section of code.</label></td>
+        <td><label><input type="radio" name="rubric-doc" value="2">Comments explain the purpose of most functions and event handlers.</label></td>
+        <td><label><input type="radio" name="rubric-doc" value="1">Comments explain the purpose of only some functions and event handlers.</label></td>
+        <td><label><input type="radio" name="rubric-doc" value="0">No comments are present.</label></td>
+        <td class="score"><input type="text" data-save="rubric-doc-score" aria-label="Teacher score, Comments" autocomplete="off"></td></tr>
+    </tbody>
+  </table>
+  <div class="total-row">
+    <div class="ans"><label for="rubric-self-total">My total</label><input type="text" id="rubric-self-total" data-save="rubric-self-total" autocomplete="off"><span>/ 24</span></div>
+    <div class="ans"><label for="rubric-total">Teacher total</label><input type="text" id="rubric-total" data-save="rubric-total" autocomplete="off"><span>/ 24</span></div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../shared/worksheet/worksheet.js"></script>
+<script>
+  /* Page-only: save the approval checklist. The library saves text fields and
+     radio buttons; a checkbox here saves "1" under its data-check key. */
+  document.addEventListener('worksheet:ready', function () {
+    document.querySelectorAll('input[type="checkbox"][data-check]').forEach(function (box) {
+      box.checked = Worksheet.get(box.dataset.check) === '1';
+      box.addEventListener('change', function () {
+        Worksheet.set(box.dataset.check, box.checked ? '1' : '');
+      });
+    });
+  });
+</script>
+</body>
+</html>

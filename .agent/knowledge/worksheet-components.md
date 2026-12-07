@@ -52,7 +52,7 @@ needs a different layout, that is a new option in the library.
 | `--ws-print-scale` | Print size, default 1.5 (about the 17px screen size). Text, writing lines, and boxes scale together. Set 1 on a page that must stay compact (about 8.5pt body text), such as the CSP review packet, and check `data-print-pages` after changing it |
 
 Keep every text color at 7:1 contrast on its background: `--ws-text` and `--ws-muted` on white, `--ws-band-text` on `--ws-band`, `--ws-accent` on `--ws-soft` (the top bar link), and white on `--ws-accent` (the Print button). Check a new theme with `python3 .agent/tools/contrast_check.py <page>`. Existing themes:
-`Decks/CSP/worksheet-theme.css` and `Decks/AR1/worksheet-theme.css`.
+`Decks/CSP/worksheet-theme.css`, `Decks/AR1/worksheet-theme.css`, and `Decks/HPy/worksheet-theme.css` (which also loads Manrope and Fira Code).
 
 ## Saving and storage
 
