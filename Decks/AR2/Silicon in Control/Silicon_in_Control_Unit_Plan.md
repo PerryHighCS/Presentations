@@ -2,7 +2,7 @@
 
 ## How Semiconductors Changed the Way Machines Think
 
-**Automation and Robotics 2 · grades 10 to 12 · 10 core class periods plus up to 5 flex periods · 45 minutes per class**
+**Automation and Robotics 2 · grades 10 to 12 · 10 core lessons plus up to 5 flex periods · 45-minute class periods**
 
 **Essential question:** How and why did semiconductor technology transform electrical switching into the digital control systems used in modern automation?
 
@@ -12,7 +12,7 @@ The unit is hands on. Students build and measure real diode, transistor, and log
 
 **Unit at a glance**
 
-| Day | Investigation | Focus |
+| Lesson | Investigation | Focus |
 | ----- | ----- | ----- |
 | 1 | 1. The Evolution of Control | Relays, vacuum tubes, and the mystery component |
 | 2 | 2. What Makes a Semiconductor? | Doping, electrons and holes, and the PN junction |
@@ -26,13 +26,13 @@ The unit is hands on. Students build and measure real diode, transistor, and log
 | 10 | 8. Logic to Programmable Control | The 555 timer, hardwired logic, and ladder logic |
 | Flex 1 to 5 | Labs and assessment | Extra lab time, the interface troubleshooting challenge, and the final assessment |
 
-The flex periods are expected, not optional extras. The diode, transistor, and logic gate labs (Days 3 to 7) are the most likely to run long, and the final assessment needs its own period. Spend flex time there first.
+Each lesson's timeline below is written for one 45-minute period, but most lab lessons, especially the breadboard builds, take longer. The flex periods are expected, not optional extras. The diode, transistor, and logic gate labs (Lessons 3 to 7) are the most likely to run long, and the final assessment needs its own period. Spend flex time there first.
 
 ## Standards alignment
 
 The primary reference is the [Arizona Department of Education Automation and Robotics Technical Standards, revised 2025](https://www.azed.gov/sites/default/files/2025/07/AutomationandRoboticsTS.pdf), the same document the AC Motors unit uses. This unit addresses Standard 5.0, Implement and Test Control Circuits Using Diodes and Semiconductor Components, together with 4.10 on integrated circuits.
 
-| Standard | Focus | Primary days |
+| Standard | Focus | Primary lessons |
 | ----- | ----- | ----- |
 | 4.10 | The role of integrated circuits in control systems, sensors, and smart devices | 7, 8, 10 |
 | 5.1 | What a diode is and what it does in a control circuit | 1, 3, 4 |
@@ -43,11 +43,11 @@ The primary reference is the [Arizona Department of Education Automation and Rob
 | 5.7 | Build basic transistor and diode circuits using an oscilloscope and DMM | 3, 4, 5, 6 |
 | 5.10 | Identify and troubleshoot component-level defects using diagnostic tools | 4, 6, 7, Flex |
 
-**Not addressed in this unit:** 5.5 (decibel gain and loss of amplifiers, and power gain), 5.8 (impedance matching), and 5.9 (cascade amplifiers and voltage gain). The unit treats the transistor mainly as a switch, and Day 6 introduces amplification only as the active region. These three criteria need an amplifier-focused lesson, either as a flex extension that builds on Day 6 or in another unit.
+**Not addressed in this unit:** 5.5 (decibel gain and loss of amplifiers, and power gain), 5.8 (impedance matching), and 5.9 (cascade amplifiers and voltage gain). The unit treats the transistor mainly as a switch, and Lesson 6 introduces amplification only as the active region. These three criteria need an amplifier-focused lesson, either as a flex extension that builds in Lesson 6 or in another unit.
 
-**Supporting standards:** 3.9 (theoretical, simulated, and real results, compared in every lab that has a matching simulation); 4.2 (transistors and diodes as components); 4.9 (oscillators, through the 555 timer on Day 10); 4.11 (analog and digital circuits, through the active region versus switching on Day 6 and logic on Day 7); 6.8 (troubleshooting components with signal probes, meters, and the oscilloscope); 8.1 and 8.2 (relating a schematic to PLC inputs and outputs, including sourcing and sinking sensors, and interpreting ladder logic, on Day 10); 14.6 (common sensors, through an inductive proximity sensor demonstration and modeling PNP and NPN sensor outputs on Day 10); 15.3 (silicon and germanium as manufacturing materials, on Days 2 and 8); 15.9 (material handling in the microchip industry, on Day 8); and 16.2 (a process flowchart, on Day 8). These are connections, not a claim that the full breadth of each supporting standard is taught here.
+**Supporting standards:** 3.9 (theoretical, simulated, and real results, compared in every lab that has a matching simulation); 4.2 (transistors and diodes as components); 4.9 (oscillators, through the 555 timer in Lesson 10); 4.11 (analog and digital circuits, through the active region versus switching in Lesson 6 and logic in Lesson 7); 6.8 (troubleshooting components with signal probes, meters, and the oscilloscope); 8.1 and 8.2 (relating a schematic to PLC inputs and outputs, including sourcing and sinking sensors, and interpreting ladder logic, in Lesson 10); 14.6 (common sensors, through an inductive proximity sensor demonstration and modeling PNP and NPN sensor outputs in Lesson 10); 15.3 (silicon and germanium as manufacturing materials, in Lessons 2 and 8); 15.9 (material handling in the microchip industry, in Lesson 8); and 16.2 (a process flowchart, in Lesson 8). These are connections, not a claim that the full breadth of each supporting standard is taught here.
 
-Each match is a planning claim, not proof that a student has mastered the standard. The evidence section of each day below names what a student produces for each standard.
+Each match is a planning claim, not proof that a student has mastered the standard. The evidence section of each lesson below names what a student produces for each standard.
 
 ## Learning outcomes
 
@@ -62,30 +62,30 @@ By the end of the unit, students will be able to:
 
 ## Instructional approach
 
-Each day starts from a problem or a surprising observation, and students predict before they test. Direct instruction is short and comes after students have something to explain. Labs are staged with checkpoints, so a student verifies one part of a circuit before adding the next; a checkpoint is a quick DMM reading or an LED that should be on.
+Each lesson starts from a problem or a surprising observation, and students predict before they test. Direct instruction is short and comes after students have something to explain. Labs are staged with checkpoints, so a student verifies one part of a circuit before adding the next; a checkpoint is a quick DMM reading or an LED that should be on.
 
 Every lab has a matching SyncDeck simulation. The simulation is for seeing what the bench cannot show (charge carriers, the depletion region, current at every point) and is a fallback for a group whose circuit fails. It does not replace the bench build.
 
-**Troubleshooting runs through the unit.** Days 4, 6, and 7 each end with a hidden-fault challenge, and a larger one on the interface circuit fills a flex period. They follow the troubleshooting activity design used in other units: each fault has several plausible causes, tests return readings rather than answers, each test costs time against a budget, unsafe choices sit beside safe ones, and students must rule out causes and defend their diagnosis with their own readings.
+**Troubleshooting runs through the unit.** Lessons 4, 6, and 7 each end with a hidden-fault challenge, and a larger one on the interface circuit fills a flex period. They follow the troubleshooting activity design used in other units: each fault has several plausible causes, tests return readings rather than answers, each test costs time against a budget, unsafe choices sit beside safe ones, and students must rule out causes and defend their diagnosis with their own readings.
 
-**Engineering notebook.** Every day produces notebook evidence: a prediction, a circuit diagram, a measurement table, and an explanation. The notebook is the main formative assessment and the source for the final assessment.
+**Engineering notebook.** Every lesson produces notebook evidence: a prediction, a circuit diagram, a measurement table, and an explanation. The notebook is the main formative assessment and the source for the final assessment.
 
-**Supports and extensions.** Early labs give students the full circuit diagram, a measurement table with labeled columns, and a vocabulary card. Later labs remove these supports one at a time: Day 6 gives the diagram but not the table, and Day 7 gives only the truth table to match. Extension challenges are listed in each day for students who finish early.
+**Supports and extensions.** Early labs give students the full circuit diagram, a measurement table with labeled columns, and a vocabulary card. Later labs remove these supports one at a time: Lesson 6 gives the diagram but not the table, and Lesson 7 gives only the truth table to match. Extension challenges are listed in each lesson for students who finish early.
 
 ## Lab supplies
 
-This list gathers the materials from every day of the unit. The class has 10 to 20 students working in pairs, so plan for 5 to 10 pair kits, plus spares for parts that get lost or damaged.
+This list gathers the materials from every lesson of the unit. The class has 10 to 20 students working in pairs, so plan for 5 to 10 pair kits, plus spares for parts that get lost or damaged.
 
 ### Pair kit
 
 Each pair keeps one kit for the whole unit.
 
-| Item | Per pair | Used on days |
+| Item | Per pair | Used in lessons |
 | ----- | ----- | ----- |
 | Breadboard and jumper wires | 1 | 1, 3 to 7, 9, 10 |
-| 5 V DC supply (an adjustable bench supply also covers Day 3) | 1 | 1, 3, 5 to 7, 9, 10 |
-| DMM with a diode-test mode | 1, or 2 on Day 6 if available | All lab days |
-| 1N4001 diodes (one is the Day 1 mystery part, and one is the Day 9 flyback diode) | 4 | 1 to 4, 9 |
+| 5 V DC supply (an adjustable bench supply also covers Lesson 3) | 1 | 1, 3, 5 to 7, 9, 10 |
+| DMM with a diode-test mode | 1, or 2 in Lesson 6 if available | All lab lessons |
+| 1N4001 diodes (one is the Lesson 1 mystery part, and one is the Lesson 9 flyback diode) | 4 | 1 to 4, 9 |
 | Red LEDs | 4 | 1, 3, 5 to 7, 10 |
 | 2N3904 NPN transistors | 4 | 5 to 7, 9, 10 |
 | 2N3906 PNP transistors | 2 | 5, 10 |
@@ -98,13 +98,13 @@ Each pair keeps one kit for the whole unit.
 | Push buttons | 2 | 10 |
 | Optocoupler (4N35 or PC817) | 1 | 9 |
 | Logic-level MOSFET | 1 | 9 |
-| 390 Ω resistor for the optocoupler LED, and any other values the final Day 9 driver schematic calls for | 1 | 9 |
+| 390 Ω resistor for the optocoupler LED, and any other values the final Lesson 9 driver schematic calls for | 1 | 9 |
 
-For Day 1, hide the part number on each mystery diode with a dot of marker or a small piece of tape. Leave the band visible, because students use it to describe the orientation.
+For Lesson 1, hide the part number on each mystery diode with a dot of marker or a small piece of tape. Leave the band visible, because students use it to describe the orientation.
 
 ### Class and station equipment
 
-| Item | Quantity | Used on days |
+| Item | Quantity | Used in lessons |
 | ----- | ----- | ----- |
 | Festo AC/DC trainer: 24 V DC source, toggle switch, DC relay, and indicator light | 1 for a demonstration | 1 |
 | LogiKIT board with gate modules | 1 per pair, plus 2 or 3 spare boards for planted faults | 7, 9, 10 |
@@ -120,17 +120,17 @@ For Day 1, hide the part number on each mystery diode with a dot of marker or a 
 
 ### Printed materials
 
-A TO-92 pinout card for each pair (Days 5 to 10), a 2N3904 datasheet page (Day 6), the Day 8 team investigation template, and the engineering notebook pages for each lab.
+A TO-92 pinout card for each pair (Lessons 5 to 10), a 2N3904 datasheet page (Lesson 6), the Lesson 8 team investigation template, and the engineering notebook pages for each lab.
 
 ### Instructor troubleshooting kit
 
-Planted faults for the Day 4, Day 6, and Day 7 challenges: 100 Ω and 100 kΩ resistors to swap in for 1 kΩ, a deliberately damaged (open) diode, a 2N3906 to place where a 2N3904 belongs, and, for the Day 7 transistor NAND, a shorted 2N3904, a missing pull-up, and a loose ground jumper.
+Planted faults for the Lesson 4, Lesson 6, and Lesson 7 challenges: 100 Ω and 100 kΩ resistors to swap in for 1 kΩ, a deliberately damaged (open) diode, a 2N3906 to place where a 2N3904 belongs, and, for the Lesson 7 transistor NAND, a shorted 2N3904, a missing pull-up, and a loose ground jumper.
 
-## Day 1: The Evolution of Control
+## Lesson 1: The Evolution of Control
 
 **Investigation 1 · Standards 5.1, 5.3**
 
-**Day question:** How could we switch a machine on and off with no moving parts?
+**Lesson question:** How could we switch a machine on and off with no moving parts?
 
 ### Objectives
 
@@ -148,7 +148,7 @@ Students will be able to:
 
 **18 to 38 minutes: The mystery component.** Each pair gets a breadboard, a 5 V supply, a 1 kΩ resistor, an LED as an indicator, and an unlabeled diode. Students build the circuit, observe the LED, then reverse the mystery component and observe again. They measure the voltage across the component in both directions with a DMM. Do not name the part yet.
 
-**38 to 45 minutes: Explain.** Students write an evidence-based claim: what does the component do, and what might be happening inside it? Collect their ideas in a Resonance short answer. These ideas become the starting point for Day 2.
+**38 to 45 minutes: Explain.** Students write an evidence-based claim: what does the component do, and what might be happening inside it? Collect their ideas in a Resonance short answer. These ideas become the starting point for Lesson 2.
 
 ### Evidence
 
@@ -163,7 +163,7 @@ The Festo AC/DC trainer (24 V DC source, toggle switch, DC relay, indicator ligh
 `Decks/AR2/Silicon in Control/Day1_Evolution_of_Control.html`, 16 slides:
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. Revisiting the relay: the trainer's DC relay circuit as a simulator on 24 V DC, with an operation counter
 4. The cost of 10,000 relays: speed, wear, power, and arcing, and the 1947 moth in the Harvard Mark II
 5. Resonance check: how long a relay lasts at 50 switches per second, and one other problem at scale
@@ -177,13 +177,13 @@ The Festo AC/DC trainer (24 V DC source, toggle switch, DC relay, indicator ligh
 13. What to record: the notebook table for both orientations
 14. Mystery Component Bench simulator, for absent students or a second look
 15. Resonance claim and exit ticket
-16. Wrap up and a preview of Day 2
+16. Wrap up and a preview of Lesson 2
 
-## Day 2: What Makes a Semiconductor?
+## Lesson 2: What Makes a Semiconductor?
 
 **Investigation 2 · Standards 5.2, 5.4**
 
-**Day question:** Why does the mystery component let current through in one direction only?
+**Lesson question:** Why does the mystery component let current through in one direction only?
 
 ### Objectives
 
@@ -197,7 +197,7 @@ Students will be able to:
 
 ### Lesson sequence
 
-**0 to 5 minutes: Hook.** Show the class's Day 1 claims. Ask which ones could explain a one-way valve for current.
+**0 to 5 minutes: Hook.** Show the class's Lesson 1 claims. Ask which ones could explain a one-way valve for current.
 
 **5 to 15 minutes: Silicon and doping.** Introduce the silicon crystal: each atom shares four electrons with its neighbors, so pure silicon has very few free carriers. Add a phosphorus atom, which has a fifth electron with nowhere to bond, so N-type silicon has extra free electrons. (The first transistors were made from germanium, which behaves the same way but leaks more current when warm; that is one reason the industry moved to silicon.) Add a boron atom, which is missing one electron, and the gap it leaves is a hole that behaves like a moving positive charge.
 
@@ -220,8 +220,8 @@ Doping Lab simulation; optional physical model (two colors of beads or tokens on
 `Decks/AR2/Silicon in Control/Day2_What_Makes_a_Semiconductor.html`, 15 slides:
 
 1. Title
-2. Today's question and objectives
-3. Hook: the class evidence from Day 1 and a one-way valve for current
+2. Lesson question and objectives
+3. Hook: the class evidence from Lesson 1 and a one-way valve for current
 4. Conductors, insulators, and semiconductors, with a resistivity scale from copper to glass
 5. The silicon crystal: four shared electrons per atom, heat-generated pairs, and germanium
 6. N-type: phosphorus adds a free electron and leaves a fixed P⁺ ion
@@ -232,7 +232,7 @@ Doping Lab simulation; optional physical model (two colors of beads or tokens on
 11. Resonance check: why the reading dropped, and copper compared with silicon
 12. The PN junction: recombination at the boundary, the depletion region, and its field
 13. Model the junction in the notebook
-14. Resonance exit ticket, including a prediction for Day 3
+14. Resonance exit ticket, including a prediction for Lesson 3
 15. Wrap up
 
 ### Simulation specification: Doping Lab
@@ -244,11 +244,11 @@ Doping Lab simulation; optional physical model (two colors of beads or tokens on
 - **Model:** electrons drift toward the positive terminal and holes toward the negative terminal; both count toward current in the same direction. Raising the temperature creates electron-hole pairs at a rate that grows with temperature, which matters most in lightly doped silicon. In join mode, carriers that cross the boundary recombine, leaving a band with fixed charged ions and no free carriers.
 - **Key misconception to target:** a hole is not a positive particle traveling through the wire. It is a missing electron in a bond, and it "moves" when a neighboring electron fills it.
 
-## Day 3: Diodes and Biasing
+## Lesson 3: Diodes and Biasing
 
 **Investigation 3 · Standards 5.1, 5.2, 5.4, 5.7**
 
-**Day question:** What has to happen at the junction before current can flow?
+**Lesson question:** What has to happen at the junction before current can flow?
 
 ### Objectives
 
@@ -261,7 +261,7 @@ Students will be able to:
 
 ### Lesson sequence
 
-**0 to 8 minutes: Name the mystery component.** Reveal that the Day 1 component is a diode. Connect the Day 2 junction model to the symbol: the arrow points the way conventional current flows when the diode is forward biased.
+**0 to 8 minutes: Name the mystery component.** Reveal that the Lesson 1 component is a diode. Connect the Lesson 2 junction model to the symbol: the arrow points the way conventional current flows when the diode is forward biased.
 
 **8 to 15 minutes: Bias and the depletion region.** Use the Doping Lab in join mode. Forward bias pushes carriers into the depletion region until it collapses and current flows, once the voltage reaches about 0.7 V for silicon. Reverse bias pulls carriers away and widens the depletion region, so almost no current flows.
 
@@ -286,7 +286,7 @@ Breadboards, 1N4001 diodes, 1 kΩ resistors, adjustable DC supplies, DMMs.
 `Decks/AR2/Silicon in Control/Day3_Diodes_and_Biasing.html`, 13 slides:
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. It is a diode: the case and band, the PN junction inside, and the schematic symbol
 4. Forward and reverse bias, with the depletion region drawn for each
 5. Bias the Junction: the Doping Lab in junction mode with a bias slider and five tasks
@@ -301,11 +301,11 @@ Breadboards, 1N4001 diodes, 1 kΩ resistors, adjustable DC supplies, DMMs.
 
 The Doping Lab and Diode Bench live in `semiconductor-sims.js` in this folder, so later decks in the unit can reuse them.
 
-## Day 4: Rectification, Protection, and Troubleshooting
+## Lesson 4: Rectification, Protection, and Troubleshooting
 
 **Investigation 3 · Standards 5.1, 5.7, 5.10**
 
-**Day question:** How can a one-way valve for current turn AC into DC?
+**Lesson question:** How can a one-way valve for current turn AC into DC?
 
 ### Objectives
 
@@ -322,7 +322,7 @@ Students will be able to:
 
 **6 to 22 minutes: Rectification.** With a low voltage AC source (a 12 VAC transformer or a function generator, never mains), students build a half-wave rectifier with a load resistor and observe the output on an oscilloscope. They measure the peak and compare it with the input peak, which should be about 0.7 V lower. An instructor demonstration or the rectifier simulation adds a bridge rectifier and a filter capacitor. If oscilloscopes are short, run the scope section as a station or a demonstration.
 
-**22 to 28 minutes: Diodes as protection.** Connect back to the relays from Day 1. When current through a relay coil is switched off, the collapsing magnetic field produces a large voltage spike. A diode across the coil gives that current a safe path. This idea returns on Day 9.
+**22 to 28 minutes: Diodes as protection.** Connect back to the relays from Lesson 1. When current through a relay coil is switched off, the collapsing magnetic field produces a large voltage spike. A diode across the coil gives that current a safe path. This idea returns in Lesson 9.
 
 **28 to 43 minutes: Troubleshooting challenge, Diode Bench Diagnosis.** Students use the hidden-fault simulator below. In classrooms with spare boards, set up two or three physical boards with planted faults as well.
 
@@ -351,7 +351,7 @@ Reuse the Work Orders engine from the AR2 AC Motors unit (Day 5), or its simpler
 `Decks/AR2/Silicon in Control/Day4_Rectifiers_and_Protection.html`, 16 slides:
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. Hook: a 12 VAC sine wave meets a one-way valve, and why 12 VAC (RMS) peaks at 17.0 V
 4. Resonance prediction: the output shape of a diode and resistor on AC
 5. The half-wave rectifier: circuit, waveform, and the 0.7 V lost at the peak
@@ -363,15 +363,15 @@ Reuse the Work Orders engine from the AR2 AC Motors unit (Day 5), or its simpler
 11. The flyback diode: a relay coil spike with and without the diode
 12. Resonance check: why the diode, and how it reduces arcing
 13. How Diode Bench Diagnosis works
-14. Diode Bench Diagnosis (the service call simulator on the Day 1 loop)
+14. Diode Bench Diagnosis (the service call simulator on the Lesson 1 loop)
 15. Resonance exit ticket: which causes fit a 5.00 V diode reading, and one fault students diagnosed
 16. Wrap up and a preview of the transistor
 
-## Day 5: The Transistor as an Electronic Switch
+## Lesson 5: The Transistor as an Electronic Switch
 
 **Investigation 4 · Standards 5.4, 5.6, 5.7**
 
-**Day question:** How can a tiny current control a much larger one, with no moving parts?
+**Lesson question:** How can a tiny current control a much larger one, with no moving parts?
 
 ### Objectives
 
@@ -387,15 +387,15 @@ Students will be able to:
 
 **0 to 5 minutes: Hook.** Put a relay and a transistor side by side. Both let a small signal control a larger load. Ask students to predict three differences.
 
-**5 to 15 minutes: Inside the NPN transistor.** Build on the Day 2 model: an NPN transistor is a thin P-type base between two N-type regions. A small base current floods the thin base with electrons, most of which sweep straight through to the collector. Introduce current gain, β = I<sub>C</sub> / I<sub>B</sub>, as "how many times larger the collector current is."
+**5 to 15 minutes: Inside the NPN transistor.** Build on the Lesson 2 model: an NPN transistor is a thin P-type base between two N-type regions. A small base current floods the thin base with electrons, most of which sweep straight through to the collector. Introduce current gain, β = I<sub>C</sub> / I<sub>B</sub>, as "how many times larger the collector current is."
 
 **15 to 32 minutes: Bench lab, the NPN switch.** Students build a 2N3904 switch: a 5 V supply, a 4.7 kΩ base resistor from a switch or jumper, and an LED with a 150 Ω resistor between the supply and the collector, with the emitter to ground. They checkpoint the LED circuit alone first, then add the transistor. They measure base current and collector current with the switch open and closed, and calculate the ratio.
 
-**32 to 40 minutes: The PNP mirror.** The 2N3906 is the PNP twin of the 2N3904: a thin N-type base between two P-type regions, with every current and voltage reversed. Students build it as a high-side switch: the emitter to +5 V, the LED and its 150 Ω resistor from the collector to ground, and the 4.7 kΩ base resistor switched to ground to turn it on. An NPN switch sits between the load and ground and *sinks* current; a PNP switch sits between the supply and the load and *sources* current. This distinction returns on Day 10, where industrial sensors come in both types.
+**32 to 40 minutes: The PNP mirror.** The 2N3906 is the PNP twin of the 2N3904: a thin N-type base between two P-type regions, with every current and voltage reversed. Students build it as a high-side switch: the emitter to +5 V, the LED and its 150 Ω resistor from the collector to ground, and the 4.7 kΩ base resistor switched to ground to turn it on. An NPN switch sits between the load and ground and *sinks* current; a PNP switch sits between the supply and the load and *sources* current. This distinction returns in Lesson 10, where industrial sensors come in both types.
 
 Both parts use the same TO-92 package and the same emitter, base, collector pin order, and only the printing tells them apart. Have students read the part number before placing every transistor.
 
-**40 to 45 minutes: Compare.** Students add the transistor column to their Day 1 comparison chart. Resonance check: the base current is 1 mA and the collector current is 18 mA. Is that the transistor's β? Why or why not? (No. In saturation the load limits the collector current, so the ratio is smaller than β.)
+**40 to 45 minutes: Compare.** Students add the transistor column to their Lesson 1 comparison chart. Resonance check: the base current is 1 mA and the collector current is 18 mA. Is that the transistor's β? Why or why not? (No. In saturation the load limits the collector current, so the ratio is smaller than β.)
 
 ### Evidence
 
@@ -410,7 +410,7 @@ Circuit diagram, base and collector current measurements, the calculated current
 `Decks/AR2/Silicon in Control/Day5_The_Transistor_Switch.html`, 16 slides:
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. Hook: a relay and a transistor switching an LED, side by side
 4. Resonance prediction: three ways the two switches might differ
 5. Inside the NPN transistor: the N-P-N structure, two PN junctions, and the symbol
@@ -426,11 +426,11 @@ Circuit diagram, base and collector current measurements, the calculated current
 15. Resonance exit ticket: is an 18 mA / 1 mA ratio the β, sinking and sourcing, and one advantage over a relay
 16. Wrap up and a preview of amplification
 
-## Day 6: Biasing, Operating Regions, and Amplification
+## Lesson 6: Biasing, Operating Regions, and Amplification
 
 **Investigation 4 · Standards 5.6, 5.7, 5.10**
 
-**Day question:** Why is a transistor sometimes a switch and sometimes an amplifier?
+**Lesson question:** Why is a transistor sometimes a switch and sometimes an amplifier?
 
 ### Objectives
 
@@ -454,7 +454,7 @@ Students will be able to:
 
 **20 to 32 minutes: Bench lab.** Students swap base resistors (4.7 kΩ, 47 kΩ, 470 kΩ) and record I<sub>B</sub>, I<sub>C</sub>, and V<sub>CE</sub> for each, then classify each as cutoff, active, or saturation. At 470 kΩ, I<sub>B</sub> is only about 9 µA, so the LED glows dimly and V<sub>CE</sub> is several volts: the transistor is in the active region and is wasting power as heat.
 
-**32 to 43 minutes: Troubleshooting challenge, the Mystery Driver.** Students use the hidden-fault mode of the driver they just explored (specification below). Day 4 used the service-call format, so this one runs inside the familiar circuit instead: students probe the board, pull parts, strike causes, diagnose, and defend.
+**32 to 43 minutes: Troubleshooting challenge, the Mystery Driver.** Students use the hidden-fault mode of the driver they just explored (specification below). Lesson 4 used the service-call format, so this one runs inside the familiar circuit instead: students probe the board, pull parts, strike causes, diagnose, and defend.
 
 **43 to 45 minutes: Exit.** Why does a transistor switch get hot when its base resistor is too large?
 
@@ -489,7 +489,7 @@ Biasing calculation with work shown, a measurement table with each row classifie
 `Decks/AR2/Silicon in Control/Day6_Operating_Regions_and_Biasing.html`, 18 slides:
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. Hook: the last lesson's 4.7 kΩ readings, and a prediction for 470 kΩ
 4. Resonance prediction: what a 100 times larger base resistor does
 5. What is an amplifier: a small input wave and its larger copy, everyday and industrial examples, β as the transistor's gain, and a preview of clipping
@@ -507,11 +507,11 @@ Biasing calculation with work shown, a measurement table with each row classifie
 17. Resonance exit ticket: the readings for a too-large base resistor, and why the switch gets hot
 18. Wrap up and a preview of logic gates
 
-## Day 7: From Transistors to Logic Gates
+## Lesson 7: From Transistors to Logic Gates
 
 **Investigation 5 · Standards 4.10, 5.4, 5.10**
 
-**Day question:** What is inside a LogiKIT gate module?
+**Lesson question:** What is inside a LogiKIT gate module?
 
 ### Objectives
 
@@ -527,13 +527,13 @@ Students will be able to:
 
 **0 to 7 minutes: LogiKIT review.** Students already completed LogiKIT Labs 1 and 2, so this is a fast warm-up, not a reteach. Run a quick round of Resonance truth table checks: one each for AND, OR, NOT, and NAND, and one that describes the XOR rule (output 1 when exactly one input is 1). Students have not seen LogiKIT Lab 2 in about a year, so no question depends on remembering its circuits. Remind students that each LogiKIT module was a black box.
 
-**7 to 15 minutes: Open the box.** Start from the Day 6 switch. When the input is high, the transistor saturates and the collector voltage falls to about 0.2 V; when the input is low, the transistor is cut off and a pull-up resistor holds the collector at 5 V. The output is the opposite of the input: a NOT gate. Next, two switches between 5 V and the output, with a pull-down resistor, make AND in series and OR in parallel. Moving the same switches to the bottom, under a pull-up, flips the output: series gives NAND and parallel gives NOR. A top-side NPN only lifts the output to about 4.3 V, which is one reason chips build NAND and NOR and add a NOT to get AND and OR. Students should recognize the Lab 1 pattern: AND followed by NOT is NAND.
+**7 to 15 minutes: Open the box.** Start from the Lesson 6 switch. When the input is high, the transistor saturates and the collector voltage falls to about 0.2 V; when the input is low, the transistor is cut off and a pull-up resistor holds the collector at 5 V. The output is the opposite of the input: a NOT gate. Next, two switches between 5 V and the output, with a pull-down resistor, make AND in series and OR in parallel. Moving the same switches to the bottom, under a pull-up, flips the output: series gives NAND and parallel gives NOR. A top-side NPN only lifts the output to about 4.3 V, which is one reason chips build NAND and NOR and add a NOT to get AND and OR. Students should recognize the Lab 1 pattern: AND followed by NOT is NAND.
 
 **15 to 35 minutes: Bench lab.** Every pair builds a transistor NOT gate and checks its truth table against a LogiKIT NOT module, using a LogiKIT switch as the input. Then pairs split: half build the series pair (NAND) and half build the parallel pair (NOR). Each pair checks its circuit against the matching LogiKIT module. Students who finish early add an inverter to make AND or OR.
 
 **35 to 43 minutes: Troubleshooting challenge, the faulty gate.** A transistor NAND built from the build sheet no longer follows the NAND truth table. Students fill the truth table first (free), then probe five test points and run power-off tests against a 10-minute budget, and diagnose the hidden cause and fix. Every cause has a look-alike with the same truth table (an open base resistor or an ungrounded emitter; a shorted Q2 or Q2's base tied to 5 V; a missing pull-up or a burned-out lamp), so the table narrows the search and a voltage settles it. The simulation runs the activity; with spare boards, plant the same faults on breadboards. This replaces the planned LogiKIT Truth Table Detective, which is saved for the LogiKIT presentations update because students no longer remember the Lab 2 circuits.
 
-**43 to 45 minutes: Exit.** A faulty NAND question (the lamp stays lit, and Q1's base reads 5 V: which fault fits?), then: a chip in a phone holds billions of transistors. Using today's circuits, explain what most of those transistors are doing.
+**43 to 45 minutes: Exit.** A faulty NAND question (the lamp stays lit, and Q1's base reads 5 V: which fault fits?), then: a chip in a phone holds billions of transistors. Using this lesson's circuits, explain what most of those transistors are doing.
 
 ### Evidence
 
@@ -560,7 +560,7 @@ Truth tables for the transistor gates and the LogiKIT modules side by side; a sc
 `Decks/AR2/Silicon in Control/Day7_Transistors_to_Logic_Gates.html`, 19 slides:
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. LogiKIT review: a photo of the board and the module colors
 4. Resonance warm-up: AND, OR, NOT, NAND, and the XOR rule (no Lab 2 memory needed)
 5. Open the box: the transistor NOT gate with its pull-up resistor (the fragments close and open the switch and light the output)
@@ -581,11 +581,11 @@ Truth tables for the transistor gates and the LogiKIT modules side by side; a sc
 
 The LogiKIT board photo (`media/logikit-board.jpg`) comes from the Lab 2 presentation. The bench lab joins the LogiKIT ground to the breadboard ground and drives the transistor base from a LogiKIT switch through 10 kΩ, about 0.43 mA; confirm the switch output can supply that (see Open items).
 
-## Day 8: Semiconductor Manufacturing
+## Lesson 8: Semiconductor Manufacturing
 
 **Investigation 6 · Standard 4.10 · Career connection**
 
-**Day question:** How do you build billions of transistors on a chip smaller than a fingernail, and who runs the machines that do it?
+**Lesson question:** How do you build billions of transistors on a chip smaller than a fingernail, and who runs the machines that do it?
 
 ### Objectives
 
@@ -597,7 +597,7 @@ Students will be able to:
 
 ### Lesson sequence
 
-**0 to 8 minutes: Hook and scale.** A wafer or chip sample if available, then a view of how small one transistor in a modern chip is. Connect to Day 2: the n-type and p-type regions students modeled are made by ion implantation, one of the steps they will investigate.
+**0 to 8 minutes: Hook and scale.** A wafer or chip sample if available, then a view of how small one transistor in a modern chip is. Connect to Lesson 2: the n-type and p-type regions students modeled are made by ion implantation, one of the steps they will investigate.
 
 **8 to 16 minutes: The process loop.** A short overview of the front-end loop (deposition, photolithography, etching, ion implantation, polishing, and repeat, layer by layer) and the back-end steps (wafer probe and test, dicing, die attach, wire bonding or flip-chip bonding, molding, and final test). Students place the steps in order with the flowchart slot builder.
 
@@ -615,14 +615,14 @@ Wafer or chip samples, process illustrations, short manufacturing videos, career
 
 ### Time note
 
-This day is tight. If teams need more time, give the investigation the full period and move the gallery share into a flex period.
+This lesson is tight. If teams need more time, give the investigation the full period and move the gallery share into a flex period.
 
 ### Presentation
 
 `Decks/AR2/Silicon in Control/Day8_Semiconductor_Manufacturing.html`, 29 slides (slides 10 to 16 and 18 to 24 are vertical stacks):
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. Hook: a scale ladder from a human hair down to transistor spacing
 4. Resonance prediction: how many transistors fit across a hair, and how a factory could make billions at once
 5. From sand to wafer: crystal growth, slicing, and polishing
@@ -653,11 +653,11 @@ This day is tight. If teams need more time, give the investigation the full peri
 
 Images on slides 5, 7, 8, 14, 15, and 18 come from the fellowship course materials in this folder: the ingot puller and CMP diagrams from ASU's "Introduction to Semiconductor Manufacturing," the dicing saw, probe card, and bond-wire images from Hongbin Yu's "Assembly and Packaging" module, and the ASML EUV scanner image from the "Advanced Packaging" lecture. Each slide credits its source.
 
-## Day 9: Connecting Different Electrical Systems
+## Lesson 9: Connecting Different Electrical Systems
 
 **Investigation 7 · Standards 5.3, 5.7**
 
-**Day question:** How can a 5 V logic signal safely command a 24 V industrial actuator?
+**Lesson question:** How can a 5 V logic signal safely command a 24 V industrial actuator?
 
 ### Objectives
 
@@ -684,7 +684,7 @@ The 2N3904 is rated for 40 V and 200 mA, and its gain falls off well before 200 
 
 Before connecting a LogiKIT output, confirm that it can supply the optocoupler LED current (about 5 to 10 mA); if it cannot, buffer it through a transistor. Compare the finished breadboard with the interface PCB or its schematic, if available.
 
-**34 to 42 minutes: Simulation, Switching Device Comparison.** Students compare a MOSFET, an SCR, and a TRIAC (specification below). The MOSFET follows its gate on DC. The SCR latches on with one gate pulse and stays on until its current falls to zero, so on DC it never turns off, but on AC it turns off at every zero crossing. The TRIAC does the same on both halves of the AC wave. Connect to Day 1: the SCR latches the way a relay seal-in circuit does.
+**34 to 42 minutes: Simulation, Switching Device Comparison.** Students compare a MOSFET, an SCR, and a TRIAC (specification below). The MOSFET follows its gate on DC. The SCR latches on with one gate pulse and stays on until its current falls to zero, so on DC it never turns off, but on AC it turns off at every zero crossing. The TRIAC does the same on both halves of the AC wave. Connect to Lesson 1: the SCR latches the way a relay seal-in circuit does.
 
 **42 to 45 minutes: Exit.** Why does the driver need a flyback diode, and what would happen to the transistor without it?
 
@@ -715,12 +715,12 @@ The flyback diode toggle moved to the Interface Driver below, where it protects 
 `Decks/AR2/Silicon in Control/Day9_Connecting_Electrical_Systems.html`, 19 slides:
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. Hook: a 5 V, 20 mA logic output against a 24 V, 200 mA solenoid valve
 4. Resonance prediction: what happens if you connect them directly, and what else could go wrong
 5. Three problems an interface solves: not enough current, 24 V in the wrong place, and coil kickback
 6. The optocoupler: an infrared LED, light across an isolation gap, and a phototransistor
-7. Each side has its own ground: the contrast with joining grounds on Day 7, and how to measure
+7. Each side has its own ground: the contrast with joining grounds in Lesson 7, and how to measure
 8. The driver, stage by stage, with the schematic following the fragments
 9. Is a 2N3904 enough? Relay coils, solenoid valves and the logic-level MOSFET, and the spike
 10. Interface Driver simulator with four tasks
@@ -734,11 +734,11 @@ The flyback diode toggle moved to the Interface Driver below, where it protects 
 18. Resonance exit ticket: how an optocoupler protects the logic, and why the driver needs a flyback diode
 19. Wrap up and a preview of PLCs
 
-## Day 10: From Electronic Logic to Programmable Control
+## Lesson 10: From Electronic Logic to Programmable Control
 
 **Investigation 8 · Standards 4.10, 5.3**
 
-**Day question:** If transistors can make decisions, why do factories use PLCs?
+**Lesson question:** If transistors can make decisions, why do factories use PLCs?
 
 ### Objectives
 
@@ -755,7 +755,7 @@ Students will be able to:
 
 **8 to 20 minutes: One circuit, two ways.** Introduce the home alarm from LogiKIT Lab 2 as a new problem, since students have not seen Lab 2 in about a year: Alarm = Armed AND (NOT DoorClosed OR NOT WindowClosed). Students rebuild it on the LogiKIT as a reminder, then draw the same logic as a ladder rung: an Armed contact in series with a parallel pair of normally closed DoorClosed and WindowClosed contacts. Connect the "monitor for closed" design to industrial practice: stop buttons and safety circuits are wired normally closed so that a broken wire stops the machine.
 
-**20 to 30 minutes: PNP and NPN sensors.** Demonstrate the two inductive proximity sensors on 24 V, one PNP and one NPN. Bring a steel target toward each one and watch its indicator LED and the voltage on its signal wire: the PNP sensor's signal rises to +24 V when it detects the target, and the NPN sensor's signal falls to 0 V. Show both datasheet wiring diagrams side by side. To make each output visible to the room, connect an LED with a 4.7 kΩ resistor (about 5 mA at 24 V) as a stand-in load: from the signal wire to 0 V on the PNP sensor, and from +24 V to the signal wire on the NPN sensor. Industrial sensors are sold as PNP or NPN, and inside each is the same switch students built on Day 5. A PNP sensor sources: its output transistor connects the signal wire to +24 V when it detects something, like the 2N3906 high-side switch. An NPN sensor sinks: its output transistor connects the signal wire to 0 V, like the 2N3904 low-side switch.
+**20 to 30 minutes: PNP and NPN sensors.** Demonstrate the two inductive proximity sensors on 24 V, one PNP and one NPN. Bring a steel target toward each one and watch its indicator LED and the voltage on its signal wire: the PNP sensor's signal rises to +24 V when it detects the target, and the NPN sensor's signal falls to 0 V. Show both datasheet wiring diagrams side by side. To make each output visible to the room, connect an LED with a 4.7 kΩ resistor (about 5 mA at 24 V) as a stand-in load: from the signal wire to 0 V on the PNP sensor, and from +24 V to the signal wire on the NPN sensor. Industrial sensors are sold as PNP or NPN, and inside each is the same switch students built in Lesson 5. A PNP sensor sources: its output transistor connects the signal wire to +24 V when it detects something, like the 2N3906 high-side switch. An NPN sensor sinks: its output transistor connects the signal wire to 0 V, like the 2N3904 low-side switch.
 
 Students model both at 5 V on a breadboard. A push button stands in for "target detected" and drives a 2N3906 sourcing output or a 2N3904 sinking output. An LED with a 1 kΩ resistor stands in for the PLC input: for the sourcing sensor it connects from the output to ground, and for the sinking sensor it connects from +5 V to the output. Students then swap the "PLC input" to the wrong type and explain why the LED never lights. A mismatched sensor and input is a common commissioning fault in the PLC unit.
 
@@ -776,7 +776,7 @@ A logic schematic and an equivalent ladder rung for the same function, plus a wr
 `Decks/AR2/Silicon in Control/Day10_Logic_to_Programmable_Control.html`, 19 slides:
 
 1. Title
-2. Today's question and objectives
+2. Lesson question and objectives
 3. The 555 you already know: the AR1 flasher photo
 4. Inside the 555 simulator: the blocks (voltage divider, two comparators, flip-flop, output stage, discharge transistor) beside a capacitor gauge and scope, with a toggle between what each block does and what it is made of, and a smaller or larger timing resistor
 5. Resonance check: what happens at 2/3, and the discharge transistor as an NPN low-side switch
@@ -799,11 +799,11 @@ A logic schematic and an equivalent ladder rung for the same function, plus a wr
 
 Use flex periods in this order of priority:
 
-1. **Finish the core labs** on Days 3 to 7.
+1. **Finish the core labs** in Lessons 3 to 7.
 2. **Final assessment** (one period).
-3. **Interface troubleshooting challenge** (one period). Using the Day 9 driver on breadboards or LogiKIT, or the interface PCB, students locate planted faults: wrong signal polarity, a missing ground reference in a non-isolated version of the driver, a base resistor too large for saturation, or a missing flyback diode. Use the same design as the earlier challenges, with a simulation version for students who are absent.
-4. **Manufacturing gallery share** if it did not fit on Day 8.
-5. **Extension challenges:** design a transistor XOR gate; build a 555 astable circuit and drive a 24 V load from it through the Day 9 driver.
+3. **Interface troubleshooting challenge** (one period). Using the Lesson 9 driver on breadboards or LogiKIT, or the interface PCB, students locate planted faults: wrong signal polarity, a missing ground reference in a non-isolated version of the driver, a base resistor too large for saturation, or a missing flyback diode. Use the same design as the earlier challenges, with a simulation version for students who are absent.
+4. **Manufacturing gallery share** if it did not fit in Lesson 8.
+5. **Extension challenges:** design a transistor XOR gate; build a 555 astable circuit and drive a 24 V load from it through the Lesson 9 driver.
 
 ## Final assessment
 
@@ -821,16 +821,16 @@ Students receive a simplified industrial control circuit: a 24 V PNP or NPN sens
 | Source | Use in this unit |
 | ----- | ----- |
 | Curriculum Action Plan (Semiconductor Educator Fellowship) | The basis for this plan: investigations, outcomes, standards, and assessments |
-| LogiKIT Lab Manual, Labs 1 and 2, with their presentations | Already completed by students. Reused as a Day 7 warm-up and as the home alarm example on Day 10. |
-| Fellowship presentation: Introduction to Semiconductor Manufacturing | Day 8 front-end process flow, the transistor cross-section for Day 2, workforce needs |
-| Fellowship presentation: Semiconductor Assembly and Packaging | Day 8 back-end operations (dicing, wafer probe, die attach, wire bonding, molding) |
-| Fellowship presentation: Advanced Packaging and Emerging Trends | Day 8 career connection and the Arizona industry overview |
-| AR2 AC Circuits decks | Relay simulator (Day 1), sine waves (Day 4), contactor coils (Day 9) |
-| AR2 AC Motors Day 5 | The Work Orders troubleshooting engine (Days 4, 6, and flex) |
+| LogiKIT Lab Manual, Labs 1 and 2, with their presentations | Already completed by students. Reused as a Lesson 7 warm-up and as the home alarm example in Lesson 10. |
+| Fellowship presentation: Introduction to Semiconductor Manufacturing | Lesson 8 front-end process flow, the transistor cross-section for Lesson 2, workforce needs |
+| Fellowship presentation: Semiconductor Assembly and Packaging | Lesson 8 back-end operations (dicing, wafer probe, die attach, wire bonding, molding) |
+| Fellowship presentation: Advanced Packaging and Emerging Trends | Lesson 8 career connection and the Arizona industry overview |
+| AR2 AC Circuits decks | Relay simulator (Lesson 1), sine waves (Lesson 4), contactor coils (Lesson 9) |
+| AR2 AC Motors Day 5 | The Work Orders troubleshooting engine (Lessons 4, 6, and flex) |
 
 ## Open items
 
 - **Amplifier standards.** Decide where 5.5, 5.8, and 5.9 will be taught (see Standards alignment).
 - **LogiKIT electrical details.** Confirm how much current a LogiKIT output can supply, and what a gate input reads when left unconnected, before relying on either in a lab or simulation.
-- **Equipment counts.** Confirm the number of oscilloscopes (Day 4), spare LogiKIT boards for planted faults (Day 7), and 24 V relays or solenoids (Day 9).
-- **Relay coil current.** Check that the Day 9 relay coils draw less than about 100 mA, so the 2N3904 can drive them; otherwise use the MOSFET.
+- **Equipment counts.** Confirm the number of oscilloscopes (Lesson 4), spare LogiKIT boards for planted faults (Lesson 7), and 24 V relays or solenoids (Lesson 9).
+- **Relay coil current.** Check that the Lesson 9 relay coils draw less than about 100 mA, so the 2N3904 can drive them; otherwise use the MOSFET.

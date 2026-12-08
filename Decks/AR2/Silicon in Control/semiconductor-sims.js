@@ -8,47 +8,47 @@
                           electrons, holes, dopants, an applied
                           voltage, temperature, and a PN junction.
                           root[data-mode="junction"] locks it to
-                          the junction with a bias slider (Day 3).
+                          the junction with a bias slider (Lesson 3).
    buildDiodeBench(root)  Diode Bench: supply, 1 kOhm resistor,
                           and a silicon diode, with a virtual DMM
                           and a current versus voltage plot.
    buildSwitchBench(root) Transistor Switch Bench: a 2N3904 low-side
                           or 2N3906 high-side LED switch with a DMM
                           and a cross-section of carriers crossing
-                          the base (Day 5). root[data-static="npn"
+                          the base (Lesson 5). root[data-static="npn"
                           |"pnp"] draws only that schematic.
    buildRegionExplorer(root)
                           Transistor Region Explorer: the NPN driver
                           with R_B and beta controls, region badge,
-                          heat, and an I_C vs I_B graph (Day 6).
+                          heat, and an I_C vs I_B graph (Lesson 6).
    buildMysteryDriver(root)
                           Mystery Driver: hidden-fault mode of the
                           same circuit with tests, a time budget,
-                          rule-out, diagnosis, and a record (Day 6).
+                          rule-out, diagnosis, and a record (Lesson 6).
    buildGateBuilder(root) Transistor Gate Builder: NOT, NAND, and NOR
                           from switch-drawn transistors and a pull-up,
-                          with a truth table (Day 7).
+                          with a truth table (Lesson 7).
    buildTruthDetective(root)
                           Truth Table Detective: a LogiKIT board with
-                          a Lab 2 circuit and one hidden fault (Day 7).
+                          a Lab 2 circuit and one hidden fault (Lesson 7).
    buildInterfaceDriver(root)
                           Interface Driver: 5 V input, optocoupler,
                           2N3904, and a 24 V relay coil with a
                           flyback diode; a DMM with test points and
-                          a choice of ground (Day 9).
+                          a choice of ground (Lesson 9).
    buildSwitchCompare(root)
                           Switching Device Comparison: MOSFET, SCR,
                           or TRIAC with a lamp on DC or AC, and a
-                          scrolling scope (Day 9).
+                          scrolling scope (Lesson 9).
    buildTimer555(root)    Inside the 555: an astable 555 as blocks
-                          with a capacitor gauge and a scope (Day 10).
+                          with a capacitor gauge and a scope (Lesson 10).
    buildAlarmLadder(root) The home alarm as logic gates and as a
-                          ladder rung side by side (Day 10).
+                          ladder rung side by side (Lesson 10).
    buildSensorMatch(root) PNP (sourcing) and NPN (sinking) sensors
-                          wired to a PLC input (Day 10).
+                          wired to a PLC input (Lesson 10).
    initSlotBuilder(section, keyPrefix)
                           Drag-or-click card slots with a perfect
-                          overlay (Day 8 process flowchart).
+                          overlay (Lesson 8 process flowchart).
    initTaskPager(el)      One-task-at-a-time pager.
    startSimLoop(Reveal, sims)
                           One requestAnimationFrame loop that ticks
@@ -1425,7 +1425,7 @@
 
 
     /* ─── NPN driver schematic (Region Explorer, Mystery Driver) ──
-       The Day 5 low-side switch: +5 V, a 150 Ohm resistor and a red
+       The Lesson 5 low-side switch: +5 V, a 150 Ohm resistor and a red
        LED to the collector, the emitter to ground, and the base fed
        from an input switch through R_B. Wires are split by loop so
        the base loop and the collector loop light separately.
@@ -2758,7 +2758,7 @@
         return { root: root, cause: function () { return s.cause; } };
     }
 
-    /* ─── Wafer maps (Day 8) ──────────────────────────────────
+    /* ─── Wafer maps (Lesson 8) ──────────────────────────────────
        drawWaferMap(svg, pattern, opts) colors every die on a 300 mm
        wafer as pass or fail. The grid is 17 x 17 dies of 24 px inside a
        wafer of radius 196 (viewBox 0 0 420 420); exposure fields are 3 x 3
@@ -2856,7 +2856,7 @@
         return { root: root, reset: function () {} };
     }
 
-    /* ─── Interface Driver (Day 9) ───────────────────────────
+    /* ─── Interface Driver (Lesson 9) ───────────────────────────
        A 5 V input drives an optocoupler LED through 390 Ohm; the
        phototransistor, on the 24 V side, feeds a 2N3904 base
        through 10 kOhm; the 2N3904 switches a 480 Ohm, 24 V relay
@@ -3040,7 +3040,7 @@
         return { root: root, tick: tick, reset: reset };
     }
 
-    /* ─── Switching Device Comparison (Day 9) ────────────────
+    /* ─── Switching Device Comparison (Lesson 9) ────────────────
        A lamp (a resistor) in series with a MOSFET, an SCR, or a
        TRIAC on 24 V DC or 24 V AC (34 V peak). Time is slowed 60
        times, so one 60 Hz cycle takes one second; the scope shows
@@ -3182,7 +3182,7 @@
     }
 
 
-    /* ─── Inside the 555 (Day 10) ────────────────────────────
+    /* ─── Inside the 555 (Lesson 10) ────────────────────────────
        An astable 555 drawn as blocks: the voltage divider, two
        comparators, the flip-flop, the output stage, and the
        discharge transistor, beside a capacitor gauge. R1 = 10 kOhm,
@@ -3306,7 +3306,7 @@
         return { root: root, tick: tick, reset: reset };
     }
 
-    /* ─── Alarm: Gates and Ladder (Day 10) ───────────────────
+    /* ─── Alarm: Gates and Ladder (Lesson 10) ───────────────────
        Alarm = Armed AND (NOT DoorClosed OR NOT WindowClosed), drawn
        as logic gates and as a ladder rung at the same time: an NO
        Armed contact in series with NC Door and NC Window contacts
@@ -3414,7 +3414,7 @@
         return { root: root, reset: reset };
     }
 
-    /* ─── Sourcing and Sinking Sensors (Day 10) ──────────────
+    /* ─── Sourcing and Sinking Sensors (Lesson 10) ──────────────
        A three-wire 24 V sensor (brown +24 V, blue 0 V, black signal)
        with a PNP output (switches the signal to +24 V: sourcing) or
        an NPN output (switches it to 0 V: sinking), wired to a PLC
@@ -3504,8 +3504,8 @@
                     : '<b>Mismatch.</b> The NPN sensor <b>sinks</b>: it connects the signal to 0 V. This input&#39;s common is also 0 V, so both ends of the input sit at 0 V and no current can flow. The input never sees the target, though the sensor&#39;s own light comes on.';
             } else if (!on) m = 'A matched pair. Bring the <b>target</b> up to the sensor and watch the signal wire and the input.';
             else m = pnp
-                ? '<b>Sourcing:</b> the PNP output connects the signal to <b>+24 V</b>, like the Day 5 2N3906 high-side switch. Current flows out of the sensor, through the input, to 0 V.'
-                : '<b>Sinking:</b> the NPN output connects the signal to <b>0 V</b>, like the Day 5 2N3904 low-side switch. Current flows from +24 V, through the input, into the sensor.';
+                ? '<b>Sourcing:</b> the PNP output connects the signal to <b>+24 V</b>, like the 2N3906 high-side switch from Lesson 5. Current flows out of the sensor, through the input, to 0 V.'
+                : '<b>Sinking:</b> the NPN output connects the signal to <b>0 V</b>, like the 2N3904 low-side switch from Lesson 5. Current flows from +24 V, through the input, into the sensor.';
             fb.innerHTML = m; fb.className = 'sim-feedback ' + cls;
         }
         root.querySelectorAll('[data-type]').forEach(function (b) { b.addEventListener('click', function () { s.type = b.dataset.type; draw(); }); });
