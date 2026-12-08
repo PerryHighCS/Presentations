@@ -25,6 +25,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # Lets the wait step below list this run's artifacts.
+  actions: read
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -110,6 +112,21 @@ jobs:
           # deploy-pages fails when more than one has the name it looks for,
           # so name each attempt's artifact separately.
           name: github-pages-${{ github.run_attempt }}
+      - name: Wait for the artifact to be listed
+        # deploy-pages looks the artifact up by name right away, and GitHub's
+        # artifact list sometimes lags the upload by a few seconds, which fails
+        # the deploy with "No artifacts named ... were found". Poll until it shows.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=$NAME" -q '.total_count' || echo 0)
+            if [ "${n:-0}" -ge 1 ]; then echo "$NAME is listed."; exit 0; fi
+            sleep 2
+          done
+          echo "::error::$NAME was still not listed after 60 seconds."
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
