@@ -32,6 +32,7 @@
   --ws-band: #e8eef6;       /* section and day header bands */
   --ws-band-text: #1d3f66;
   --ws-rule: #9aa5b4;       /* printed writing lines and memory-table rows */
+  --ws-dot: #b9c3cf;        /* dots in a drawing space (.sketch) */
   --ws-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --ws-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -253,6 +254,21 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
 .ws .fill-table.fit-labels tbody th { width: 1%; white-space: nowrap; }
 .ws .fill-table textarea { margin: 0; border: 0; padding: 0 2px; resize: none; }
 
+/* Drawing space: a blank box with a light dot grid for sketches, circuits, and
+   schematics. --h is its height on paper; print divides by the print zoom, so it
+   lands at that size whatever --ws-print-scale is.
+   <div class="sketch" style="--h: 2.5in" aria-hidden="true"></div> */
+.sketch {
+  height: var(--h, 3in);
+  margin: 6px 0;
+  border: 1.5px solid var(--ws-border);
+  border-radius: 6px;
+  background-color: #fff;
+  background-image: radial-gradient(circle, var(--ws-dot) 0.9px, transparent 1.1px);
+  background-size: 0.125in 0.125in;
+  background-position: center;
+}
+
 @media (max-width: 640px) {
   .ws-rating .mark { width: 64px; font-size: 13px; }
   .reflect-grid { grid-template-columns: 1fr; }
@@ -313,6 +329,13 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--ws-accent); 
   .ws-page .q { margin-bottom: 12pt; }
   .ws-page .q p { margin-bottom: 3pt; }
   .ws .ws-page h3 { font-size: 11pt; padding: 2pt 6pt; }
+
+  /* Drawing space: undo the print zoom so the box and its 1/8in dot grid print at true size. */
+  .sketch {
+    height: calc(var(--h, 3in) / var(--ws-print-scale, 1.5));
+    border-width: 1pt;
+    background-size: calc(0.125in / var(--ws-print-scale, 1.5)) calc(0.125in / var(--ws-print-scale, 1.5));
+  }
 
   .ws .ans { margin: 2pt 0; gap: 4pt; }
   .ws .ans label, .ws .tlabel { font-size: 8pt; }
