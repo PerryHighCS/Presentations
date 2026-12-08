@@ -407,7 +407,7 @@ Circuit diagram, base and collector current measurements, the calculated current
 
 ### Presentation
 
-`Decks/AR2/Silicon in Control/Day5_The_Transistor_Switch.html`, 16 slides:
+`Decks/AR2/Silicon in Control/Day5_The_Transistor_Switch.html`, 17 slides:
 
 1. Title
 2. Lesson question and objectives
@@ -417,14 +417,15 @@ Circuit diagram, base and collector current measurements, the calculated current
 6. How a small current controls a large one: electrons flood the thin base, a few leave as base current, and most reach the collector
 7. Current gain: β = I<sub>C</sub> / I<sub>B</sub> and I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>, with a worked example
 8. Resonance check: which terminal carries the most current, and a β calculation
-9. Bench lab: the NPN switch, with the LED checkpoint first and the schematic
-10. Record table for I<sub>B</sub>, I<sub>C</sub>, and the ratio, and why the ratio is far below β
-11. Transistor Switch Bench simulator: NPN or PNP, the base switch, a DMM, and a cross-section of carriers crossing the base
-12. The PNP mirror: sinking and sourcing switches
-13. Bench lab: the PNP switch, the part number warning, and the TO-92 pinout
-14. The transistor column of the comparison chart
-15. Resonance exit ticket: is an 18 mA / 1 mA ratio the β, sinking and sourcing, and one advantage over a relay
-16. Wrap up and a preview of amplification
+9. Find the pins with a meter: the hFE socket (E B C E), trying the flat face both ways and both sets of holes, the reading that marks the right order, and a prompt to draw the pinout
+10. Bench lab: the NPN switch, with the LED checkpoint first and the schematic
+11. Record table for I<sub>B</sub>, I<sub>C</sub>, and the ratio, and why the ratio is far below β
+12. Transistor Switch Bench simulator: NPN or PNP, the base switch, a DMM, and a cross-section of carriers crossing the base
+13. The PNP mirror: sinking and sourcing switches
+14. Bench lab: the PNP switch, the part number warning, and the TO-92 pinout
+15. The transistor column of the comparison chart
+16. Resonance exit ticket: is an 18 mA / 1 mA ratio the β, sinking and sourcing, and one advantage over a relay
+17. Wrap up and a preview of amplification
 
 ## Lesson 6: Biasing, Operating Regions, and Amplification
 
