@@ -47,7 +47,7 @@ needs a different layout, that is a new option in the library.
 |---|---|
 | `--ws-accent` | Links, focus rings, the Print button, radio buttons |
 | `--ws-band`, `--ws-band-text` | Section and day header bands |
-| `--ws-text`, `--ws-muted`, `--ws-bg`, `--ws-soft`, `--ws-border`, `--ws-rule` | Body text, hints, page, panels, borders, writing lines |
+| `--ws-text`, `--ws-muted`, `--ws-bg`, `--ws-soft`, `--ws-border`, `--ws-rule`, `--ws-dot` | Body text, hints, page, panels, borders, writing lines, drawing-space dots |
 | `--ws-font`, `--ws-mono` | Body and code fonts (load any web font you name; `check-fonts` runs on these pages) |
 | `--ws-print-scale` | Print size, default 1.5 (about the 17px screen size). Text, writing lines, and boxes scale together. Set 1 on a page that must stay compact (about 8.5pt body text), such as the CSP review packet, and check `data-print-pages` after changing it |
 
@@ -157,6 +157,16 @@ accent rule, for the equations students will use in the exercises. For several f
 `<div class="formula formula-set">` with one `<div><span class="formula-name">Force</span>F = P &times; A</div>`
 per formula: a full-width bar with each formula in its own cell, its name above it, and a rule
 between cells.
+
+### Drawing space
+
+`<div class="sketch" style="--h: 2.5in" aria-hidden="true"></div>`.
+A blank box with a light 1/8in dot grid, for students to draw a circuit, a schematic, or a sketch.
+`--h` is its height on paper (3in by default); the print rules divide by `--ws-print-scale`, so
+the box and its dots print at true size on any page. The dot color is `--ws-dot`. Not saved:
+students draw on the printout. Inside a table cell, drop the box's own frame with a page rule
+such as `.ws .symbol-table .sketch { margin: 0; border: 0; border-radius: 0; }` (example:
+`Decks/AR1/Fluid Power/6 - Pneumatic_Schematics_Worksheet.html`).
 
 ### Labeled diagram
 
