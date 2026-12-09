@@ -2,7 +2,8 @@
 
 Plan for publishing the breadboard version of the AR2 Silicon in Control unit
 (`Decks/AR2/Silicon in Control-Breadboard/`) as its own public repo that other teachers can use,
-fork, and host, while this repo keeps publishing the same files from one source of truth.
+fork, and host. This repo keeps its own copy of the unit and stays the place where it is
+developed; the teacher repo is updated from it.
 
 Status: plan (2026-12-09). Branch: `silicon-in-control-teacher-edition`. Open decisions are at the
 bottom.
@@ -18,8 +19,8 @@ bottom.
 3. Student screens can follow the teacher's deck, so students run the simulators themselves.
    SyncDeck and ActiveBits give the full experience (Resonance, video sync). A self-hosted Reveal
    multiplex server is the fallback, because ActiveBits is not guaranteed to be stable.
-4. One source of truth: the teacher repo owns the unit, and this repo mounts it back as a
-   submodule, so `/AR2/Silicon in Control-Breadboard/...` URLs and permalinks keep working.
+4. This repo's copy stays where it is, with its current URLs and permalinks. Changes made here
+   reach the teacher repo by a rerunnable export, not a submodule.
 
 ## Decisions made
 
@@ -34,8 +35,11 @@ bottom.
   back.
 - **One public repo, laid out like this one,** so every relative path in the decks keeps working
   unedited (`../../runtime/...`, `../../shared/worksheet/...`, `../theme.css`).
-- **Branch rules** (see memory "Branches for infrastructure only"): the multiplex loader, site-map
-  mount, script changes, and this plan go on this branch. Content edits to the unit itself
+- **No mount back.** An earlier idea was to make the teacher repo the source and mount it back here
+  as a submodule. That is dropped: it added a commit, push, and bump step to every edit, and four
+  check scripts would have needed to learn about mounts. This repo keeps its own copy.
+- **Branch rules** (see memory "Branches for infrastructure only"): the multiplex loader, the
+  export script, and this plan go on this branch. Content edits to the unit itself
   (rewording cross-unit references, README text that lives with the decks) go on `main` before the
   split, or in the teacher repo after it.
 
@@ -94,13 +98,15 @@ Exit: a working loader, or a documented reason to drop multiplex.
 3. **Course-specific details.** Check for school names, standards codes that only apply here, and
    class-size assumptions, and decide what stays.
 4. **Folder name.** In the teacher repo the unit becomes `Decks/AR2/Silicon in Control/` (it is the
-   only version there). This repo keeps publishing it at
-   `/AR2/Silicon in Control-Breadboard/`.
+   only version there). This repo keeps `Decks/AR2/Silicon in Control-Breadboard/`.
+5. **Where content edits go.** The cross-unit rewording changes the unit here too. Where a note
+   only makes sense in this course (a link to another of our units), keep it here and let the
+   export swap or drop it, rather than weakening this copy.
 
 ## Phase 3: Build the teacher repo
 
-1. Create the repo (name and owner to be decided) with history for the unit folder
-   (`git subtree split` or `git filter-repo`).
+1. Create the repo (name and owner to be decided). Start it from the export in Phase 4, so the
+   first commit and every later update come from the same script.
 2. Layout:
 
    ```
@@ -131,31 +137,23 @@ Exit: a working loader, or a documented reason to drop multiplex.
    decks consistent.
 7. Deploy and check every page on the new URL.
 
-## Phase 4: Mount it back here (this branch)
+## Phase 4: Keeping the two copies in step (this branch)
 
-1. Add the teacher repo as a submodule, for example at `vendor/Silicon-in-Control`.
-2. Add a mount to `config/site-map.mjs`:
-
-   ```js
-   {
-     publicPath: '/AR2/Silicon in Control-Breadboard',
-     sourcePath: 'vendor/Silicon-in-Control/Decks/AR2/Silicon in Control',
-     markdownPages: true,
-   },
-   ```
-
-   The decks' `../theme.css` and `../../shared/worksheet/` resolve against this site's own AR2
-   theme and worksheet library, so nothing is duplicated here.
-3. **Teach the checks about mounts.** Several scripts walk `Decks/` directly and would miss a
-   mounted unit: `check-fonts.mjs`, `check-worksheet-sync.mjs`, `generate-permalink.mjs`, and
-   `permalink-utils.mjs`. `check-activity-urls.mjs` and `project-status.mjs` need checking too.
-   Move them to the mount list in `scripts/site-utils.mjs`. Exclude the submodule's own
-   `scripts/`, `config/`, and workflow from publishing.
-4. Delete `Decks/AR2/Silicon in Control-Breadboard/` and move its `config/permalinks.json`
-   entries to the mounted paths.
-5. **Keeping it current.** A pointer bump publishes the teacher repo's changes here. Either bump
-   by hand, or add a workflow in the teacher repo that triggers a bump PR in this one.
-6. Check the dev server, staging, permalink redirects, the index pages, and CI end to end.
+1. **Export script** (for example `.agent/tools/export-teacher-edition.mjs`). It copies the unit
+   folder, the AR2 themes, the worksheet library, and the trimmed tooling into a checkout of the
+   teacher repo, then:
+   - renames `Silicon in Control-Breadboard` to `Silicon in Control` and fixes any paths that
+     name it;
+   - removes `syncdeck-projects` meta tags (the teacher repo does not track projects) and keeps
+     the permalink tags;
+   - applies a small list of course-specific swaps (from Phase 2, item 5);
+   - leaves teacher-repo-only files alone (README, LICENSE, CLAUDE.md, config, workflow).
+2. Run the teacher repo's checks after each export, then review the diff and commit there.
+3. **Direction.** Changes flow one way, from here to the teacher repo. Fixes from other teachers
+   (issues or pull requests on the teacher repo) are made here first and then exported, so the
+   copies do not split.
+4. **When to export:** after a batch of changes to the unit, not on every commit. A line in the
+   unit plan or the README can note the last export date.
 
 ## Risks
 
@@ -167,9 +165,8 @@ Exit: a working loader, or a documented reason to drop multiplex.
   responsibility.
 - **Drift.** The copied worksheet library, themes, and scripts will drift from this repo. Recopy
   them when they change in ways that matter.
-- **Editing through a submodule** adds a commit, push, and bump step to every change.
-- **Mounts.** The scripts that hard-code `Decks/` are the most likely place for things to break
-  quietly in Phase 4.
+- **Two copies.** An edit made directly in the teacher repo is lost on the next export unless it
+  is also made here. The README and the teacher repo's `CLAUDE.md` should say so.
 
 ## Open decisions
 
@@ -179,4 +176,5 @@ Exit: a working loader, or a documented reason to drop multiplex.
    `dist/` (simpler for teachers, must be updated by hand).
 4. Default multiplex server URL, if any.
 5. Whether the README offers ActiveBits at all, or only mentions it.
-6. Whether the teacher repo keeps the `-Breadboard` name, or this repo's URL changes to match.
+6. Whether the teacher repo accepts outside pull requests, or only issues (pull requests would
+   have to be copied back here by hand).
