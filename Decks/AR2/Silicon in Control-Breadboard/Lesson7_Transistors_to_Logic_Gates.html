@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="syncdeck-permalink" content="zfgogd">
+<meta name="syncdeck-projects" content="readability">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7: From Transistors to Logic Gates</title>
+
+<link rel="stylesheet" href="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="theme.css">
+
+<style>
+/* ============================================================
+   DECK-SPECIFIC STYLES: Silicon in Control Lesson 7 · From Transistors to Logic Gates
+   ============================================================ */
+.mcq-2col { display: grid; grid-template-columns: 1fr 1fr; max-width: none; }
+.stage-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.gate-card { display: flex; flex-direction: column; gap: 8px; }
+.gate-card .card-body { margin: 0; }
+.gate-sym { display: block; width: 260px; height: auto; margin: 0 auto; }
+.gate-sym .w { fill: none; stroke: rgba(230,247,234,0.6); stroke-width: 4; stroke-linecap: round; }
+.gate-sym .g { fill: rgba(57,211,83,0.10); stroke: rgba(230,247,234,0.9); stroke-width: 4; stroke-linejoin: round; }
+.gate-sym text { font-family: var(--font-mono); font-size: 24px; font-weight: 700; fill: var(--text-muted); }
+.pu-fig { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto 6px; }
+.pu-fig .w { fill: none; stroke: rgba(230,247,234,0.6); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.pu-fig .sym { fill: none; stroke: rgba(230,247,234,0.9); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.pu-fig .dot { fill: rgba(230,247,234,0.9); }
+.pu-fig .ring { fill: var(--bg); stroke: rgba(230,247,234,0.9); stroke-width: 3; }
+.pu-fig .out { stroke: var(--accent); }
+.pu-fig text { font-family: var(--font-mono); font-size: 26px; font-weight: 700; fill: var(--text); }
+.pu-fig text.o { fill: var(--accent); }
+.chk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.chk-q { display: flex; flex-direction: column; gap: 8px; }
+.chk-q img { display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto; border-radius: 10px; border: 1px solid var(--accent-border); }
+.chk-q p { margin: 0; font-size: var(--body); line-height: 1.3; color: var(--text-muted); }
+.chk-q p strong { color: var(--text); }
+.chk-q .q-num { margin-right: 10px; }
+.chk-q .mcq-opts { gap: 6px; }
+.chk-q .mcq-opts li { padding-top: 6px; padding-bottom: 6px; }
+.exit-row { display: grid; grid-template-columns: 580px 1fr; gap: var(--gap-lg); align-items: center; margin-bottom: var(--gap); }
+.exit-row img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--accent-border); }
+.exit-row .mcq-opts { gap: 6px; }
+.exit-row .mcq-opts li { padding-top: 6px; padding-bottom: 6px; }
+.mcq-4col { display: grid; grid-template-columns: repeat(4, 1fr); max-width: none; }
+.warm-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px 22px; }
+.warm-q { grid-column: span 2; display: flex; flex-direction: column; gap: 8px; }
+.warm-q:nth-child(4) { grid-column: 2 / span 2; }
+.warm-q img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--accent-border); }
+.warm-q p { margin: 0; font-size: var(--body); line-height: 1.3; color: var(--text-muted); }
+.warm-q p strong { color: var(--text); }
+.warm-q .q-num { margin-right: 10px; }
+.tt-mini { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 26px; text-align: center; }
+.tt-mini th { color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--accent-border); padding: 2px 6px; }
+.tt-mini td { color: var(--text); padding: 1px 6px; }
+.tt-mini td:last-child, .tt-mini th:last-child { color: var(--accent); font-weight: 700; }
+.static-gate { background: var(--surface, rgba(57,211,83,0.04)); border: 1px solid var(--accent-border); border-radius: 10px; padding: 8px; }
+.gate-builder .gb-right .seg-btn { min-width: 90px; }
+.resq { font-size: var(--body); }
+.nor-fig { display: block; width: 100%; height: auto; margin: 8px 0; }
+.nor-fig path.w { fill: none; stroke: rgba(230,247,234,0.6); stroke-width: 4; stroke-linejoin: round; }
+.nor-fig use { fill: rgba(57,211,83,0.10); stroke: rgba(230,247,234,0.9); stroke-width: 4; }
+.nor-fig .dot { fill: rgba(230,247,234,0.85); }
+.nor-fig text { font-family: var(--font-mono); font-size: 34px; font-weight: 700; fill: var(--text); }
+</style>
+</head>
+<body>
+
+<div id="storyboard" class="storyboard" aria-hidden="true">
+  <div id="storyboard-track" class="storyboard-track"></div>
+</div>
+
+<div class="reveal">
+<div class="slides">
+
+
+<!-- SLIDE 1 · TITLE -->
+<section>
+  <div class="glow" style="width:640px;height:640px;top:-180px;left:-160px;background:radial-gradient(circle,rgba(255,224,138,0.10),transparent 70%);"></div>
+  <div class="glow" style="width:420px;height:420px;bottom:-90px;right:12%;background:radial-gradient(circle,rgba(57,211,83,0.08),transparent 70%);"></div>
+  <div class="slide-inner slide-center">
+    <span class="slide-tag">AR2 &nbsp;·&nbsp; Silicon in Control &nbsp;·&nbsp; Lesson 7</span>
+    <h1 class="title-h1">From Transistors to <span class="accent">Logic Gates</span></h1>
+    <p class="subtitle">// Logic gates &nbsp;·&nbsp; Inside a gate &nbsp;·&nbsp; The faulty gate</p>
+    <svg viewBox="0 0 560 170" style="width:560px;margin-top:40px;" aria-hidden="true">
+      <defs><radialGradient id="t7glow"><stop offset="0" stop-color="#ffe08a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="26" font-weight="700" fill="rgba(230,247,234,0.75)">
+        <text x="20" y="64">A</text><text x="20" y="124">B</text><text x="512" y="94">Y</text>
+      </g>
+      <path d="M52 55 H140 M52 115 H140 M292 85 H420" fill="none" stroke="rgba(230,247,234,0.6)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M140 25 H210 A60 60 0 0 1 210 145 H140 Z" fill="rgba(57,211,83,0.10)" stroke="#39d353" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="281" cy="85" r="11" fill="none" stroke="#39d353" stroke-width="5"/>
+      <circle cx="448" cy="85" r="52" fill="url(#t7glow)"/>
+      <circle cx="448" cy="85" r="24" fill="#ffe08a" stroke="#fff3c4" stroke-width="3"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- SLIDE 2 · LESSON QUESTION AND OBJECTIVES -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Lesson Question &amp; Objectives</span>
+    <div class="eq-box" style="margin-bottom:var(--gap-lg);">
+      <span class="eq-label">This lesson&#39;s question</span>
+      How can transistor switches make <span class="accent">decisions</span>?
+    </div>
+    <div class="split split-50 split-top" style="flex:0 0 auto;">
+      <div>
+        <h3>After this lesson you can <span class="accent">&hellip;</span></h3>
+        <ul class="bullets">
+          <li>Read the <strong>truth tables</strong> of six basic logic gates.</li>
+          <li>Build a transistor <strong>NOT gate</strong> and explain why it inverts.</li>
+          <li>Explain how transistors in <strong>series</strong> and in <strong>parallel</strong> make AND, OR, NAND, and NOR.</li>
+          <li>Name an unknown gate from its truth table in a <strong>swap check</strong>.</li>
+          <li>Find a hidden fault in a transistor gate from its <strong>truth table</strong> and voltage readings.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>This lesson&#39;s <span class="accent">path</span></h3>
+        <div class="agenda-grid">
+          <a class="agenda-item" href="#/3"><span class="agenda-num">01</span><span class="agenda-text">Logic gates and <strong>truth tables</strong></span></a>
+          <a class="agenda-item" href="#/7"><span class="agenda-num">02</span><span class="agenda-text">Inside a <strong>gate</strong></span></a>
+          <a class="agenda-item" href="#/16"><span class="agenda-num">03</span><span class="agenda-text">Bench lab and <strong>swap check</strong></span></a>
+          <a class="agenda-item" href="#/20"><span class="agenda-num">04</span><span class="agenda-text">Troubleshooting: <strong>the faulty gate</strong></span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 3 · WHAT IS A LOGIC GATE -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Logic Gates</span>
+    <h2>What Is a Logic <span class="accent">Gate?</span></h2>
+    <div class="split" style="flex:0 0 auto;grid-template-columns:1.2fr 1fr;align-items:center;gap:var(--gap-lg);">
+      <div>
+        <p class="slide-intro">A <span class="key">logic gate</span> is a circuit that makes a simple decision. Each input and the output is either on or off: <strong>1</strong> means about 5 V, and <strong>0</strong> means about 0 V.</p>
+        <p class="slide-intro fragment fade-up">The gate follows a fixed rule. A <span class="key">truth table</span> lists every combination of inputs and the output the rule gives for each one. Two inputs make <strong>four rows</strong>.</p>
+        <p class="slide-intro fragment fade-up">In this lesson you build gates from the <strong>transistor switches</strong> of Lessons 5 and 6, then use the truth table to check them.</p>
+      </div>
+      <div class="card is-key fragment fade-up">
+        <span class="card-name">Example: a porch light</span>
+        <p class="card-body">The light turns on only when it is <strong>dark</strong> and someone is <strong>near</strong>.</p>
+        <table class="tt-mini" style="margin-top:8px;"><thead><tr><th>Dark</th><th>Near</th><th>Light</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 4 · AND, OR, AND NOT -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Logic Gates</span>
+    <h2>AND, OR, and <span class="accent">NOT</span></h2>
+    <p class="slide-intro">Each gate has a symbol and a truth table. These three are the building blocks of every other gate.</p>
+    <div class="row-3">
+      <div class="card gate-card"><span class="card-name">AND</span>
+        <svg class="gate-sym" viewBox="0 0 260 120" role="img" aria-label="AND gate symbol: inputs A and B enter a D-shaped body, output Y."><path class="w" d="M30 40 H70 M30 80 H70"/><text x="0" y="48">A</text><text x="0" y="88">B</text><path class="g" d="M70 20 H115 A40 40 0 0 1 115 100 H70 Z"/><path class="w" d="M155 60 H236"/><text x="240" y="68">Y</text></svg>
+        <table class="tt-mini"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></tbody></table>
+        <p class="card-body">Y is 1 only when <strong>both</strong> inputs are 1.</p>
+      </div>
+      <div class="card gate-card fragment fade-up"><span class="card-name">OR</span>
+        <svg class="gate-sym" viewBox="0 0 260 120" role="img" aria-label="OR gate symbol: inputs A and B enter a curved, pointed body, output Y."><path class="w" d="M30 40 H70 M30 80 H70"/><text x="0" y="48">A</text><text x="0" y="88">B</text><path class="g" d="M62 20 Q88 60 62 100 Q130 100 165 60 Q130 20 62 20 Z"/><path class="w" d="M165 60 H236"/><text x="240" y="68">Y</text></svg>
+        <table class="tt-mini"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></tbody></table>
+        <p class="card-body">Y is 1 when <strong>either</strong> input is 1, or both.</p>
+      </div>
+      <div class="card gate-card fragment fade-up"><span class="card-name">NOT</span>
+        <svg class="gate-sym" viewBox="0 0 260 120" role="img" aria-label="NOT gate symbol: input A enters a triangle with a small circle at its tip, output Y."><path class="w" d="M30 60 H76"/><text x="0" y="68">A</text><path class="g" d="M76 22 L76 98 L146 60 Z"/><circle class="g" cx="154" cy="60" r="8"/><path class="w" d="M162 60 H236"/><text x="240" y="68">Y</text></svg>
+        <table class="tt-mini"><thead><tr><th>A</th><th>Y</th></tr></thead><tbody><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr></tbody></table>
+        <p class="card-body">Y is always the <strong>opposite</strong> of A.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 5 · NAND, NOR, AND XOR -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Logic Gates</span>
+    <h2>NAND, NOR, and <span class="accent">XOR</span></h2>
+    <p class="slide-intro">A small circle on a symbol means the output is <span class="key">flipped</span>. NAND is AND followed by NOT, and NOR is OR followed by NOT.</p>
+    <div class="row-3">
+      <div class="card gate-card"><span class="card-name">NAND</span>
+        <svg class="gate-sym" viewBox="0 0 260 120" role="img" aria-label="NAND gate symbol: the AND body with a small circle on the output, output Y."><path class="w" d="M30 40 H70 M30 80 H70"/><text x="0" y="48">A</text><text x="0" y="88">B</text><path class="g" d="M70 20 H115 A40 40 0 0 1 115 100 H70 Z"/><circle class="g" cx="163" cy="60" r="8"/><path class="w" d="M171 60 H236"/><text x="240" y="68">Y</text></svg>
+        <table class="tt-mini"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></tbody></table>
+        <p class="card-body">Y is 0 only when <strong>both</strong> inputs are 1.</p>
+      </div>
+      <div class="card gate-card fragment fade-up"><span class="card-name">NOR</span>
+        <svg class="gate-sym" viewBox="0 0 260 120" role="img" aria-label="NOR gate symbol: the OR body with a small circle on the output, output Y."><path class="w" d="M30 40 H70 M30 80 H70"/><text x="0" y="48">A</text><text x="0" y="88">B</text><path class="g" d="M62 20 Q88 60 62 100 Q130 100 165 60 Q130 20 62 20 Z"/><circle class="g" cx="173" cy="60" r="8"/><path class="w" d="M181 60 H236"/><text x="240" y="68">Y</text></svg>
+        <table class="tt-mini"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></tbody></table>
+        <p class="card-body">Y is 1 only when <strong>both</strong> inputs are 0.</p>
+      </div>
+      <div class="card gate-card fragment fade-up"><span class="card-name">XOR</span>
+        <svg class="gate-sym" viewBox="0 0 260 120" role="img" aria-label="XOR gate symbol: the OR body with an extra curved line behind its inputs, output Y."><path class="w" d="M30 40 H70 M30 80 H70"/><text x="0" y="48">A</text><text x="0" y="88">B</text><path class="g" d="M72 20 Q98 60 72 100 Q140 100 175 60 Q140 20 72 20 Z"/><path class="w" d="M58 20 Q84 60 58 100" style="stroke:rgba(230,247,234,0.9)"/><path class="w" d="M175 60 H236"/><text x="240" y="68">Y</text></svg>
+        <table class="tt-mini"><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></tbody></table>
+        <p class="card-body">Y is 1 when <strong>exactly one</strong> input is 1.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 6 · TRUTH TABLE WARM-UP (RESONANCE) -->
+<section
+  data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:5:0"
+  data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"![An AND gate with input A = 1, input B = 0, and output Y = ?](media/gate-q1-and-thumb.png)\n\nAn AND gate has inputs A = 1 and B = 0. What is its output?","order":0,"responseTimeLimitMs":30000,"options":[{"id":"q1a","text":"1","isCorrect":false},{"id":"q1b","text":"0","isCorrect":true}]},{"id":"q2","type":"multiple-choice","text":"![An OR gate with inputs A = ? and B = ?, and output Y = 0](media/gate-q2-or-thumb.png)\n\nAn OR gate&#39;s output is 0. What must its inputs be?","order":1,"responseTimeLimitMs":30000,"options":[{"id":"q2a","text":"Both inputs are 1","isCorrect":false},{"id":"q2b","text":"One input is 1 and the other is 0","isCorrect":false},{"id":"q2c","text":"Both inputs are 0","isCorrect":true}]},{"id":"q3","type":"multiple-choice","text":"![A NOT gate with input A = 1 and output Y = ?](media/gate-q3-not-thumb.png)\n\nA NOT gate&#39;s input is 1. What is its output?","order":2,"responseTimeLimitMs":30000,"options":[{"id":"q3a","text":"0","isCorrect":true},{"id":"q3b","text":"1","isCorrect":false}]},{"id":"q4","type":"multiple-choice","text":"![A NAND gate with inputs A = ? and B = ?, and output Y = 0](media/gate-q4-nand-thumb.png)\n\nFor which inputs is a NAND gate&#39;s output 0?","order":3,"responseTimeLimitMs":40000,"options":[{"id":"q4a","text":"Only when both inputs are 0","isCorrect":false},{"id":"q4b","text":"When either input is 1","isCorrect":false},{"id":"q4c","text":"Never; a NAND output is always 1","isCorrect":false},{"id":"q4d","text":"Only when both inputs are 1","isCorrect":true}]},{"id":"q5","type":"multiple-choice","text":"![A mystery gate with inputs A and B and output Y, and its truth table: A = 0, B = 0 gives Y = 0; A = 0, B = 1 gives Y = 1; A = 1, B = 0 gives Y = 1; A = 1, B = 1 gives Y = 0](media/gate-q5-mystery-thumb.png)\n\nA two-input gate&#39;s output is 1 when exactly one of its inputs is 1, and 0 when both inputs are the same. Which gate is it?","order":4,"responseTimeLimitMs":40000,"options":[{"id":"q5a","text":"OR","isCorrect":false},{"id":"q5b","text":"XOR","isCorrect":true},{"id":"q5c","text":"NAND","isCorrect":false},{"id":"q5d","text":"AND","isCorrect":false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Check · Truth Tables</span>
+    <h2 style="margin-bottom:16px;">Quick <span class="accent">Truth Table</span> Check</h2>
+    <div class="warm-grid">
+      <div class="warm-q"><img src="media/gate-q1-and-thumb.png" alt="An AND gate with input A = 1, input B = 0, and output Y = ?"><p><span class="q-num">1</span>An <strong>AND</strong> gate has A&nbsp;=&nbsp;1 and B&nbsp;=&nbsp;0. What is its output?</p></div>
+      <div class="warm-q"><img src="media/gate-q2-or-thumb.png" alt="An OR gate with inputs A = ? and B = ?, and output Y = 0"><p><span class="q-num">2</span>An <strong>OR</strong> gate&#39;s output is 0. What must its inputs be?</p></div>
+      <div class="warm-q"><img src="media/gate-q3-not-thumb.png" alt="A NOT gate with input A = 1 and output Y = ?"><p><span class="q-num">3</span>A <strong>NOT</strong> gate&#39;s input is 1. What is its output?</p></div>
+      <div class="warm-q"><img src="media/gate-q4-nand-thumb.png" alt="A NAND gate with inputs A = ? and B = ?, and output Y = 0"><p><span class="q-num">4</span>For which inputs is a <strong>NAND</strong> gate&#39;s output 0?</p></div>
+      <div class="warm-q"><img src="media/gate-q5-mystery-thumb.png" alt="A mystery gate with inputs A and B and output Y, and its truth table: A = 0, B = 0 gives Y = 0; A = 0, B = 1 gives Y = 1; A = 1, B = 0 gives Y = 1; A = 1, B = 1 gives Y = 0"><p><span class="q-num">5</span>Which gate is 1 when <strong>exactly one</strong> input is 1?</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 7 · PULL-UP AND PULL-DOWN RESISTORS -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Setting a Default</span>
+    <h2>Pull-Up and Pull-Down <span class="accent">Resistors</span></h2>
+    <p class="slide-intro">A gate&#39;s output must always be a clear 1 or 0. A switch alone cannot do that, because an open switch connects the output to nothing.</p>
+    <div class="row-3">
+      <div class="card is-warn"><span class="card-name">Floating</span>
+        <svg class="pu-fig" viewBox="0 0 330 280" role="img" aria-label="A floating output: the output node connects only to a switch that goes to ground. With the switch open, the output connects to nothing."><circle class="dot" cx="150" cy="70" r="6"/><path class="w out" d="M150 70 H262"/><text class="o" x="268" y="79">Out</text><path class="w" d="M150 70 V140 M150 200 V230"/><circle class="ring" cx="150" cy="140" r="6"/><circle class="ring" cx="150" cy="200" r="6"/><path class="sym" d="M150 194 L178 148"/><text x="186" y="180" style="font-size:26px;fill:var(--text-muted)">switch</text><path class="sym" d="M126 230 H174 M136 240 H164 M146 250 H154"/></svg>
+        <p class="card-body">With the switch open, the output <strong>floats</strong>. It can read as 0 or 1.</p></div>
+      <div class="card is-key fragment fade-up"><span class="card-name">Pull-up</span>
+        <svg class="pu-fig" viewBox="0 0 330 280" role="img" aria-label="A pull-up: a resistor from +5 V to the output node, and a switch from the output node to ground."><circle class="ring" cx="150" cy="20" r="7"/><text x="136" y="29" text-anchor="end">+5 V</text><path class="w" d="M150 27 V40 M150 110 V140 M150 200 V230"/><path class="sym" d="M150 40 L164 52 L136 63 L164 75 L136 87 L164 98 L150 110"/><circle class="dot" cx="150" cy="120" r="6"/><path class="w out" d="M150 120 H262"/><text class="o" x="268" y="129">Out</text><circle class="ring" cx="150" cy="140" r="6"/><circle class="ring" cx="150" cy="200" r="6"/><path class="sym" d="M150 194 L178 148"/><text x="186" y="180" style="font-size:26px;fill:var(--text-muted)">switch</text><path class="sym" d="M126 230 H174 M136 240 H164 M146 250 H154"/></svg>
+        <p class="card-body">Open: the resistor pulls the output <strong>up to 5 V</strong>, a 1. Closed: the switch connects it to ground, a 0.</p></div>
+      <div class="card is-key fragment fade-up"><span class="card-name">Pull-down</span>
+        <svg class="pu-fig" viewBox="0 0 330 280" role="img" aria-label="A pull-down: a switch from +5 V to the output node, and a resistor from the output node to ground."><circle class="ring" cx="150" cy="20" r="7"/><text x="136" y="29" text-anchor="end">+5 V</text><path class="w" d="M150 27 V40 M150 100 V160 M150 230 V240"/><circle class="ring" cx="150" cy="40" r="6"/><circle class="ring" cx="150" cy="100" r="6"/><path class="sym" d="M150 94 L178 48"/><text x="186" y="80" style="font-size:26px;fill:var(--text-muted)">switch</text><circle class="dot" cx="150" cy="130" r="6"/><path class="w out" d="M150 130 H262"/><text class="o" x="268" y="139">Out</text><path class="sym" d="M150 160 L164 172 L136 183 L164 195 L136 207 L164 218 L150 230"/><path class="sym" d="M126 240 H174 M136 250 H164 M146 260 H154"/></svg>
+        <p class="card-body">Open: the resistor pulls the output <strong>down to 0 V</strong>, a 0. Closed: the switch connects it to 5 V, a 1.</p></div>
+    </div>
+    <p class="slide-intro fragment fade-up" style="margin-top:var(--gap);">The resistor sets the output&#39;s <span class="key">default</span>. A closed switch wins because it has far less resistance, and the resistor limits the current so the supply is not shorted. In a gate, the switch is a <strong>transistor</strong>.</p>
+  </div>
+</section>
+
+
+<!-- SLIDE 8 · INSIDE THE NOT GATE -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Inside a Gate</span>
+    <h2>Inside the <span class="accent">NOT Gate</span></h2>
+    <div class="split" style="flex:0 0 auto;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gap-lg);">
+      <div>
+        <p class="slide-intro">Take the transistor switch from the last two lessons and read the <strong>collector</strong> as the output. A <span class="key">pull-up resistor</span> connects it to 5 V.</p>
+        <p class="slide-intro fragment fade-up" data-gate-a="1"><strong>A = 1:</strong> the transistor <span class="res">saturates</span> and pulls the output down to about 0.2 V. <strong>Y = 0.</strong></p>
+        <p class="slide-intro fragment fade-up" data-gate-a="0"><strong>A = 0:</strong> the transistor is in <span class="warn">cutoff</span>, and the pull-up holds the output at 5 V. <strong>Y = 1.</strong></p>
+        <p class="slide-intro fragment fade-up">The output is always the opposite of the input. One transistor and two resistors make a <span class="key">NOT gate</span>.</p>
+      </div>
+      <figure class="fig static-gate">
+        <div class="gate-builder" data-static="NOT" data-highlight><svg data-role="circuit" viewBox="0 0 620 500" role="img" aria-label="Transistor NOT gate: a 1 kilohm pull-up from 5 volts to the output node Y, and transistor Q1, drawn as a switch and circled, from the output node to ground. Input A drives Q1&#39;s base through 10 kilohms."></svg></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 9 · SERIES MAKES AND -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Two Switches in Series</span>
+    <h2>Series Makes <span class="accent">AND</span></h2>
+    <div class="split" style="flex:0 0 auto;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gap-lg);">
+      <div>
+        <p class="slide-intro">Now use two transistor switches on the <strong>top</strong> side, between +5 V and the output. A <span class="key">pull-down resistor</span> holds the output at 0 V until a closed path connects it to 5 V.</p>
+        <p class="slide-intro fragment fade-up" data-gate-a="1" data-gate-b="0"><strong>A = 1, B = 0:</strong> Q1 closes, but Q2 is still open. There is no path to 5 V, so <strong>Y = 0.</strong></p>
+        <p class="slide-intro fragment fade-up" data-gate-a="1" data-gate-b="1"><strong>A = 1, B = 1:</strong> both switches close in <span class="key">series</span> and complete the path. <strong>Y = 1</strong> only in this row: an <span class="key">AND gate</span>.</p>
+      </div>
+      <figure class="fig static-gate">
+        <div class="gate-builder" data-static="AND"><svg data-role="circuit" viewBox="0 0 620 500" role="img" aria-label="Transistor AND gate: two transistor switches, Q1 driven by A and Q2 driven by B, stacked in series between 5 volts and the output node Y, with a 1 kilohm pull-down from the output to ground."></svg></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 10 · PARALLEL MAKES OR -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Two Switches in Parallel</span>
+    <h2>Parallel Makes <span class="accent">OR</span></h2>
+    <div class="split" style="flex:0 0 auto;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gap-lg);">
+      <div>
+        <p class="slide-intro">Put the two top-side switches side by side, in <span class="key">parallel</span>. Each switch has its own path from 5 V to the output.</p>
+        <p class="slide-intro fragment fade-up" data-gate-a="0" data-gate-b="0"><strong>A = 0, B = 0:</strong> both switches are open, and the pull-down holds the output low. <strong>Y = 0.</strong></p>
+        <p class="slide-intro fragment fade-up" data-gate-a="0" data-gate-b="1"><strong>A = 0, B = 1:</strong> Q2 alone completes a path. <strong>Y = 1.</strong></p>
+        <p class="slide-intro fragment fade-up" data-gate-a="1" data-gate-b="0"><strong>A = 1, B = 0:</strong> Q1 alone completes a path. <strong>Y = 1.</strong></p>
+        <p class="slide-intro fragment fade-up" data-gate-a="1" data-gate-b="1"><strong>A = 1, B = 1:</strong> both paths are closed. <strong>Either</strong> closed switch makes <strong>Y = 1</strong>: an <span class="key">OR gate</span>.</p>
+      </div>
+      <figure class="fig static-gate">
+        <div class="gate-builder" data-static="OR"><svg data-role="circuit" viewBox="0 0 620 500" role="img" aria-label="Transistor OR gate: two transistor switches, Q1 driven by A and Q2 driven by B, side by side in parallel between 5 volts and the output node Y, with a 1 kilohm pull-down from the output to ground."></svg></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 11 · SERIES ON THE BOTTOM MAKES NAND -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Switches on the Bottom</span>
+    <h2>Series on the Bottom Makes <span class="accent">NAND</span></h2>
+    <div class="split" style="flex:0 0 auto;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gap-lg);">
+      <div>
+        <p class="slide-intro">Move the series switches to the <strong>bottom</strong>, between the output and ground, with a pull-up on top like the NOT gate. A complete path now pulls the output <strong>down</strong>.</p>
+        <p class="slide-intro fragment fade-up" data-gate-a="1" data-gate-b="1"><strong>A = 1, B = 1:</strong> both switches close and connect the output to ground. That row is the only 0, the AND pattern flipped: a <span class="key">NAND gate</span>.</p>
+        <p class="slide-intro fragment fade-up">A transistor on the top side cannot lift the output all the way to 5 V, because its emitter stays about 0.7 V below its base. Bottom switches pull down cleanly, so gate chips often build <strong>NAND</strong> and add a NOT to make <strong>AND</strong>.</p>
+      </div>
+      <figure class="fig static-gate">
+        <div class="gate-builder" data-static="NAND"><svg data-role="circuit" viewBox="0 0 620 500" role="img" aria-label="Transistor NAND gate: two transistor switches, Q1 driven by A and Q2 driven by B, stacked in series between the output node and ground, with a 1 kilohm pull-up to 5 volts."></svg></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 12 · PARALLEL ON THE BOTTOM MAKES NOR -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Switches on the Bottom</span>
+    <h2>Parallel on the Bottom Makes <span class="accent">NOR</span></h2>
+    <div class="split" style="flex:0 0 auto;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gap-lg);">
+      <div>
+        <p class="slide-intro">Move the parallel switches to the bottom too. Now <strong>either</strong> closed switch completes a path through the switches and pulls the output down.</p>
+        <p class="slide-intro fragment fade-up" data-gate-a="1" data-gate-b="0"><strong>A = 1, B = 0:</strong> Q1 alone pulls the output down. Y is 1 only when A and B are both 0: a <span class="key">NOR gate</span>, the OR pattern flipped.</p>
+        <p class="slide-intro fragment fade-up">Series switches behave like AND, and parallel switches behave like OR. Moving the switches to the bottom <strong>flips</strong> the output.</p>
+      </div>
+      <figure class="fig static-gate">
+        <div class="gate-builder" data-static="NOR"><svg data-role="circuit" viewBox="0 0 620 500" role="img" aria-label="Transistor NOR gate: two transistor switches, Q1 driven by A and Q2 driven by B, side by side in parallel between the output node and ground, with a 1 kilohm pull-up to 5 volts."></svg></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 13 · THE GATE THAT FLEW TO THE MOON -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">History · Resistor-Transistor Logic</span>
+    <h2>The Gate That Flew to the <span class="accent">Moon</span></h2>
+    <p class="slide-intro">Gates built from transistors and resistors are called <span class="key">resistor-transistor logic</span> (RTL). The NOR gate you just saw is the one that steered astronauts to the Moon.</p>
+    <div class="card is-key" style="margin-bottom:var(--gap);"><span class="card-name">The Apollo Guidance Computer</span><p class="card-body">The computer that flew Apollo 11 to the Moon in 1969 was built from about <strong>2,800 chips</strong>, and every chip held the same thing: <strong>two NOR gates</strong>. All of its logic, from adding numbers to firing the engine, was NOR gates wired together.</p></div>
+    <div class="row-3">
+      <div class="card fragment fade-up"><span class="card-name">NOT from one NOR</span><svg class="nor-fig" viewBox="0 0 400 170" role="img" aria-label="A NOR gate with both inputs tied to A makes NOT A."><defs><symbol id="d7nora" viewBox="0 0 92 60" overflow="visible"><path d="M0 0 Q28 30 0 60 Q60 60 80 30 Q60 0 0 0 Z"/><circle cx="86" cy="30" r="6"/></symbol></defs><path class="w" d="M50 85 H110 M110 85 V70 H158 M110 85 V100 H158 M242 85 H390"/><use href="#d7nora" x="150" y="55" width="92" height="60"/><text x="14" y="97">A</text><circle class="dot" cx="110" cy="85" r="6"/></svg><p class="card-body">Tie both inputs together.</p></div>
+      <div class="card fragment fade-up"><span class="card-name">OR from two NORs</span><svg class="nor-fig" viewBox="0 0 400 170" role="img" aria-label="A and B into a NOR gate, followed by a second NOR gate with its inputs tied, makes A OR B."><defs><symbol id="d7norb" viewBox="0 0 92 60" overflow="visible"><path d="M0 0 Q28 30 0 60 Q60 60 80 30 Q60 0 0 0 Z"/><circle cx="86" cy="30" r="6"/></symbol></defs><path class="w" d="M40 70 H68 M40 100 H68 M152 85 H190 M190 85 V70 H238 M190 85 V100 H238 M322 85 H390"/><use href="#d7norb" x="60" y="55" width="92" height="60"/><use href="#d7norb" x="230" y="55" width="92" height="60"/><text x="6" y="82">A</text><text x="6" y="112">B</text><circle class="dot" cx="190" cy="85" r="6"/></svg><p class="card-body">Flip a NOR with a second NOR.</p></div>
+      <div class="card fragment fade-up"><span class="card-name">AND from three NORs</span><svg class="nor-fig" viewBox="0 0 400 170" role="img" aria-label="A into a NOR with tied inputs, B into another, and both outputs into a third NOR gate makes A AND B."><defs><symbol id="d7norc" viewBox="0 0 92 60" overflow="visible"><path d="M0 0 Q28 30 0 60 Q60 60 80 30 Q60 0 0 0 Z"/><circle cx="86" cy="30" r="6"/></symbol></defs><path class="w" d="M36 40 H50 M50 40 V25 H78 M50 40 V55 H78 M36 130 H50 M50 130 V115 H78 M50 130 V145 H78 M162 40 H210 V70 H258 M162 130 H210 V100 H258 M342 85 H390"/><use href="#d7norc" x="70" y="10" width="92" height="60"/><use href="#d7norc" x="70" y="100" width="92" height="60"/><use href="#d7norc" x="250" y="55" width="92" height="60"/><text x="4" y="52">A</text><text x="4" y="142">B</text><circle class="dot" cx="50" cy="40" r="6"/><circle class="dot" cx="50" cy="130" r="6"/></svg><p class="card-body">Flip each input, then NOR them.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 14 · TRANSISTOR GATE BUILDER (SIMULATOR) -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;padding-top:44px;">
+    <span class="slide-tag">Investigate · Transistor Gate Builder</span>
+    <h2 style="margin-bottom:12px;">Transistor Gate <span class="accent">Builder</span></h2>
+    <div class="gate-builder">
+      <div class="gb-grid">
+        <div class="sim-panel">
+          <svg data-role="circuit" viewBox="0 0 620 500" role="img" aria-label="Interactive transistor gate: a 1 kilohm pull-up from 5 volts to the output Y, and one or two NPN transistors between the output and ground. A transistor turns on when its input is 1; the path through the transistors that pulls the output low is animated."></svg>
+        </div>
+        <div class="gb-right">
+          <p class="gb-task" data-role="task" aria-live="polite"></p>
+          <div class="ctl-row">
+            <span class="seg">
+              <button class="seg-btn" data-gate="NOT" aria-pressed="true">NOT</button>
+              <button class="seg-btn" data-gate="NAND" aria-pressed="false">NAND</button>
+              <button class="seg-btn" data-gate="NOR" aria-pressed="false">NOR</button>
+            </span>
+            <button class="seg-btn" data-role="cur" aria-pressed="true" style="border:1px solid var(--accent-border);border-radius:8px;">Show current</button>
+          </div>
+          <div class="ctl-row">
+            <span class="gb-y" data-role="y">Y = 1</span>
+          </div>
+          <div class="sim-panel gb-ttp"><table data-role="tt"></table></div>
+          <div class="sim-feedback" data-role="feedback"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 15 · GATES CHECK (RESONANCE) -->
+<section
+  data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:14:0"
+  data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"![A pull-up circuit: a 1 kilohm resistor from +5 V to the output node Out, and an open switch from Out to ground. Out = ?](media/check-q1-pullup-thumb.png)\n\nA switch connects a gate&#39;s output to ground, and a 1 kΩ resistor connects the output to 5 V. What does the output read while the switch is open?","order":0,"responseTimeLimitMs":40000,"options":[{"id":"q1a","text":"0 V","isCorrect":false},{"id":"q1b","text":"5 V","isCorrect":true},{"id":"q1c","text":"It floats","isCorrect":false},{"id":"q1d","text":"2.5 V","isCorrect":false}]},{"id":"q2","type":"multiple-choice","text":"![A transistor gate: a 1 kilohm pull-up from +5 V to the output Y, and NPN transistors driven by inputs A and B, each through a base resistor, connected in series from Y to ground.](media/check-q2-series-thumb.png)\n\nTwo transistors are connected in series between a gate&#39;s output and ground, and a pull-up resistor connects the output to 5 V. When is the output 0?","order":1,"responseTimeLimitMs":45000,"options":[{"id":"q2a","text":"When either input is 1","isCorrect":false},{"id":"q2b","text":"When both inputs are 0","isCorrect":false},{"id":"q2c","text":"Only when both inputs are 1","isCorrect":true},{"id":"q2d","text":"Never","isCorrect":false}]},{"id":"q3","type":"multiple-choice","text":"![A transistor gate: a 1 kilohm pull-up from +5 V to the output Y, and NPN transistors driven by inputs A and B, each through a base resistor, connected side by side in parallel from Y to ground.](media/check-q3-parallel-thumb.png)\n\nTwo transistors are connected side by side (in parallel) between a gate&#39;s output and ground, with a pull-up resistor to 5 V. Which gate is it?","order":2,"responseTimeLimitMs":45000,"options":[{"id":"q3a","text":"NOR","isCorrect":true},{"id":"q3b","text":"AND","isCorrect":false},{"id":"q3c","text":"NAND","isCorrect":false},{"id":"q3d","text":"OR","isCorrect":false}]}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Check · Transistor Gates</span>
+    <h2 style="margin-bottom:14px;">Pull-Ups, Series, and <span class="accent">Parallel</span></h2>
+    <div class="chk-grid">
+      <div class="chk-q"><img src="media/check-q1-pullup-thumb.png" alt="A pull-up circuit: a 1 kilohm resistor from +5 V to the output node Out, and an open switch from Out to ground. Out = ?"><p><span class="q-num">1</span>With the switch <strong>open</strong>, what does Out read?</p><ul class="mcq-opts"><li><span class="opt-key">A</span>0 V</li><li><span class="opt-key">B</span>5 V</li><li><span class="opt-key">C</span>It floats</li><li><span class="opt-key">D</span>2.5 V</li></ul></div>
+      <div class="chk-q"><img src="media/check-q2-series-thumb.png" alt="A transistor gate: a 1 kilohm pull-up from +5 V to the output Y, and NPN transistors driven by inputs A and B, each through a base resistor, connected in series from Y to ground."><p><span class="q-num">2</span>Transistors in <strong>series</strong>. When is Y = 0?</p><ul class="mcq-opts"><li><span class="opt-key">A</span>When either input is 1</li><li><span class="opt-key">B</span>When both inputs are 0</li><li><span class="opt-key">C</span>Only when both inputs are 1</li><li><span class="opt-key">D</span>Never</li></ul></div>
+      <div class="chk-q"><img src="media/check-q3-parallel-thumb.png" alt="A transistor gate: a 1 kilohm pull-up from +5 V to the output Y, and NPN transistors driven by inputs A and B, each through a base resistor, connected side by side in parallel from Y to ground."><p><span class="q-num">3</span>Transistors in <strong>parallel</strong>. Which gate is it?</p><ul class="mcq-opts"><li><span class="opt-key">A</span>NOR</li><li><span class="opt-key">B</span>AND</li><li><span class="opt-key">C</span>NAND</li><li><span class="opt-key">D</span>OR</li></ul></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 16 · BENCH LAB -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Lab · Build a Transistor Gate</span>
+    <h2>Build a Transistor <span class="accent">Gate</span></h2>
+    <div class="split" style="flex:0 0 auto;grid-template-columns:1.3fr 1fr;align-items:start;gap:var(--gap-lg);">
+      <div class="lab-steps">
+        <div class="step-card"><span class="sc-num">1</span><p class="sc-body">Connect your breadboard rails to the <strong>bench supply</strong>: +5 V to one rail and ground to the other.</p></div>
+        <div class="step-card"><span class="sc-num">2</span><p class="sc-body">Build the <strong>NOT gate</strong>: a 1 k&Omega; pull-up to the collector, the emitter to ground, a 10 k&Omega; base resistor, and an output LED with a 2.2 k&Omega; resistor to ground.</p></div>
+        <div class="step-card"><span class="sc-num">3</span><p class="sc-body">Set the input with a <strong>jumper wire</strong>: +5 V for 1, ground for 0, never unconnected. Measure the output for each input.</p></div>
+        <div class="step-card"><span class="sc-num">4</span><p class="sc-body">Build the gate on your <strong>secret card</strong> (AND, OR, NAND, or NOR) beside it, with its own LED.</p></div>
+      </div>
+      <div>
+        <figure class="static-gate" style="margin:0;"><div class="gate-builder" data-static="NOT" data-npn><svg data-role="circuit" viewBox="0 0 620 500" role="img" aria-label="Build schematic for the transistor NOT gate: a 1 kilohm pull-up from 5 volts to the output Y at the collector of NPN transistor Q1, whose emitter goes to ground. Input A drives the base through 10 kilohms. The output LED, with its 2.2 kilohm resistor, connects from Y to ground."></svg></div></figure>
+        <div class="card" style="margin-top:var(--gap);"><span class="card-name">Finished early?</span><p class="card-body">Feed your gate&#39;s output into your NOT gate. Which gate do you have now?</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 17 · SWAP CHECK -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Lab · Swap Check</span>
+    <h2>The Swap <span class="accent">Check</span></h2>
+    <p class="slide-intro">Trade boards with another pair. They do not know which gate you built, so their truth table is an <span class="key">independent test</span> of your work.</p>
+    <div class="stage-row">
+      <div class="step-card"><div class="sc-num">1</div><p class="sc-body"><strong>Test.</strong> Set all four input combinations and record whether the LED lights.</p></div>
+      <div class="step-card"><div class="sc-num">2</div><p class="sc-body"><strong>Name it.</strong> Use your truth table to name the gate.</p></div>
+      <div class="step-card"><div class="sc-num">3</div><p class="sc-body"><strong>Compare.</strong> The builders show their card. Do the names match?</p></div>
+      <div class="step-card"><div class="sc-num">4</div><p class="sc-body"><strong>Fix.</strong> If not, both pairs work out why: a build error or a test error.</p></div>
+    </div>
+    <div class="callout-warn fragment fade-up" style="margin-top:var(--gap-lg);">A mismatch is <strong>evidence</strong>. Start with the rows that disagree, then measure the voltage at the output and at each base.</div>
+  </div>
+</section>
+
+
+<!-- SLIDE 18 · WHAT TO RECORD -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Lab · Engineering Notebook</span>
+    <h2>Record Your <span class="accent">Truth Table</span></h2>
+    <p class="slide-intro">Draw your gate&#39;s schematic, then fill in this table for it. A voltage above about 2.5 V counts as <strong>1</strong>.</p>
+    <table class="data-table record-table">
+      <thead><tr><th>A</th><th>B</th><th>Your V<sub>out</sub></th><th>Your Y</th><th>Swap pair&#39;s Y</th><th>Should be</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0</td><td class="blank">___</td><td class="blank">___</td><td class="blank">___</td><td class="blank">___</td></tr>
+        <tr><td>0</td><td>1</td><td class="blank">___</td><td class="blank">___</td><td class="blank">___</td><td class="blank">___</td></tr>
+        <tr><td>1</td><td>0</td><td class="blank">___</td><td class="blank">___</td><td class="blank">___</td><td class="blank">___</td></tr>
+        <tr><td>1</td><td>1</td><td class="blank">___</td><td class="blank">___</td><td class="blank">___</td><td class="blank">___</td></tr>
+      </tbody>
+    </table>
+    <div class="card fragment fade-up" style="margin-top:var(--gap-lg);"><span class="card-name">Explain</span><p class="card-body">Using the words <strong>path through the transistors</strong> and <strong>pull-up</strong> or <strong>pull-down</strong>, explain why your gate gives a 0 in the rows where it does.</p></div>
+  </div>
+</section>
+
+
+<!-- SLIDE 19 · BILLIONS OF SWITCHES -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Concept · Integrated Circuits</span>
+    <h2>Billions of <span class="accent">Switches</span></h2>
+    <p class="slide-intro">A gate chip such as the 74HC00 does the job you just did, four NAND gates at once, on an <span class="key">integrated circuit</span>: transistors and their connections built together on one piece of silicon.</p>
+    <div class="row-3">
+      <div class="card"><span class="card-name">Your breadboard</span><p class="card-body">One gate from <strong>1 or 2</strong> transistors and a couple of resistors.</p></div>
+      <div class="card fragment fade-up"><span class="card-name">A gate chip</span><p class="card-body">Several gates on one chip about the size of a <strong>fingernail</strong>.</p></div>
+      <div class="card fragment fade-up"><span class="card-name">A phone processor</span><p class="card-body">More than <span class="res">10 billion</span> transistors on a chip smaller than a postage stamp.</p></div>
+    </div>
+    <p class="slide-intro fragment fade-up" style="margin-top:var(--gap);">Modern chips use a different kind of transistor, the <strong>MOSFET</strong>, in pairs that pull the output up or down, but the idea is the same: switches that open or close a path. The next lesson shows how they are built.</p>
+  </div>
+</section>
+
+
+<!-- SLIDE 20 · HOW THE FAULTY GATE WORKS -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Troubleshooting · The Faulty Gate</span>
+    <h2>Find the <span class="accent">Hidden Fault</span></h2>
+    <p class="slide-intro">This breadboard gate is supposed to be a <strong>transistor NAND</strong>: the build sheet calls for the circuit you used in the Gate Builder. Something on the board does not match the build sheet, and the gate no longer follows the NAND truth table. You have <strong>10 minutes</strong> of bench time.</p>
+    <div class="stage-row">
+      <div class="step-card"><div class="sc-num">1</div><p class="sc-body"><strong>Fill the table.</strong> Click A and B on the schematic. Checking rows is free.</p></div>
+      <div class="step-card"><div class="sc-num">2</div><p class="sc-body"><strong>Probe.</strong> Click a test point (TP) to measure it at the current inputs: 1 minute.</p></div>
+      <div class="step-card"><div class="sc-num">3</div><p class="sc-body"><strong>Diagnose.</strong> Strike the causes your readings rule out. Choose the cause and the fix.</p></div>
+      <div class="step-card"><div class="sc-num">4</div><p class="sc-body"><strong>Read the record.</strong> Did you find the reading that settles it?</p></div>
+    </div>
+    <div class="callout-warn fragment fade-up" style="margin-top:var(--gap-lg);">Two different faults can give the <strong>same truth table</strong>. The wrong rows tell you where to look, and a voltage tells you which fault it is. Some choices are <strong>unsafe</strong>: they cost time, are never carried out, and count against you.</div>
+  </div>
+</section>
+
+
+<!-- SLIDE 21 · THE FAULTY GATE (SIMULATOR) -->
+<section>
+  <div class="slide-inner" style="justify-content:flex-start;padding-top:40px;">
+    <span class="slide-tag">Troubleshooting · The Faulty Gate</span>
+    <h2 style="margin-bottom:12px;">The Faulty <span class="accent">Gate</span></h2>
+    <div class="gate-builder gate-hunt">
+      <div class="gh-grid">
+        <div class="gh-left">
+          <div class="sim-panel"><svg data-role="circuit" viewBox="0 0 620 500" role="img" aria-label="The transistor NAND as the build sheet draws it: a 1 kilohm pull-up from 5 volts to the output Y, transistors Q1 and Q2 in series from the output to ground, inputs A and B through 10 kilohm base resistors, and a lamp on Y. Test points TP1 to TP5 mark the output, Q1&#39;s base, the node between Q1 and Q2, Q2&#39;s base, and Q2&#39;s emitter."></svg></div>
+          <div class="sim-panel"><table class="gh-tt" data-role="tt"></table></div>
+        </div>
+        <div class="md-col">
+          <div class="budget"><span class="budget-track"><span class="budget-fill" data-role="budget-bar" style="display:block;"></span></span><span data-role="budget-val">0 of 10 min used</span></div>
+          <div class="ctl-row md-navrow">
+            <span class="seg">
+              <button class="seg-btn" data-tab="notes" aria-pressed="true">Bench notes</button>
+              <button class="seg-btn" data-tab="log" aria-pressed="false">Evidence log</button>
+            </span>
+            <span class="md-nav" data-role="nav"></span>
+          </div>
+          <div class="sim-panel md-panel" data-role="left" aria-live="polite"></div>
+          <div class="sim-panel md-right" data-role="right"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 22 · EXIT TICKET (RESONANCE) -->
+<section
+  data-activity-id="resonance"
+  data-activity-trigger="slide-enter"
+  data-activity-instance-key="resonance:21:0"
+  data-activity-options='{"questions":[{"id":"q1","type":"multiple-choice","text":"![A transistor NAND with inputs A = 1 and B = 1: a 1 kilohm pull-up from +5 V to the output Y, NPN transistors Q1 and Q2 in series from Y to ground, and the Y lamp lit. A probe at Q1&#39;s base reads 5.0 V; the expected reading is 0.8 V.](media/exit-q1-nand-fault-thumb.png)\n\nA transistor NAND&#39;s lamp stays lit for every input. With A = 1 and B = 1, Q1&#39;s base reads 5.0 V instead of about 0.8 V. Which fault fits?","order":0,"responseTimeLimitMs":60000,"options":[{"id":"q1a","text":"Q1&#39;s base resistor is open","isCorrect":false},{"id":"q1b","text":"The 1 kΩ pull-up is missing","isCorrect":false},{"id":"q1c","text":"Q2&#39;s emitter is not connected to ground","isCorrect":true},{"id":"q1d","text":"The lamp is burned out","isCorrect":false}]},{"id":"q2","type":"free-response","text":"A chip in a phone holds billions of transistors. Using this lesson&#39;s circuits, explain what most of those transistors are doing.","order":1,"responseTimeLimitMs":180000}]}'>
+  <div class="slide-inner">
+    <span class="slide-tag">Exit Ticket</span>
+    <h2>Exit <span class="accent">Ticket</span></h2>
+    <div class="exit-row">
+      <img src="media/exit-q1-nand-fault-thumb.png" alt="A transistor NAND with inputs A = 1 and B = 1: a 1 kilohm pull-up from +5 V to the output Y, NPN transistors Q1 and Q2 in series from Y to ground, and the Y lamp lit. A probe at Q1&#39;s base reads 5.0 V; the expected reading is 0.8 V.">
+      <div>
+    <div class="frq-list" style="margin-bottom:10px;">
+      <div class="frq-box"><span class="q-num">1</span>A transistor NAND&#39;s lamp stays lit for <strong>every</strong> input. With A = 1 and B = 1, Q1&#39;s base reads <strong>5.0&nbsp;V</strong> instead of about 0.8 V. Which fault fits?</div>
+    </div>
+    <ul class="mcq-opts">
+      <li><span class="opt-key">A</span>Q1&#39;s base resistor is open</li>
+      <li><span class="opt-key">B</span>The 1 k&Omega; pull-up is missing</li>
+      <li><span class="opt-key">C</span>Q2&#39;s emitter is not connected to ground</li>
+      <li><span class="opt-key">D</span>The lamp is burned out</li>
+    </ul>
+      </div>
+    </div>
+    <div class="frq-list">
+      <div class="frq-box"><span class="q-num">2</span>A chip in a phone holds <strong>billions</strong> of transistors. Using this lesson&#39;s circuits, explain what most of those transistors are doing.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SLIDE 23 · WRAP UP -->
+<section>
+  <div class="slide-inner">
+    <span class="slide-tag">Wrap Up</span>
+    <h2>What We Know, and What Comes <span class="accent">Next</span></h2>
+    <div class="row-2" style="margin-bottom:var(--gap-lg);">
+      <div class="card is-key"><span class="card-name">Inside a gate</span><p class="card-body">Transistor switches with a pull-up or a pull-down. Switches in <strong>series</strong> make AND and NAND, and switches in <strong>parallel</strong> make OR and NOR.</p></div>
+      <div class="card is-key"><span class="card-name">Finding faults</span><p class="card-body">Fill the truth table first: the wrong rows tell you where to look. Then measure the <strong>voltage</strong> that tells look-alike faults apart.</p></div>
+    </div>
+    <div class="callout fragment fade-up">
+      <strong>Next lesson:</strong> how do you build billions of transistors on a chip smaller than a fingernail, and who runs the machines that do it?
+    </div>
+  </div>
+</section>
+
+
+</div><!-- /.slides -->
+</div><!-- /.reveal -->
+
+<script src="../../runtime/syncdeck-reveal/dist/syncdeck-reveal.js"></script>
+<script src="semiconductor-sims.js"></script>
+<script>
+var SIMS = [];
+document.querySelectorAll('.gate-builder').forEach(function (r) {
+    if (r.closest('#storyboard')) return;
+    var s = SiliconSims.buildGateBuilder(r);
+    if (s) SIMS.push(s);
+});
+
+initSyncDeckReveal({
+    deckId: 'breadboard-lesson7-transistors-to-logic-gates',
+    standaloneHosting: {
+        activeBitsOrigin: 'https://bits.mycode.run',
+    },
+    revealOverrides: {
+        hash: true,
+        hashOneBasedIndex: true,
+        transition: 'fade',
+        transitionSpeed: 'fast',
+        backgroundTransition: 'none',
+        center: false,
+        controls: true,
+        controlsLayout: 'edges',
+        progress: true,
+        slideNumber: 'c/t',
+        keyboard: true,
+        touch: true,
+        fragments: true,
+        width: 1600,
+        height: 900,
+        margin: 0.04,
+        minScale: 0.2,
+        maxScale: 2.5,
+    },
+    afterInit: function (Reveal) {
+        SiliconSims.startSimLoop(Reveal, SIMS);
+    },
+});
+</script>
+</body>
+</html>
