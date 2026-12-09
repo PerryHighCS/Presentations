@@ -1847,9 +1847,10 @@
             resV(330, 70, 150, g); text(362, 120, '1 kΩ', 'sb-lbl', g);
             c.out = wire('M330 190 H540', g);
             el('circle', { cx: 330, cy: 190, r: 6, class: 'gb-node' }, g);
-            c.yLed = el('circle', { cx: 566, cy: 190, r: 22, class: 'gb-out' }, g);
-            c.yTxt = text(566, 200, 'Y', 'sb-lbl-b gb-ytxt', g, 'middle');
-            wire('M566 212 V450', g); ground(566, 450, g);   // the indicator's return to ground
+            var lg = el('g', { class: 'gb-ledgrp' }, g);   // the output LED, hidden by root[data-noled]
+            c.yLed = el('circle', { cx: 566, cy: 190, r: 22, class: 'gb-out' }, lg);
+            c.yTxt = text(566, 200, 'Y', 'sb-lbl-b gb-ytxt', lg, 'middle');
+            wire('M566 212 V450', lg); ground(566, 450, lg);   // the indicator's return to ground
             return c;
         }
         // NOT
@@ -1943,6 +1944,32 @@
                 G.sw.forEach(function (x) { setSw(x, false); });
                 ['path', 'pathA', 'pathB'].forEach(function (p) { if (G.c[p]) G.c[p].style.display = 'none'; });
             });
+            // root[data-noled]: this gate feeds a second stage on the same board, so it has no
+            // output LED; the output wire just ends in a Y label.
+            if (root.hasAttribute('data-noled')) {
+                var G0 = groups[root.dataset.static];
+                G0.g.querySelectorAll('.gb-ledgrp').forEach(function (x) { x.style.display = 'none'; });
+                text(552, 200, 'Y', 'sb-lbl-b', G0.g);
+            }
+            // root[data-then-not]: a two-stage board (NAND or NOR feeding a NOT) drawn as one
+            // schematic. The first gate loses its LED, and a copy of the NOT, shifted right, takes
+            // its input from the first gate's output and drives the only LED. Its transistor is Q3.
+            if (root.hasAttribute('data-then-not')) {
+                var G1 = groups[root.dataset.static], DX = 520;
+                G1.g.querySelectorAll('.gb-ledgrp').forEach(function (x) { x.style.display = 'none'; });
+                var gNot = groups.NOT.g.cloneNode(true);
+                gNot.setAttribute('transform', 'translate(' + DX + ' 0)');
+                gNot.style.display = '';
+                gNot.querySelectorAll('text').forEach(function (t) {
+                    if (t.textContent === 'A') t.remove();
+                    else if (t.textContent === 'Q1') t.textContent = 'Q3';
+                });
+                gNot.querySelectorAll('.gb-flow').forEach(function (x) { x.style.display = 'none'; });
+                gNot.querySelectorAll('.on, .lit').forEach(function (x) { x.classList.remove('on', 'lit'); });
+                svg.appendChild(gNot);
+                wire('M540 190 H' + (DX + 60) + ' V315', G1.g);   // first output to the NOT's base resistor
+                svg.setAttribute('viewBox', '0 0 1140 500');
+            }
             // root[data-highlight]: circle each transistor switch and name it.
             if (root.hasAttribute('data-highlight')) {
                 groups[root.dataset.static].sw.forEach(function (x) {

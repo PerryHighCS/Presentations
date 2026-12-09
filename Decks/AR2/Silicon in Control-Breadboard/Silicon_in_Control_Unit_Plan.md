@@ -124,7 +124,7 @@ For Lesson 1, hide the part number on each mystery diode with a dot of marker or
 
 ### Printed materials
 
-A TO-92 pinout card for each pair (Lessons 5 to 10), a 2N3904 datasheet page (Lesson 6), the Lesson 8 team investigation template, the engineering notebook pages for each lab, a secret gate card for each pair in Lesson 7 (AND, OR, NAND, or NOR; print and cut `Lesson7_Secret_Gate_Cards.html`, four cards to a sheet, each with the gate's symbol, truth table, and build schematic), and the Lesson 10 build sheet (slides 11 and 12).
+A TO-92 pinout card for each pair (Lessons 5 to 10), a 2N3904 datasheet page (Lesson 6), the Lesson 8 team investigation template, the engineering notebook pages for each lab, a secret gate card for each pair in Lesson 7 (AND, OR, NAND, or NOR; print and cut `Lesson7_Secret_Gate_Cards.html`, four cards to a sheet, each with the gate's symbol, truth table, and build schematic), and the Lesson 10 build sheet (slides 13 to 15).
 
 ### Instructor troubleshooting kit
 
@@ -762,15 +762,15 @@ Students will be able to:
 
 **0 to 6 minutes: Revisit the 555 timer.** Show the 555 block diagram. Students already know what the chip does; now they identify which blocks are made of the transistor switches and logic from this unit. Every block is something they have built in simpler form.
 
-**6 to 12 minutes: One circuit, two ways.** Introduce a home alarm: Alarm = Armed AND (NOT DoorClosed OR NOT WindowClosed). Draw the same logic as a ladder rung: an Armed contact in series with a parallel pair of normally closed DoorClosed and WindowClosed contacts. Connect the "monitor for closed" design to industrial practice: stop buttons and safety circuits are wired normally closed so that a broken wire stops the machine.
+**6 to 12 minutes: One circuit, two ways.** Introduce a home alarm: Alarm = Armed AND (NOT DoorClosed OR NOT WindowClosed). Then introduce the PLC: factory logic changes often, and changing hardwired gates means new parts and wires, while a PLC changes by editing its program. The first PLCs replaced relay cabinets, so they are programmed in ladder logic, drawn like the relay circuits from the AC Circuits unit. Draw the same logic as a ladder rung: an Armed contact in series with a parallel pair of normally closed DoorClosed and WindowClosed contacts. Connect the "monitor for closed" design to industrial practice: stop buttons and safety circuits are wired normally closed so that a broken wire stops the machine.
 
-**12 to 27 minutes: Build the alarm from four boards.** Each team of four pairs builds one alarm, one gate per breadboard: two pairs build a NOT (one for the door, one for the window), one pair builds the OR, and one builds the AND. Pairs rebuild their gate from the Lesson 7 schematics on the build sheet (slides 11 and 12) and test it alone, with its output LED, before connecting anything. Then each pair removes its output LED and its 2.2 kΩ resistor, because the next gate's input is now the output's load. Every board takes +5 V and ground from the shared bench supply, so all the boards share one ground. The team wires the prebuilt input board's Door closed and Window closed switches into the NOT boards, both NOT outputs into the OR, and the OR output and Armed into the AND, and the AND output drives the alarm light on the input board. The team tests all eight input combinations, then measures the voltage on each wire between boards with the alarm armed and only the door open. Each top-side gate loses about 1 V: expect roughly 4.9 V from the door's NOT, 3.8 V from the OR, and 2.8 V from the AND. That is too little to light an LED well, which is why the alarm light is a transistor switch, and it is one more reason real chips build NAND and NOR. Students who finish early decide which board a motion sensor would add, and where it would connect (a second OR between the first OR and the AND).
+**12 to 27 minutes: Build the alarm from four boards.** Each team of four pairs builds one alarm, one function per breadboard: two pairs build a NOT (one for the door, one for the window), one pair builds the OR, and one builds the AND. The OR and AND boards are each two gates: a NOR followed by a NOT, and a NAND followed by a NOT. Before the build, explain why (slide 12): the top-side OR and AND from Lesson 7 each lose about 1 V, so a 1 would fade from 4.9 V to about 3.8 V and then 2.8 V through the chain, while bottom-side gates take a 1 from the pull-up at 5 V and a 0 from a saturated transistor at about 0.2 V. The NOT flips the output back and restores full levels, which is how chips build AND and OR. Pairs rebuild their gates from the Lesson 7 schematics on the build sheet (slides 13 to 15), each two-stage board drawn as one schematic. Before building, students find the NOT stage in their board's schematic and circle it on their worksheet sketch, and the slide then outlines it. They wire the first gate's output straight into the NOT with no LED between them, and test the board alone, with its output LED, before connecting anything. Then each pair removes its output LED and its 2.2 kΩ resistor, because the next gate's input is now the output's load. Every board takes +5 V and ground from the shared bench supply, so all the boards share one ground. The team wires the prebuilt input board's Door closed and Window closed switches into the NOT boards, both NOT outputs into the OR, and the OR output and Armed into the AND, and the AND output drives the alarm light on the input board. The team tests all eight input combinations, then measures the voltage on each wire between boards with the alarm armed and only the door open. Because every board ends in a bottom-side gate, each wire should read close to 5 V for a 1 and about 0.2 V for a 0. The alarm light is still a transistor switch, because a gate's 1 kΩ pull-up cannot supply LED current without sagging. Students who finish early decide which board a motion sensor would add, and where it would connect (a second NOR and NOT board between the first OR and the AND).
 
 **27 to 37 minutes: PNP and NPN sensors.** Demonstrate the two inductive proximity sensors on 24 V, one PNP and one NPN. Bring a steel target toward each one and watch its indicator LED and the voltage on its signal wire: the PNP sensor's signal rises to +24 V when it detects the target, and the NPN sensor's signal falls to 0 V. Show both datasheet wiring diagrams side by side. To make each output visible to the room, connect an LED with a 4.7 kΩ resistor (about 5 mA at 24 V) as a stand-in load: from the signal wire to 0 V on the PNP sensor, and from +24 V to the signal wire on the NPN sensor. Industrial sensors are sold as PNP or NPN, and inside each is the same switch students built in Lesson 5. A PNP sensor sources: its output transistor connects the signal wire to +24 V when it detects something, like the 2N3906 high-side switch. An NPN sensor sinks: its output transistor connects the signal wire to 0 V, like the 2N3904 low-side switch.
 
 Students model both at 5 V on a breadboard. A push button stands in for "target detected" and drives a 2N3906 sourcing output or a 2N3904 sinking output. An LED with a 1 kΩ resistor stands in for the PLC input: for the sourcing sensor it connects from the output to ground, and for the sinking sensor it connects from +5 V to the output. Students then swap the "PLC input" to the wrong type and explain why the LED never lights. A mismatched sensor and input is a common commissioning fault in the PLC unit.
 
-**37 to 42 minutes: Compare.** Students compare their four-board alarm with the rung in the Gates and Ladder simulator (slide 8): to add a motion sensor, what changes on the breadboards, and what changes in the ladder program? Which is easier to troubleshoot, and why?
+**37 to 42 minutes: Compare.** Students compare their four-board alarm with the rung in the Gates and Ladder simulator (slide 9): to add a motion sensor, what changes on the breadboards, and what changes in the ladder program? Which is easier to troubleshoot, and why?
 
 **42 to 45 minutes: Exit ticket and wrap up.** Students answer the unit question. Introduce the final assessment and its scoring criteria at the start of the flex period that holds it.
 
@@ -784,30 +784,34 @@ A logic schematic and an equivalent ladder rung for the same function, plus a wr
 
 ### Presentation
 
-`Decks/AR2/Silicon in Control-Breadboard/Lesson10_Logic_to_Programmable_Control.html`, 22 slides:
+`Decks/AR2/Silicon in Control-Breadboard/Lesson10_Logic_to_Programmable_Control.html`, 26 slides:
 
 1. Title
 2. Lesson question and objectives
 3. The 555 you already know: the AR1 flasher photo
 4. Inside the 555 simulator: the blocks (voltage divider, two comparators, flip-flop, output stage, discharge transistor) beside a capacitor gauge and scope, with a toggle between what each block does and what it is made of, and a smaller or larger timing resistor
 5. Resonance check: what happens at 2/3, and the discharge transistor as an NPN low-side switch
-6. A home alarm in logic: one NOT for each sensor, an OR, and an AND, one gate per board
-7. The same alarm as a ladder rung: series is AND, parallel is OR, normally closed is NOT
-8. Gates and ladder simulator: the alarm drawn both ways at once, with "add a motion sensor" and "cut the door wire"
-9. Why the sensors report closed: fail-safe wiring and normally closed stop buttons
-10. Lab: the alarm on four boards, a block diagram from the input board through two NOTs, the OR, and the AND to the alarm light
-11. Build sheet: the NOT and OR schematics with NPN symbols
-12. Build sheet: the AND schematic, the input board's pull-down switches, and the alarm light
-13. Lab: test each gate alone, remove the output LEDs, share the bench supply and ground, connect, test, and measure each wire
-14. Resonance check: the OR contact pattern, and a broken stop-button wire
-15. Sourcing and sinking sensors: the three wires and the PNP and NPN outputs
-16. Teacher demonstration of the two proximity sensors
-17. Sensor and input simulator: PNP or NPN sensor, input common to 0 V or +24 V, and a target
-18. Lab: model sourcing and sinking outputs at 5 V, then swap the inputs to the wrong type
-19. Resonance check: reading an NPN signal, and a PNP sensor on the wrong input
-20. Hardwired or programmable: change, troubleshoot, keep it safe
-21. Resonance exit ticket: why a PLC makes changes easier, and the unit question
-22. Wrap up: from relay to PLC
+6. A home alarm in logic: one NOT for each sensor, an OR, and an AND, on four boards
+7. Why factories use PLCs: changing hardwired logic means new parts and wires; a PLC's inputs, program, and outputs; and why the first PLCs, which replaced relay cabinets, were programmed in ladder logic
+8. Building the same alarm as a ladder rung: series is AND, parallel is OR, normally closed is NOT
+9. Gates and ladder simulator: the alarm drawn both ways at once, with "add a motion sensor" and "cut the door wire"
+10. Why the sensors report closed: fail-safe wiring and normally closed stop buttons
+11. Lab: the alarm on four boards, a block diagram from the input board through two NOTs, the OR (NOR + NOT), and the AND (NAND + NOT) to the alarm light
+12. Why boards 3 and 4 use NOR and NAND: top-side gates lose about 0.7 V or more per stage, bottom-side gates restore 5 V and 0.2 V, and a NOT flips the output back, as chips do
+13. Build sheet: the NOT schematic with NPN symbols, the input board's pull-down switches, and the alarm light
+14. Build sheet: OR as one schematic, a NOR feeding a NOT (Q3) with the only LED; students circle the NOT stage on their worksheet sketch, then a dashed outline reveals it
+15. Build sheet: AND as one schematic, a NAND feeding a NOT (Q3); students circle the NOT stage, then the outline reveals it
+16. Lab: test each gate alone, remove the output LEDs, share the bench supply and ground, connect, test, and measure each wire
+17. The alarm wiring diagram again, as a vertical slide under the lab steps, so teams can see it while they wire the boards
+18. Resonance check: the OR contact pattern, and a broken stop-button wire
+19. Sourcing and sinking sensors: the three wires and the PNP and NPN outputs
+20. Teacher demonstration of the two proximity sensors
+21. Sensor and input simulator: PNP or NPN sensor, input common to 0 V or +24 V, and a target
+22. Lab: model sourcing and sinking outputs at 5 V, then swap the inputs to the wrong type
+23. Resonance check: reading an NPN signal, and a PNP sensor on the wrong input
+24. Hardwired or programmable: change, troubleshoot, keep it safe
+25. Resonance exit ticket: why a PLC makes changes easier, and the unit question
+26. Wrap up: from relay to PLC
 
 ## Flex periods
 
@@ -845,7 +849,7 @@ Students receive a simplified industrial control circuit: a 24 V PNP or NPN sens
 ## Open items
 
 - **Amplifier standards.** Decide where 5.5, 5.8, and 5.9 will be taught (see Standards alignment).
-- **Four-board alarm levels.** Build one alarm before Lesson 10 and measure the wires between boards. The plan expects about 4.9 V, 3.8 V, and 2.8 V for a 1 after the NOT, OR, and AND; if the AND output does not switch the alarm light reliably, lower the light driver's base resistor or build the OR as a NAND of the two sensor signals (Door NAND Window equals NOT Door OR NOT Window).
+- **Four-board alarm levels.** Build one alarm before Lesson 10 and measure the wires between boards. With the OR and AND built as NOR + NOT and NAND + NOT, every 1 should read close to 5 V and every 0 about 0.2 V. Boards 3 and 4 need three 2N3904s each, so check the kits have enough.
 - **Input boards.** Build one alarm input board for each team of four pairs before Lesson 10.
 - **Equipment counts.** Confirm the number of oscilloscopes (Lesson 4), spare breadboards for planted faults (Lesson 7), bench supplies with enough current for a whole bench, and 24 V relays or solenoids (Lesson 9).
 - **Relay coil current.** Check that the Lesson 9 relay coils draw less than about 100 mA, so the 2N3904 can drive them; otherwise use the MOSFET.

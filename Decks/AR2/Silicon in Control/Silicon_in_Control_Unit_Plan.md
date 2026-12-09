@@ -754,13 +754,13 @@ Students will be able to:
 
 **0 to 8 minutes: Revisit the 555 timer.** Show the 555 block diagram. Students already know what the chip does; now they identify which blocks are made of the transistor switches and logic from this unit. Every block is something they have built in simpler form.
 
-**8 to 20 minutes: One circuit, two ways.** Introduce the home alarm from LogiKIT Lab 2 as a new problem, since students have not seen Lab 2 in about a year: Alarm = Armed AND (NOT DoorClosed OR NOT WindowClosed). Students rebuild it on the LogiKIT as a reminder, then draw the same logic as a ladder rung: an Armed contact in series with a parallel pair of normally closed DoorClosed and WindowClosed contacts. Connect the "monitor for closed" design to industrial practice: stop buttons and safety circuits are wired normally closed so that a broken wire stops the machine.
+**8 to 20 minutes: One circuit, two ways.** Introduce the home alarm from LogiKIT Lab 2 as a new problem, since students have not seen Lab 2 in about a year: Alarm = Armed AND (NOT DoorClosed OR NOT WindowClosed). Students rebuild it on the LogiKIT as a reminder, then introduce the PLC: factory logic changes often, and changing hardwired gates means new parts and wires, while a PLC changes by editing its program. The first PLCs replaced relay cabinets, so they are programmed in ladder logic, drawn like the relay circuits from the AC Circuits unit. Draw the same logic as a ladder rung: an Armed contact in series with a parallel pair of normally closed DoorClosed and WindowClosed contacts. Connect the "monitor for closed" design to industrial practice: stop buttons and safety circuits are wired normally closed so that a broken wire stops the machine.
 
 **20 to 30 minutes: PNP and NPN sensors.** Demonstrate the two inductive proximity sensors on 24 V, one PNP and one NPN. Bring a steel target toward each one and watch its indicator LED and the voltage on its signal wire: the PNP sensor's signal rises to +24 V when it detects the target, and the NPN sensor's signal falls to 0 V. Show both datasheet wiring diagrams side by side. To make each output visible to the room, connect an LED with a 4.7 kΩ resistor (about 5 mA at 24 V) as a stand-in load: from the signal wire to 0 V on the PNP sensor, and from +24 V to the signal wire on the NPN sensor. Industrial sensors are sold as PNP or NPN, and inside each is the same switch students built in Lesson 5. A PNP sensor sources: its output transistor connects the signal wire to +24 V when it detects something, like the 2N3906 high-side switch. An NPN sensor sinks: its output transistor connects the signal wire to 0 V, like the 2N3904 low-side switch.
 
 Students model both at 5 V on a breadboard. A push button stands in for "target detected" and drives a 2N3906 sourcing output or a 2N3904 sinking output. An LED with a 1 kΩ resistor stands in for the PLC input: for the sourcing sensor it connects from the output to ground, and for the sinking sensor it connects from +5 V to the output. Students then swap the "PLC input" to the wrong type and explain why the LED never lights. A mismatched sensor and input is a common commissioning fault in the PLC unit.
 
-**30 to 40 minutes: Compare.** Students compare their LogiKIT build with the rung in the Gates and Ladder simulator (slide 8): to add a motion sensor, what changes on the LogiKIT, and what changes in the ladder program? Which is easier to troubleshoot, and why?
+**30 to 40 minutes: Compare.** Students compare their LogiKIT build with the rung in the Gates and Ladder simulator (slide 9): to add a motion sensor, what changes on the LogiKIT, and what changes in the ladder program? Which is easier to troubleshoot, and why?
 
 **40 to 45 minutes: Exit ticket and wrap up.** Students answer the unit question. Introduce the final assessment and its scoring criteria at the start of the flex period that holds it.
 
@@ -774,7 +774,7 @@ A logic schematic and an equivalent ladder rung for the same function, plus a wr
 
 ### Presentation
 
-`Decks/AR2/Silicon in Control/Day10_Logic_to_Programmable_Control.html`, 19 slides:
+`Decks/AR2/Silicon in Control/Day10_Logic_to_Programmable_Control.html`, 20 slides:
 
 1. Title
 2. Lesson question and objectives
@@ -782,19 +782,20 @@ A logic schematic and an equivalent ladder rung for the same function, plus a wr
 4. Inside the 555 simulator: the blocks (voltage divider, two comparators, flip-flop, output stage, discharge transistor) beside a capacitor gauge and scope, with a toggle between what each block does and what it is made of, and a smaller or larger timing resistor
 5. Resonance check: what happens at 2/3, and the discharge transistor as an NPN low-side switch
 6. A home alarm in logic, introduced from scratch because students have not seen LogiKIT Lab 2 in about a year
-7. The same alarm as a ladder rung: series is AND, parallel is OR, normally closed is NOT
-8. Gates and ladder simulator: the alarm drawn both ways at once, with "add a motion sensor" and "cut the door wire"
-9. Why the sensors report closed: fail-safe wiring and normally closed stop buttons
-10. Lab: build the alarm on the LogiKIT, then draw the gate schematic and the rung
-11. Resonance check: the OR contact pattern, and a broken stop-button wire
-12. Sourcing and sinking sensors: the three wires and the PNP and NPN outputs
-13. Teacher demonstration of the two proximity sensors
-14. Sensor and input simulator: PNP or NPN sensor, input common to 0 V or +24 V, and a target
-15. Lab: model sourcing and sinking outputs at 5 V, then swap the inputs to the wrong type
-16. Resonance check: reading an NPN signal, and a PNP sensor on the wrong input
-17. Hardwired or programmable: change, troubleshoot, keep it safe
-18. Resonance exit ticket: why a PLC makes changes easier, and the unit question
-19. Wrap up: from relay to PLC
+7. Why factories use PLCs: changing hardwired logic means new parts and wires; a PLC's inputs, program, and outputs; and why the first PLCs, which replaced relay cabinets, were programmed in ladder logic
+8. Building the same alarm as a ladder rung: series is AND, parallel is OR, normally closed is NOT
+9. Gates and ladder simulator: the alarm drawn both ways at once, with "add a motion sensor" and "cut the door wire"
+10. Why the sensors report closed: fail-safe wiring and normally closed stop buttons
+11. Lab: build the alarm on the LogiKIT, then draw the gate schematic and the rung
+12. Resonance check: the OR contact pattern, and a broken stop-button wire
+13. Sourcing and sinking sensors: the three wires and the PNP and NPN outputs
+14. Teacher demonstration of the two proximity sensors
+15. Sensor and input simulator: PNP or NPN sensor, input common to 0 V or +24 V, and a target
+16. Lab: model sourcing and sinking outputs at 5 V, then swap the inputs to the wrong type
+17. Resonance check: reading an NPN signal, and a PNP sensor on the wrong input
+18. Hardwired or programmable: change, troubleshoot, keep it safe
+19. Resonance exit ticket: why a PLC makes changes easier, and the unit question
+20. Wrap up: from relay to PLC
 
 ## Flex periods
 
