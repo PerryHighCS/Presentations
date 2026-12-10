@@ -316,8 +316,11 @@
     if (clearBtn) clearBtn.addEventListener('click', function () {
       if (importing) return;
       if (!confirm('Clear every answer on this page?')) return;
-      state = {};
-      persist().then(function () { location.reload(); });
+      // Clearing is importing an empty state: the same lock keeps edits out
+      // while the save runs, and the same check confirms it was kept.
+      Worksheet.importState('{}').then(function (ok) {
+        if (!ok) alert('This browser is not letting the page save, so the answers could not be cleared.');
+      });
     });
   }
 
