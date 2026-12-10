@@ -93,7 +93,17 @@
     } catch (e) { return {}; }
   }
 
-  function persist() { adapter.save(JSON.stringify(state)); }
+  // Every save goes through one queue, so with an adapter whose save
+  // returns a Promise, saves finish in the order they were made and a slow
+  // one can never land on top of a newer one. persist() snapshots the state
+  // now and returns a Promise that settles once that save is done; a failed
+  // save does not break the queue.
+  var writes = Promise.resolve();
+  function persist() {
+    var blob = JSON.stringify(state);
+    writes = writes.then(function () { return adapter.save(blob); }).then(null, function () {});
+    return writes;
+  }
 
   var ws = {
     get: function (key) { return Object.prototype.hasOwnProperty.call(state, key) ? state[key] : undefined; },
@@ -307,8 +317,7 @@
       if (importing) return;
       if (!confirm('Clear every answer on this page?')) return;
       state = {};
-      persist();
-      location.reload();
+      persist().then(function () { location.reload(); });
     });
   }
 
@@ -449,7 +458,8 @@
     // If the storage adapter did not keep the new state (storage blocked or
     // full), the reload would lose it, so the old state stays, nothing
     // reloads, and the Promise gives false. The adapter's save and load may
-    // each return a Promise; both are awaited before the check. While it
+    // each return a Promise; saves already queued are awaited first, then
+    // the import's save and load, before the check. While it
     // waits, the page is locked (edits, Clear, and Open are held off), and a
     // second importState gives false at once.
     importState: function (blob) {
@@ -459,17 +469,21 @@
       var before = state;
       state = parse(blob);
       var wanted = JSON.stringify(state);
-      return Promise.resolve()
-        .then(function () { return adapter.save(wanted); })
+      // persist() queues behind any save still in flight, so the readback
+      // sees the import's own write, not an older one landing late.
+      return persist()
         .then(function () { return adapter.load(); })
         .then(function (saved) { return saved === wanted; }, function () { return false; })
         .then(function (ok) {
           if (ok) { location.reload(); return true; }
+          // Put the old answers back, and unlock only once that save is
+          // done, so a new edit cannot be overwritten by a late rollback.
           state = before;
-          try { persist(); } catch (e) { /* the old state is still in memory */ }
-          importing = false;
-          lockForImport(false);
-          return false;
+          return persist().then(function () {
+            importing = false;
+            lockForImport(false);
+            return false;
+          });
         });
     },
     get: ws.get,
