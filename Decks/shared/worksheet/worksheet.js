@@ -12,7 +12,8 @@
         and radio buttons by their name. Fields that share a key stay in
         step (two Name boxes).
      4. Wires the top bar: Print (#print-btn), which opens the print
-        dialog, and Clear (#clear-btn).
+        dialog, and Clear (#clear-btn). It adds Save answers and Open
+        answers next to them (answer files, below).
 
    Saved answers are one flat object of string values, stored as an
    opaque JSON string. The default adapter keeps it in localStorage under
@@ -25,7 +26,19 @@
                          or null when there is nothing saved)
      adapter.save(blob)  stores the string
    Worksheet.exportState() and Worksheet.importState(blob) read and
-   replace the whole state as the same string.
+   replace the whole state as the same string. importState reloads the
+   page to show the new state and returns a Promise of true, or of false
+   without reloading if the storage adapter did not keep it.
+
+   Answer files: Save answers downloads the page's answers as JSON,
+     { "worksheet": "<worksheet id>", "title": "...", "saved": "<ISO time>",
+       "answers": { "<key>": "<value>", ... } }
+   and Open answers loads one, after asking before it replaces answers
+   on the page or loads a file saved from a different worksheet. An
+   "answers" property must be an object (empty is fine); without one, a
+   file may be a bare, non-empty { key: value } object. Fields other than
+   "answers" are ignored, so an answer key's .answers.json opens too.
+   Turn the buttons off with data-answer-files="off" on .ws-actions.
 
    Adding a question type: Worksheet.component(name, selector, init),
    where init(el, ws) runs once per matching element. ws.get(key) and
@@ -42,6 +55,22 @@
   var state = {};
   var adapter = null;
   var started = false;
+  // True while importState waits on the adapter. Edits, Clear, and another
+  // Open are held off until it finishes, so nothing can write between the
+  // save and the readback that checks it.
+  var importing = false;
+  // While importing, the answers the page still shows (state already holds
+  // the incoming ones). Save answers uses these until the import settles.
+  var shownState = null;
+
+  function lockForImport(on) {
+    var main = document.querySelector('main');
+    if (main) main.inert = on;
+    ['clear-btn', 'open-answers-btn', 'save-answers-btn'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = on;
+    });
+  }
 
   function worksheetId() {
     var meta = document.querySelector('meta[name="worksheet-id"]');
@@ -67,11 +96,22 @@
     } catch (e) { return {}; }
   }
 
-  function persist() { adapter.save(JSON.stringify(state)); }
+  // Every save goes through one queue, so with an adapter whose save
+  // returns a Promise, saves finish in the order they were made and a slow
+  // one can never land on top of a newer one. persist() snapshots the state
+  // now and returns a Promise that settles once that save is done; a failed
+  // save does not break the queue.
+  var writes = Promise.resolve();
+  function persist() {
+    var blob = JSON.stringify(state);
+    writes = writes.then(function () { return adapter.save(blob); }).then(null, function () {});
+    return writes;
+  }
 
   var ws = {
     get: function (key) { return Object.prototype.hasOwnProperty.call(state, key) ? state[key] : undefined; },
     set: function (key, value) {
+      if (importing) return;
       if (value === '' || value == null) delete state[key];
       else state[key] = String(value);
       persist();
@@ -277,11 +317,122 @@
     }
     var clearBtn = document.getElementById('clear-btn');
     if (clearBtn) clearBtn.addEventListener('click', function () {
+      if (importing) return;
       if (!confirm('Clear every answer on this page?')) return;
-      state = {};
-      persist();
-      location.reload();
+      // Clearing is importing an empty state: the same lock keeps edits out
+      // while the save runs, and the same check confirms it was kept.
+      Worksheet.importState('{}').then(function (ok) {
+        if (!ok) alert('This browser is not letting the page save, so the answers could not be cleared.');
+      });
     });
+  }
+
+  /* ─── Answer files ─────────────────────────────────────────────── */
+  function answersFile() {
+    return {
+      worksheet: worksheetId(),
+      title: document.title,
+      saved: new Date().toISOString(),
+      answers: JSON.parse(JSON.stringify(importing ? shownState : state))
+    };
+  }
+
+  function fileSlug(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  }
+
+  function saveAnswersFile() {
+    var blob = new Blob([JSON.stringify(answersFile(), null, 2) + '\n'], { type: 'application/json' });
+    var name = [fileSlug(document.title) || 'worksheet', fileSlug(state.name) || 'answers'].join('-') + '.json';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function isPlainObject(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  // The answers in a parsed file, as a flat object of strings, or null.
+  // A file with an "answers" property is a saved envelope: that property must
+  // be an object, and it may be empty (Save writes {} for a blank page). A file
+  // without one is a bare answers object and must hold at least one answer.
+  // Every answer must be a string, number, or boolean; any other value (an
+  // array, an object, null) rejects the whole file rather than being dropped.
+  function answersIn(data) {
+    if (!isPlainObject(data)) return null;
+    var envelope = Object.prototype.hasOwnProperty.call(data, 'answers');
+    if (envelope && !isPlainObject(data.answers)) return null;
+    var source = envelope ? data.answers : data;
+    var out = {};
+    var keys = Object.keys(source);
+    for (var i = 0; i < keys.length; i++) {
+      var v = source[keys[i]];
+      if (typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') return null;
+      if (String(v) !== '') out[keys[i]] = String(v);
+    }
+    if (!envelope && !Object.keys(out).length) return null;
+    return out;
+  }
+
+  function openAnswersFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try { data = JSON.parse(reader.result); } catch (e) { data = null; }
+      var answers = answersIn(data);
+      if (!answers) {
+        alert(file.name + ' is not a worksheet answer file.');
+        return;
+      }
+      var from = data.worksheet;
+      var id = worksheetId();
+      if (typeof from === 'string' && from !== id &&
+          !confirm(file.name + ' was saved from a different worksheet (' + from + '). Open it anyway?')) return;
+      if (Object.keys(state).length &&
+          !confirm('Replace the answers on this page with the ones in ' + file.name + '?')) return;
+      Worksheet.importState(JSON.stringify(answers)).then(function (ok) {
+        if (!ok) {
+          alert('This browser is not letting the page save, so ' + file.name + ' could not be opened. ' +
+            'Check that the browser allows this site to store data, or leave private browsing.');
+        }
+      });
+    };
+    reader.readAsText(file);
+  }
+
+  function bindAnswerFiles() {
+    var actions = document.querySelector('.ws-bar .ws-actions');
+    if (!actions || actions.getAttribute('data-answer-files') === 'off') return;
+    var save = document.createElement('button');
+    save.type = 'button';
+    save.id = 'save-answers-btn';
+    save.textContent = 'Save answers';
+    save.title = 'Download your answers as a file';
+    save.addEventListener('click', saveAnswersFile);
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.hidden = true;
+    input.addEventListener('change', function () {
+      if (input.files && input.files[0]) openAnswersFile(input.files[0]);
+      input.value = '';
+    });
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.id = 'open-answers-btn';
+    open.textContent = 'Open answers…';
+    open.title = 'Load answers from a saved file';
+    open.addEventListener('click', function () { if (!importing) input.click(); });
+    var clear = document.getElementById('clear-btn');
+    var before = clear && clear.parentNode === actions ? clear : null;
+    actions.insertBefore(save, before);
+    actions.insertBefore(open, before);
+    actions.appendChild(input);
   }
 
   function start() {
@@ -295,6 +446,7 @@
       });
       bindFields();
       bindPrint();
+      bindAnswerFiles();
       document.dispatchEvent(new CustomEvent('worksheet:ready'));
     });
   }
@@ -306,7 +458,42 @@
     },
     useStorage: function (a) { adapter = a; },
     exportState: function () { return JSON.stringify(state); },
-    importState: function (blob) { state = parse(blob); persist(); location.reload(); },
+    // The object Save answers downloads; Open answers reads the same shape.
+    answersFile: answersFile,
+    // Replaces the state and reloads to show it. Returns a Promise of true.
+    // If the storage adapter did not keep the new state (storage blocked or
+    // full), the reload would lose it, so the old state stays, nothing
+    // reloads, and the Promise gives false. The adapter's save and load may
+    // each return a Promise; saves already queued are awaited first, then
+    // the import's save and load, before the check. While it
+    // waits, the page is locked (edits, Clear, and Open are held off), and a
+    // second importState gives false at once.
+    importState: function (blob) {
+      if (importing) return Promise.resolve(false);
+      importing = true;
+      lockForImport(true);
+      var before = state;
+      shownState = before;
+      state = parse(blob);
+      var wanted = JSON.stringify(state);
+      // persist() queues behind any save still in flight, so the readback
+      // sees the import's own write, not an older one landing late.
+      return persist()
+        .then(function () { return adapter.load(); })
+        .then(function (saved) { return saved === wanted; }, function () { return false; })
+        .then(function (ok) {
+          if (ok) { location.reload(); return true; }
+          // Put the old answers back, and unlock only once that save is
+          // done, so a new edit cannot be overwritten by a late rollback.
+          state = before;
+          return persist().then(function () {
+            importing = false;
+            shownState = null;
+            lockForImport(false);
+            return false;
+          });
+        });
+    },
     get: ws.get,
     set: ws.set,
     // For checkers: the print choices, and a way to pick one without the dialog.
