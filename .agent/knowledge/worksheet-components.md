@@ -69,7 +69,8 @@ Worksheet.useStorage({
 ```
 
 `Worksheet.exportState()` returns the same string and `Worksheet.importState(blob)` replaces
-it and reloads. `Worksheet.get(key)` and `Worksheet.set(key, value)` read and write one value.
+it and reloads. If the storage adapter does not keep the new state (storage blocked or full),
+`importState` keeps the old state, does not reload, and returns `false`. `Worksheet.get(key)` and `Worksheet.set(key, value)` read and write one value.
 The page dispatches `worksheet:ready` on `document` once components and fields are set up.
 
 ### Answer files
@@ -87,7 +88,9 @@ Open loads such a file. It asks before replacing answers already on the page, an
 file whose `worksheet` is a different id. When a file has an `answers` property, that property
 must be an object (it may be empty, as Save writes for a blank page); anything else is rejected
 rather than read as answers. A file without one is read as a bare `{ key: value }` object, which
-must hold at least one answer. Fields other than `answers` are ignored, so an answer key's `Keys/**/*.answers.json` opens on the
+must hold at least one answer. Every answer must be a string, number, or boolean: a file with any
+other value (an array, an object, `null`) is rejected whole, not opened with that answer dropped.
+If the browser will not store the answers, Open says so and leaves the page as it was. Fields other than `answers` are ignored, so an answer key's `Keys/**/*.answers.json` opens on the
 real worksheet. A student can hand in or move their work as a file, and a teacher can open it.
 `Worksheet.answersFile()` returns the object Save writes. Turn the buttons off for a page with
 `<div class="ws-actions" data-answer-files="off">`.

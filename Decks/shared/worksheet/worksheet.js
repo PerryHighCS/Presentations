@@ -26,7 +26,9 @@
                          or null when there is nothing saved)
      adapter.save(blob)  stores the string
    Worksheet.exportState() and Worksheet.importState(blob) read and
-   replace the whole state as the same string.
+   replace the whole state as the same string. importState reloads the
+   page to show the new state, and returns false without reloading if
+   the storage adapter did not keep it.
 
    Answer files: Save answers downloads the page's answers as JSON,
      { "worksheet": "<worksheet id>", "title": "...", "saved": "<ISO time>",
@@ -329,18 +331,20 @@
   // A file with an "answers" property is a saved envelope: that property must
   // be an object, and it may be empty (Save writes {} for a blank page). A file
   // without one is a bare answers object and must hold at least one answer.
+  // Every answer must be a string, number, or boolean; any other value (an
+  // array, an object, null) rejects the whole file rather than being dropped.
   function answersIn(data) {
     if (!isPlainObject(data)) return null;
     var envelope = Object.prototype.hasOwnProperty.call(data, 'answers');
     if (envelope && !isPlainObject(data.answers)) return null;
     var source = envelope ? data.answers : data;
     var out = {};
-    Object.keys(source).forEach(function (k) {
-      var v = source[k];
-      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
-        if (String(v) !== '') out[k] = String(v);
-      }
-    });
+    var keys = Object.keys(source);
+    for (var i = 0; i < keys.length; i++) {
+      var v = source[keys[i]];
+      if (typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') return null;
+      if (String(v) !== '') out[keys[i]] = String(v);
+    }
     if (!envelope && !Object.keys(out).length) return null;
     return out;
   }
@@ -361,7 +365,10 @@
           !confirm(file.name + ' was saved from a different worksheet (' + from + '). Open it anyway?')) return;
       if (Object.keys(state).length &&
           !confirm('Replace the answers on this page with the ones in ' + file.name + '?')) return;
-      Worksheet.importState(JSON.stringify(answers));
+      if (!Worksheet.importState(JSON.stringify(answers))) {
+        alert('This browser is not letting the page save, so ' + file.name + ' could not be opened. ' +
+          'Check that the browser allows this site to store data, or leave private browsing.');
+      }
     };
     reader.readAsText(file);
   }
@@ -421,7 +428,17 @@
     exportState: function () { return JSON.stringify(state); },
     // The object Save answers downloads; Open answers reads the same shape.
     answersFile: answersFile,
-    importState: function (blob) { state = parse(blob); persist(); location.reload(); },
+    // Replaces the state and reloads to show it. If the storage adapter did
+    // not keep the new state (storage blocked or full), the reload would lose
+    // it, so the old state stays, nothing reloads, and this returns false.
+    importState: function (blob) {
+      var before = state;
+      state = parse(blob);
+      persist();
+      if (adapter.load() !== JSON.stringify(state)) { state = before; persist(); return false; }
+      location.reload();
+      return true;
+    },
     get: ws.get,
     set: ws.set,
     // For checkers: the print choices, and a way to pick one without the dialog.
