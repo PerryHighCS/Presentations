@@ -59,11 +59,14 @@
   // Open are held off until it finishes, so nothing can write between the
   // save and the readback that checks it.
   var importing = false;
+  // While importing, the answers the page still shows (state already holds
+  // the incoming ones). Save answers uses these until the import settles.
+  var shownState = null;
 
   function lockForImport(on) {
     var main = document.querySelector('main');
     if (main) main.inert = on;
-    ['clear-btn', 'open-answers-btn'].forEach(function (id) {
+    ['clear-btn', 'open-answers-btn', 'save-answers-btn'].forEach(function (id) {
       var b = document.getElementById(id);
       if (b) b.disabled = on;
     });
@@ -330,7 +333,7 @@
       worksheet: worksheetId(),
       title: document.title,
       saved: new Date().toISOString(),
-      answers: JSON.parse(JSON.stringify(state))
+      answers: JSON.parse(JSON.stringify(importing ? shownState : state))
     };
   }
 
@@ -470,6 +473,7 @@
       importing = true;
       lockForImport(true);
       var before = state;
+      shownState = before;
       state = parse(blob);
       var wanted = JSON.stringify(state);
       // persist() queues behind any save still in flight, so the readback
@@ -484,6 +488,7 @@
           state = before;
           return persist().then(function () {
             importing = false;
+            shownState = null;
             lockForImport(false);
             return false;
           });

@@ -72,7 +72,7 @@ Worksheet.useStorage({
 it and reloads, returning a Promise of `true`. If the storage adapter does not keep the new state
 (storage blocked or full), `importState` keeps the old state, does not reload, and the Promise gives
 `false`. It awaits the adapter's `save` and `load`, so adapters that return Promises work too.
-While it waits, the page is locked (`main` is inert, and Clear and Open answers are disabled), so no
+While it waits, the page is locked (`main` is inert, and Clear, Open answers, and Save answers are disabled; `answersFile()` returns the answers still on screen), so no
 edit can land between the save and the readback; a second `importState` call gives `false` at once.
 Every save goes through one queue, so saves to an async adapter finish in the order they were made:
 an import waits for saves already in flight, and a failed import's rollback save finishes before
