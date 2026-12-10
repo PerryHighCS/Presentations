@@ -393,10 +393,12 @@ export async function collectSymlinkAliases(rootDir, manifestRules) {
         }
         if (
           !publicRelativePath.toLowerCase().endsWith('.html') ||
-          !mapped.publicPath.toLowerCase().endsWith('.html')
+          !mapped.publicPath.toLowerCase().endsWith('.html') ||
+          path.posix.basename(mapped.publicPath).toLowerCase() === 'index.html'
         ) {
-          // Only pages that link to pages appear in indexes; other symlinked
-          // files are ignored.
+          // Only pages that link to listed pages appear in indexes; other
+          // symlinked files are ignored, and a folder's index.html is never
+          // listed as a page.
           continue;
         }
         aliases.push({ publicRelativePath, targetPublicPath: mapped.publicPath });

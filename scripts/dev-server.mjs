@@ -127,7 +127,12 @@ function resolvePublicPathToSource(publicPath, mounts) {
 // document it is generated from.
 async function sourceForPublicPath(publicPath, mounts) {
   const sourcePath = resolvePublicPathToSource(publicPath, mounts);
-  if (!sourcePath || !sourcePath.toLowerCase().endsWith('.html') || (await exists(sourcePath))) {
+  if (!sourcePath || !sourcePath.toLowerCase().endsWith('.html')) {
+    return sourcePath;
+  }
+  // A symlinked page is not published, so a Markdown document of the same
+  // name wins, as it does in staging.
+  if ((await exists(sourcePath)) && !(await isSymlink(sourcePath))) {
     return sourcePath;
   }
   return (await markdownSourceFor(sourcePath)) || sourcePath;
@@ -137,7 +142,7 @@ async function sourceForPublicPath(publicPath, mounts) {
 // `plan.html` generated from `plan.md` is checked as `plan.md`, so an
 // `include plan.md` rule allows it and an `exclude plan.md` rule hides it.
 async function exclusionPathFor(repoRelative, absolutePath) {
-  if (repoRelative.toLowerCase().endsWith('.html') && !(await exists(absolutePath))) {
+  if (repoRelative.toLowerCase().endsWith('.html') && (!(await exists(absolutePath)) || (await isSymlink(absolutePath)))) {
     const markdownPath = await markdownSourceFor(absolutePath);
     if (markdownPath) {
       return path.posix.join(path.posix.dirname(repoRelative), path.basename(markdownPath));
@@ -446,11 +451,12 @@ async function main() {
     // the build publishes nothing at its path, so it 404s here as well. This
     // is checked on the file actually served: a directory's index.html here,
     // and a document's Markdown source below.
-    if (await isSymlink(finalSourcePath)) {
+    const finalExt = path.extname(finalSourcePath).toLowerCase();
+    const finalIsSymlink = await isSymlink(finalSourcePath);
+    if (finalIsSymlink && finalExt !== '.html') {
       notFoundSymlink(res, pathname);
       return;
     }
-    const finalExt = path.extname(finalSourcePath).toLowerCase();
 
     // Documents: raw Markdown is not published, and `plan.html` is rendered
     // from `plan.md` when no real page has that name.
@@ -459,10 +465,12 @@ async function main() {
       res.end(`Not found: ${pathname}`);
       return;
     }
-    const markdownPath = finalExt === '.html' && !(await exists(finalSourcePath))
+    // A symlinked page is skipped by staging, so a real `notes.md` beside a
+    // symlinked `notes.html` is what gets published at that URL.
+    const markdownPath = finalExt === '.html' && (finalIsSymlink || !(await exists(finalSourcePath)))
       ? await markdownSourceFor(finalSourcePath)
       : null;
-    if (markdownPath && (await isSymlink(markdownPath))) {
+    if ((markdownPath && (await isSymlink(markdownPath))) || (finalIsSymlink && !markdownPath)) {
       notFoundSymlink(res, pathname);
       return;
     }
