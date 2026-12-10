@@ -517,10 +517,15 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); open(false); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); open(true); }
     });
+    // Escape and Tab close it from File too: with every item disabled, focus
+    // stays on File when the menu opens.
+    wrap.addEventListener('keydown', function (e) {
+      if (menu.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close(false);
+    });
     menu.addEventListener('keydown', function (e) {
       var list = enabled(), i = list.indexOf(document.activeElement);
-      if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
-      if (e.key === 'Tab') { close(false); return; }
       if (!list.length) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
