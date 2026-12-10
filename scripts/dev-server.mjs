@@ -12,6 +12,7 @@ import { loadManifest, redirectHtml, toRedirectTarget } from './permalink-utils.
 import { completedProjectsForFile, loadProjects } from './project-utils.mjs';
 import {
   collectHtmlFiles,
+  collectSymlinkAliases,
   createExclusionChecker,
   getNormalizedMounts,
   loadManifestRules,
@@ -352,7 +353,8 @@ async function main() {
       async (publicPath) => {
         const sourcePath = await sourceForPublicPath(publicPath, mounts);
         return sourcePath ? isDocumentFile(sourcePath) : false;
-      }
+      },
+      (await collectSymlinkAliases(rootDir, manifestRules)).aliases
     );
 
     const indexKey =
@@ -388,6 +390,14 @@ async function main() {
     if (isExcluded(await exclusionPathFor(sourceRepoRelative, sourcePath), pathname.endsWith('/'))) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
       res.end(`Not found: ${pathname}`);
+      return;
+    }
+
+    // A symlinked file is only an index entry that links to its target, and
+    // the build publishes nothing at its path, so it 404s here as well.
+    if ((await fsPromises.lstat(sourcePath).catch(() => null))?.isSymbolicLink()) {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end(`Not found: ${pathname} is a symlink; open the page it points to.`);
       return;
     }
 

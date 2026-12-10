@@ -297,3 +297,110 @@ export async function collectHtmlFiles(rootDir, manifestRules) {
   });
   return [...htmlFiles].sort((a, b) => a.localeCompare(b));
 }
+
+// Symlinked files under a mount are not published (walkMountedFiles skips
+// them). Instead each one becomes an alias: its folder's index lists it, and
+// the link goes to the target's own public URL, so the target's relative
+// CSS, image, and script paths keep working. Returns
+// { aliases: [{ publicRelativePath, targetPublicPath }], problems: [string] }.
+export async function collectSymlinkAliases(rootDir, manifestRules) {
+  const mounts = getNormalizedMounts();
+  const isExcluded = createExclusionChecker(rootDir, manifestRules);
+  const aliases = [];
+  const problems = [];
+
+  const realMounts = [];
+  for (const mount of mounts) {
+    try {
+      realMounts.push({
+        mount,
+        realRoot: await fs.realpath(path.join(rootDir, mount.sourcePath)),
+        publicSegments: publicPathToSegments(mount.publicPath),
+      });
+    } catch {
+      // A missing mount (such as an uninitialised submodule) has no aliases.
+    }
+  }
+
+  function toPublicPath(realTarget) {
+    for (const { mount, realRoot, publicSegments } of realMounts) {
+      const rel = path.relative(realRoot, realTarget);
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+        continue;
+      }
+      const relPosix = toPosix(rel);
+      const repoRelative = toPosix(path.join(mount.sourcePath, relPosix));
+      if (isExcluded(repoRelative, false)) {
+        return { excluded: true };
+      }
+      let publicPath = publicSegments.length
+        ? path.posix.join(...publicSegments, relPosix)
+        : relPosix;
+      if (publicPath.toLowerCase().endsWith('.md')) {
+        publicPath = publicPath.replace(/\.md$/i, '.html');
+      }
+      return { publicPath };
+    }
+    return null;
+  }
+
+  for (const { mount, realRoot, publicSegments } of realMounts) {
+    async function walk(relativeDir = '') {
+      const entries = await fs.readdir(path.join(realRoot, relativeDir), { withFileTypes: true });
+      for (const entry of entries) {
+        const sourceRelative = relativeDir ? path.posix.join(relativeDir, entry.name) : entry.name;
+        const sourceRepoRelative = toPosix(path.join(mount.sourcePath, sourceRelative));
+
+        if (entry.isDirectory()) {
+          if (!isExcluded(sourceRepoRelative, true)) {
+            await walk(sourceRelative);
+          }
+          continue;
+        }
+        if (!entry.isSymbolicLink() || isExcluded(sourceRepoRelative, false)) {
+          continue;
+        }
+
+        const linkPath = path.join(realRoot, sourceRelative);
+        let realTarget;
+        let stat;
+        try {
+          realTarget = await fs.realpath(linkPath);
+          stat = await fs.stat(realTarget);
+        } catch {
+          problems.push(`${sourceRepoRelative}: broken symlink`);
+          continue;
+        }
+        if (!stat.isFile()) {
+          problems.push(`${sourceRepoRelative}: only symlinks to files are supported`);
+          continue;
+        }
+        const mapped = toPublicPath(realTarget);
+        if (!mapped) {
+          problems.push(`${sourceRepoRelative}: target is outside the published folders`);
+          continue;
+        }
+        if (mapped.excluded) {
+          problems.push(`${sourceRepoRelative}: target is excluded from the site`);
+          continue;
+        }
+
+        let publicRelativePath = publicSegments.length
+          ? path.posix.join(...publicSegments, sourceRelative)
+          : sourceRelative;
+        if (publicRelativePath.toLowerCase().endsWith('.md')) {
+          publicRelativePath = publicRelativePath.replace(/\.md$/i, '.html');
+        }
+        if (!publicRelativePath.toLowerCase().endsWith('.html')) {
+          // Only pages appear in indexes; other symlinked files are ignored.
+          continue;
+        }
+        aliases.push({ publicRelativePath, targetPublicPath: mapped.publicPath });
+      }
+    }
+    await walk();
+  }
+
+  aliases.sort((a, b) => a.publicRelativePath.localeCompare(b.publicRelativePath));
+  return { aliases, problems };
+}

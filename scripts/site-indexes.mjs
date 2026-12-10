@@ -651,6 +651,8 @@ function renderTree(node, indent = '      ', pathPrefix = '', pageDepth = 0, pro
   // the site root (constant across this recursion), not how deep `pathPrefix`
   // has nested within that single page's listing — those are different axes.
   const rootPrefix = '../'.repeat(pageDepth);
+  // An alias (a symlink in the source) links to its target's own URL.
+  const fileHref = (file) => (file.aliasOf ? `${rootPrefix}${file.aliasOf}` : `${pathPrefix}${file.name}`);
 
   // A folder with documents lists them in their own group above its slide
   // decks; a folder of slide decks alone stays a plain list.
@@ -672,7 +674,7 @@ function renderTree(node, indent = '      ', pathPrefix = '', pageDepth = 0, pro
   if (documents.length) {
     openGroup('Documents');
     for (const file of documents) {
-      const relativeHref = `${pathPrefix}${file.name}`;
+      const relativeHref = fileHref(file);
       lines.push(
         `${fileIndent}<li class="file document"><span class="file-main">` +
           `<a href="${escapeHtml(relativeHref)}" class="open-new" target="_blank" rel="noopener" aria-label="Open ${escapeHtml(file.title)} in a new window" title="Open in a new window">${ICON_NEW_WINDOW}</a>` +
@@ -687,7 +689,7 @@ function renderTree(node, indent = '      ', pathPrefix = '', pageDepth = 0, pro
   }
 
   for (const file of decks) {
-    const relativeHref = `${pathPrefix}${file.name}`;
+    const relativeHref = fileHref(file);
     const permalinkHref = file.permalinkHash ? `${rootPrefix}p/${file.permalinkHash}.html` : null;
     // The syncdeck link is fed to ActiveBits as presentationUrl, so route it
     // through our own stable permalink when one exists rather than the raw
@@ -774,12 +776,16 @@ function describeContents(node) {
 // where `projects` is the registry from loadProjects(). Completed projects are
 // left off the pages entirely. `isDocumentForPublicPath` (optional) marks
 // document pages (rendered Markdown), which are listed under Documents.
+// `aliases` (optional) are symlinked pages from collectSymlinkAliases():
+// { publicRelativePath, targetPublicPath }. Each is listed where the link
+// sits, with the target's title and details, and links to the target's URL.
 export async function buildIndexPages(
   htmlFiles,
   getTitleForPublicPath,
   getPermalinkForPublicPath,
   projectInfo = null,
-  isDocumentForPublicPath = null
+  isDocumentForPublicPath = null,
+  aliases = []
 ) {
   const projects = (projectInfo?.projects || []).filter((project) => !project.complete);
   const generatedAtDt = new Date();
@@ -791,11 +797,22 @@ export async function buildIndexPages(
     .filter((file) => file.toLowerCase().endsWith('.html') && path.posix.basename(file) !== 'index.html')
     .sort((a, b) => NATURAL_COLLATOR.compare(a, b));
 
+  const listings = normalized.map((rel) => ({ rel, listAt: rel, aliasOf: null }));
+  for (const alias of aliases) {
+    const listAt = alias.publicRelativePath.replace(/\\/g, '/');
+    if (path.posix.basename(listAt) === 'index.html' || normalized.includes(listAt)) {
+      continue;
+    }
+    listings.push({ rel: alias.targetPublicPath, listAt, aliasOf: alias.targetPublicPath });
+  }
+
   const titledEntries = [];
-  for (const rel of normalized) {
+  for (const { rel, listAt, aliasOf } of listings) {
     const document = isDocumentForPublicPath ? await isDocumentForPublicPath(rel) : false;
     titledEntries.push({
       rel,
+      listAt,
+      aliasOf,
       title: await getTitleForPublicPath(rel),
       document,
       permalinkHash: !document && getPermalinkForPublicPath ? await getPermalinkForPublicPath(rel) : null,
@@ -806,7 +823,7 @@ export async function buildIndexPages(
   const tree = { files: [], dirs: new Map() };
   for (const entry of titledEntries) {
     const relPath = entry.rel;
-    const parsed = path.posix.parse(relPath);
+    const parsed = path.posix.parse(entry.listAt);
 
     let node = tree;
     const parts = parsed.dir ? parsed.dir.split('/').filter(Boolean) : [];
@@ -819,6 +836,7 @@ export async function buildIndexPages(
     node.files.push({
       name: parsed.base,
       rel: relPath,
+      aliasOf: entry.aliasOf,
       title: entry.title,
       document: entry.document,
       permalinkHash: entry.permalinkHash,
