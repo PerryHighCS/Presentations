@@ -39,10 +39,14 @@ DOC_META = re.compile(r'<meta\s+name=["\']syncdeck-doc-type["\']\s+content=["\']
 def document_pages():
     pages = []
     for path in sorted(glob.glob(os.path.join(ROOT, 'Decks', '**', '*.html'), recursive=True)):
+        if os.path.islink(path):  # a symlink is an index alias, not a page
+            continue
         with open(path, encoding='utf-8') as f:
             if DOC_META.search(f.read()):
                 pages.append(os.path.relpath(path, ROOT))
     for path in sorted(glob.glob(os.path.join(ROOT, 'Decks', '**', '*.md'), recursive=True)):
+        if os.path.islink(path):
+            continue
         pages.append(os.path.relpath(path[:-3] + '.html', ROOT) + '#md')
     return pages
 

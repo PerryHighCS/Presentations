@@ -212,6 +212,18 @@ Because of that:
   `scripts/check-worksheet-sync.mjs`, which is optional per page, the print selector, and
   `print_check.py`), read `.agent/knowledge/printable-worksheets.md`.
 
+## Listing a Page in Another Folder
+
+To list one page in a second folder's index (a shared formula sheet in a review folder, say), add a
+relative symlink to the page file: `ln -s ../AR2_Formula_Reference_Sheet.html "Decks/AR2/Semester 1 Review/"`.
+The build publishes nothing at the symlink's path. The folder index lists it with the target's
+title, permalink, and project chips, and links straight to the target's own URL, so the target's
+relative CSS, image, and script paths keep working. The dev server lists it the same way and
+returns 404 for the symlink path itself. Only links to files inside a published mount work; a
+broken link, a link to a folder, or a link to an excluded or unpublished page is skipped, and
+`generate-site-indexes.mjs` prints a warning for it. The logic is `collectSymlinkAliases()` in
+`scripts/site-utils.mjs`.
+
 ## Agent Tools (Checking Decks in a Browser)
 
 `.agent/tools/` holds Playwright scripts for checking decks against the dev
