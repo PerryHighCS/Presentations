@@ -29,7 +29,10 @@ mkdir -p "$(dirname "$EXCLUDE")"
 if ! grep -Fxq "/Keys/" "$EXCLUDE" 2>/dev/null; then
   echo "/Keys/" >> "$EXCLUDE"
 fi
-if [ ! -d "$KEYS_DIR/.git" ]; then
+# Only clone when nothing is at Keys/: an existing folder (a clone, a
+# worktree whose .git is a file, or hand-saved answers) is never touched.
+# A failed clone removes only the folder this script just tried to create.
+if [ ! -e "$KEYS_DIR" ]; then
   if GIT_TERMINAL_PROMPT=0 git clone --quiet https://github.com/PerryHighCS/Keys.git "$KEYS_DIR" 2>/dev/null; then
     echo "Cloned the answer keys into Keys/."
   else
@@ -37,6 +40,6 @@ if [ ! -d "$KEYS_DIR/.git" ]; then
     echo "Note: could not clone PerryHighCS/Keys (no access?). Clone it into Keys/ by hand if you need the answer keys."
   fi
 fi
-if [ -d "$KEYS_DIR/.git" ] && ! git config --global --get-all safe.directory | grep -Fxq "$KEYS_DIR"; then
+if [ -e "$KEYS_DIR/.git" ] && ! git config --global --get-all safe.directory | grep -Fxq "$KEYS_DIR"; then
   git config --global --add safe.directory "$KEYS_DIR"
 fi
