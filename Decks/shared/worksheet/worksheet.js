@@ -12,7 +12,8 @@
         and radio buttons by their name. Fields that share a key stay in
         step (two Name boxes).
      4. Wires the top bar: Print (#print-btn), which opens the print
-        dialog, and Clear (#clear-btn).
+        dialog, and Clear (#clear-btn). It adds Save answers and Open
+        answers next to them (answer files, below).
 
    Saved answers are one flat object of string values, stored as an
    opaque JSON string. The default adapter keeps it in localStorage under
@@ -26,6 +27,15 @@
      adapter.save(blob)  stores the string
    Worksheet.exportState() and Worksheet.importState(blob) read and
    replace the whole state as the same string.
+
+   Answer files: Save answers downloads the page's answers as JSON,
+     { "worksheet": "<worksheet id>", "title": "...", "saved": "<ISO time>",
+       "answers": { "<key>": "<value>", ... } }
+   and Open answers loads one, after asking before it replaces answers
+   on the page or loads a file saved from a different worksheet. A file
+   may also be a bare { key: value } object, and fields other than
+   "answers" are ignored, so an answer key's .answers.json opens too.
+   Turn the buttons off with data-answer-files="off" on .ws-actions.
 
    Adding a question type: Worksheet.component(name, selector, init),
    where init(el, ws) runs once per matching element. ws.get(key) and
@@ -284,6 +294,97 @@
     });
   }
 
+  /* ─── Answer files ─────────────────────────────────────────────── */
+  function answersFile() {
+    return {
+      worksheet: worksheetId(),
+      title: document.title,
+      saved: new Date().toISOString(),
+      answers: JSON.parse(JSON.stringify(state))
+    };
+  }
+
+  function fileSlug(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  }
+
+  function saveAnswersFile() {
+    var blob = new Blob([JSON.stringify(answersFile(), null, 2) + '\n'], { type: 'application/json' });
+    var name = [fileSlug(document.title) || 'worksheet', fileSlug(state.name) || 'answers'].join('-') + '.json';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  // The answers in a parsed file, as a flat object of strings, or null.
+  function answersIn(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    var source = data.answers && typeof data.answers === 'object' && !Array.isArray(data.answers) ? data.answers : data;
+    var out = {};
+    Object.keys(source).forEach(function (k) {
+      var v = source[k];
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+        if (String(v) !== '') out[k] = String(v);
+      }
+    });
+    return out;
+  }
+
+  function openAnswersFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try { data = JSON.parse(reader.result); } catch (e) { data = null; }
+      var answers = answersIn(data);
+      if (!answers || !Object.keys(answers).length) {
+        alert(file.name + ' is not a worksheet answer file.');
+        return;
+      }
+      var from = data.worksheet;
+      var id = worksheetId();
+      if (typeof from === 'string' && from !== id &&
+          !confirm(file.name + ' was saved from a different worksheet (' + from + '). Open it anyway?')) return;
+      if (Object.keys(state).length &&
+          !confirm('Replace the answers on this page with the ones in ' + file.name + '?')) return;
+      Worksheet.importState(JSON.stringify(answers));
+    };
+    reader.readAsText(file);
+  }
+
+  function bindAnswerFiles() {
+    var actions = document.querySelector('.ws-bar .ws-actions');
+    if (!actions || actions.getAttribute('data-answer-files') === 'off') return;
+    var save = document.createElement('button');
+    save.type = 'button';
+    save.id = 'save-answers-btn';
+    save.textContent = 'Save answers';
+    save.title = 'Download your answers as a file';
+    save.addEventListener('click', saveAnswersFile);
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.hidden = true;
+    input.addEventListener('change', function () {
+      if (input.files && input.files[0]) openAnswersFile(input.files[0]);
+      input.value = '';
+    });
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.id = 'open-answers-btn';
+    open.textContent = 'Open answers…';
+    open.title = 'Load answers from a saved file';
+    open.addEventListener('click', function () { input.click(); });
+    var clear = document.getElementById('clear-btn');
+    var before = clear && clear.parentNode === actions ? clear : null;
+    actions.insertBefore(save, before);
+    actions.insertBefore(open, before);
+    actions.appendChild(input);
+  }
+
   function start() {
     if (started) return;
     started = true;
@@ -295,6 +396,7 @@
       });
       bindFields();
       bindPrint();
+      bindAnswerFiles();
       document.dispatchEvent(new CustomEvent('worksheet:ready'));
     });
   }
@@ -306,6 +408,8 @@
     },
     useStorage: function (a) { adapter = a; },
     exportState: function () { return JSON.stringify(state); },
+    // The object Save answers downloads; Open answers reads the same shape.
+    answersFile: answersFile,
     importState: function (blob) { state = parse(blob); persist(); location.reload(); },
     get: ws.get,
     set: ws.set,

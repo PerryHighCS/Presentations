@@ -72,6 +72,24 @@ Worksheet.useStorage({
 it and reloads. `Worksheet.get(key)` and `Worksheet.set(key, value)` read and write one value.
 The page dispatches `worksheet:ready` on `document` once components and fields are set up.
 
+### Answer files
+
+The library adds **Save answers** and **Open answers…** to every page's top bar (before
+`#clear-btn`, inside `.ws-actions`), so no page markup is needed. Save downloads the answers as
+`<title>-<name>.json`:
+
+```json
+{ "worksheet": "<worksheet id>", "title": "<page title>", "saved": "<ISO time>",
+  "answers": { "name": "Ada", "ws1-3": "...", "ws1-11": "B" } }
+```
+
+Open loads such a file. It asks before replacing answers already on the page, and before loading a
+file whose `worksheet` is a different id. It also accepts a bare `{ key: value }` object, and
+ignores fields other than `answers`, so an answer key's `Keys/**/*.answers.json` opens on the
+real worksheet. A student can hand in or move their work as a file, and a teacher can open it.
+`Worksheet.answersFile()` returns the object Save writes. Turn the buttons off for a page with
+`<div class="ws-actions" data-answer-files="off">`.
+
 Keys: any `input`, `textarea`, or `select` with `data-save="key"` is saved, and fields that
 share a key stay in sync (a Name box on every part). Radio buttons inside `<main>` save under
 their `name`. Prefix keys with the section's `data-ws` value (`ws3-4a`) so every key on the
