@@ -13,7 +13,9 @@
         step (two Name boxes).
      4. Wires the top bar: Print (#print-btn), which opens the print
         dialog, and Clear (#clear-btn). It adds Save answers and Open
-        answers next to them (answer files, below).
+        answers (answer files, below), then gathers Open, Save, and Print
+        into a File menu on the left of the bar, leaving Clear alone on
+        the right.
 
    Saved answers are one flat object of string values, stored as an
    opaque JSON string. The default adapter keeps it in localStorage under
@@ -39,6 +41,8 @@
    file may be a bare, non-empty { key: value } object. Fields other than
    "answers" are ignored, so an answer key's .answers.json opens too.
    Turn the buttons off with data-answer-files="off" on .ws-actions.
+   A page with no answer fields (a formula sheet) gets neither, and its
+   #clear-btn is hidden: the bar shows only Print.
 
    Adding a question type: Worksheet.component(name, selector, init),
    where init(el, ws) runs once per matching element. ws.get(key) and
@@ -312,7 +316,9 @@
     var printBtn = document.getElementById('print-btn');
     if (printBtn) {
       var dialog = buildPrintDialog();
-      printBtn.textContent = 'Print…';
+      // Not "Print…": the ellipsis glyph sits mid-line in the worksheet
+      // fonts and reads as dots.
+      printBtn.textContent = 'Print';
       printBtn.addEventListener('click', function () { dialog.showModal(); });
     }
     var clearBtn = document.getElementById('clear-btn');
@@ -405,6 +411,17 @@
     reader.readAsText(file);
   }
 
+  // Anything the page saves: data-save fields, radios, and pixel grids,
+  // checked after the components have built their inputs.
+  function hasAnswerFields() {
+    return !!document.querySelector('main [data-save], main input[type="radio"], main [data-save-grid]');
+  }
+
+  function hideClear() {
+    var clear = document.getElementById('clear-btn');
+    if (clear) clear.hidden = true;
+  }
+
   function bindAnswerFiles() {
     var actions = document.querySelector('.ws-bar .ws-actions');
     if (!actions || actions.getAttribute('data-answer-files') === 'off') return;
@@ -425,7 +442,7 @@
     var open = document.createElement('button');
     open.type = 'button';
     open.id = 'open-answers-btn';
-    open.textContent = 'Open answers…';
+    open.textContent = 'Open answers';
     open.title = 'Load answers from a saved file';
     open.addEventListener('click', function () { if (!importing) input.click(); });
     var clear = document.getElementById('clear-btn');
@@ -433,6 +450,89 @@
     actions.insertBefore(save, before);
     actions.insertBefore(open, before);
     actions.appendChild(input);
+  }
+
+  /* ─── File menu ──────────────────────────────────────────────────
+     Open answers, Save answers, and Print move into a File menu at the
+     left of the top bar (only when the page has answer files; otherwise
+     Print stays a plain button); the rest of .ws-actions (Clear) stays on the
+     right. The items keep their ids, so the import lock and the checking
+     tools still find them. Keyboard: Enter, Space, or Down opens it; Up
+     and Down move; Home and End jump; Escape or Tab closes it. */
+  function buildFileMenu() {
+    var bar = document.querySelector('.ws-bar');
+    var actions = bar && bar.querySelector('.ws-actions');
+    if (!actions) return;
+    var items = ['open-answers-btn', 'save-answers-btn', 'print-btn'].map(function (id) {
+      return document.getElementById(id);
+    }).filter(function (el) { return el && actions.contains(el); });
+    // Print alone (no answer files) stays a plain button.
+    if (!items.some(function (el) { return el.id !== 'print-btn'; })) return;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'ws-file';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'file-menu-btn';
+    btn.className = 'ws-file-btn';
+    btn.setAttribute('aria-haspopup', 'menu');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'ws-file-menu');
+    btn.innerHTML = 'File <span class="ws-caret" aria-hidden="true">&#9662;</span>';
+    var menu = document.createElement('div');
+    menu.id = 'ws-file-menu';
+    menu.className = 'ws-file-menu';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-labelledby', 'file-menu-btn');
+    menu.hidden = true;
+    items.forEach(function (item) {
+      item.classList.remove('primary');
+      item.setAttribute('role', 'menuitem');
+      item.tabIndex = -1;
+      // Close first and put focus back on File, before the action runs: the
+      // item is about to be hidden, Save leaves focus where it is, and Print's
+      // dialog returns focus to whatever had it when it opened.
+      item.addEventListener('click', function () { close(true); }, true);
+      menu.appendChild(item);
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    bar.insertBefore(wrap, bar.firstChild);
+
+    function enabled() { return items.filter(function (i) { return !i.disabled; }); }
+    function open(focusLast) {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      var list = enabled();
+      if (list.length) list[focusLast ? list.length - 1 : 0].focus();
+    }
+    function close(refocus) {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      if (refocus) btn.focus();
+    }
+    btn.addEventListener('click', function () { if (menu.hidden) open(false); else close(true); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); open(false); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); open(true); }
+    });
+    // Escape and Tab close it from File too: with every item disabled, focus
+    // stays on File when the menu opens.
+    wrap.addEventListener('keydown', function (e) {
+      if (menu.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close(false);
+    });
+    menu.addEventListener('keydown', function (e) {
+      var list = enabled(), i = list.indexOf(document.activeElement);
+      if (!list.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+    });
+    document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(false); });
   }
 
   function start() {
@@ -446,7 +546,9 @@
       });
       bindFields();
       bindPrint();
-      bindAnswerFiles();
+      if (hasAnswerFields()) bindAnswerFiles();
+      else hideClear();
+      buildFileMenu();
       document.dispatchEvent(new CustomEvent('worksheet:ready'));
     });
   }

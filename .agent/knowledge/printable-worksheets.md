@@ -160,7 +160,7 @@ measures collapsed borders and reports this as OVERFLOW.
 
 ## Print dialog
 
-The Print button in the top bar (`<button id="print-btn">Print&hellip;</button>`) opens a dialog
+The Print item in the top bar's File menu (the page's `<button id="print-btn">Print&hellip;</button>`, which the library moves into the menu) opens a dialog
 that the library builds, so a page needs no menu markup:
 
 - **What to print:** a dropdown with "Everything" or one part. Each element with `data-print="Label"` becomes a

@@ -45,13 +45,13 @@ needs a different layout, that is a new option in the library.
 
 | Variable | Use |
 |---|---|
-| `--ws-accent` | Links, focus rings, the Print button, radio buttons |
+| `--ws-accent` | Links, focus rings, the print dialog's Print button, radio buttons |
 | `--ws-band`, `--ws-band-text` | Section and day header bands |
 | `--ws-text`, `--ws-muted`, `--ws-bg`, `--ws-soft`, `--ws-border`, `--ws-rule`, `--ws-dot` | Body text, hints, page, panels, borders, writing lines, drawing-space dots |
 | `--ws-font`, `--ws-mono` | Body and code fonts (load any web font you name; `check-fonts` runs on these pages) |
 | `--ws-print-scale` | Print size, default 1.5 (about the 17px screen size). Text, writing lines, and boxes scale together. Set 1 on a page that must stay compact (about 8.5pt body text), such as the CSP review packet, and check `data-print-pages` after changing it |
 
-Keep every text color at 7:1 contrast on its background: `--ws-text` and `--ws-muted` on white, `--ws-band-text` on `--ws-band`, `--ws-accent` on `--ws-soft` (the top bar link), and white on `--ws-accent` (the Print button). Check a new theme with `python3 .agent/tools/contrast_check.py <page>`. Existing themes:
+Keep every text color at 7:1 contrast on its background: `--ws-text` and `--ws-muted` on white, `--ws-band-text` on `--ws-band`, `--ws-accent` on `--ws-soft` (the top bar link), and white on `--ws-accent` (the print dialog's Print button). Check a new theme with `python3 .agent/tools/contrast_check.py <page>`. Existing themes:
 `Decks/CSP/worksheet-theme.css`, `Decks/AR1/worksheet-theme.css`, and `Decks/HPy/worksheet-theme.css` (which also loads Manrope and Fira Code).
 
 ## Saving and storage
@@ -81,9 +81,20 @@ The page dispatches `worksheet:ready` on `document` once components and fields a
 
 ### Answer files
 
-The library adds **Save answers** and **Open answers…** to every page's top bar (before
-`#clear-btn`, inside `.ws-actions`), so no page markup is needed. Save downloads the answers as
-`<title>-<name>.json`:
+The library adds **Save answers** and **Open answers** to every page, so no page markup is needed.
+It then gathers Open answers, Save answers, and the page's `#print-btn` into a **File** menu
+(`buildFileMenu()`) at the left end of the top bar, and leaves `#clear-btn` alone in `.ws-actions`
+on the right. Labels have no ellipsis ("Print", "Open answers"), because the glyph reads as dots
+in the worksheet fonts. The menu supports the arrow keys, Home,
+End, Escape, and Tab, skips disabled items (such as during the import lock), and closes on an outside
+click. Pages keep the same markup: `.ws-actions` with `#print-btn` and, optionally, `#clear-btn`.
+
+A page with no answer fields (no `data-save`, radio, or `data-save-grid` in `main` once the
+components have run, such as a formula sheet) gets no Save or Open, its `#clear-btn` is hidden,
+and no File menu is built: the bar shows a plain Print button. A page with
+`data-answer-files="off"` also keeps a plain Print button beside Clear.
+
+Save downloads the answers as `<title>-<name>.json`:
 
 ```json
 { "worksheet": "<worksheet id>", "title": "<page title>", "saved": "<ISO time>",
