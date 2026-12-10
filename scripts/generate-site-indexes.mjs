@@ -4,15 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 import { buildIndexPages, defaultTitleForFile, isDocumentFile, permalinkHashForFile } from './site-indexes.mjs';
 import { completedProjectsForFile, loadProjects } from './project-utils.mjs';
-import { collectSymlinkAliases, createExclusionChecker, loadManifestRules } from './site-utils.mjs';
+import { collectSymlinkAliases, createExclusionChecker, isHiddenPath, loadManifestRules } from './site-utils.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const siteDir = path.resolve(rootDir, process.argv[2] || '.build/site');
-
-function isHidden(relPath) {
-  return relPath.split('/').some((part) => part.startsWith('.'));
-}
 
 async function collectHtmlFiles(baseDir, relativeDir = '') {
   const dir = path.join(baseDir, relativeDir);
@@ -21,7 +17,7 @@ async function collectHtmlFiles(baseDir, relativeDir = '') {
 
   for (const entry of entries) {
     const rel = relativeDir ? path.posix.join(relativeDir, entry.name) : entry.name;
-    if (isHidden(rel)) {
+    if (isHiddenPath(rel)) {
       continue;
     }
     const absolute = path.join(baseDir, rel);

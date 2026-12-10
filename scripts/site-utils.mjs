@@ -298,6 +298,12 @@ export async function collectHtmlFiles(rootDir, manifestRules) {
   return [...htmlFiles].sort((a, b) => a.localeCompare(b));
 }
 
+// True when any segment of a posix path starts with a dot, the rule the site
+// indexes use to leave hidden files and folders out.
+export function isHiddenPath(relPath) {
+  return relPath.split('/').some((part) => part.startsWith('.'));
+}
+
 // Symlinked files under a mount are not published (walkMountedFiles skips
 // them). Instead each one becomes an alias: its folder's index lists it, and
 // the link goes to the target's own public URL, so the target's relative
@@ -399,6 +405,11 @@ export async function collectSymlinkAliases(rootDir, manifestRules) {
           // Only pages that link to listed pages appear in indexes; other
           // symlinked files are ignored, and a folder's index.html is never
           // listed as a page.
+          continue;
+        }
+        if (isHiddenPath(publicRelativePath) || isHiddenPath(mapped.publicPath)) {
+          // Indexes never list anything under a dot-folder, so an alias there,
+          // or one pointing into one, would expose a hidden folder.
           continue;
         }
         aliases.push({ publicRelativePath, targetPublicPath: mapped.publicPath });
