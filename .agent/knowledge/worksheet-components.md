@@ -69,8 +69,9 @@ Worksheet.useStorage({
 ```
 
 `Worksheet.exportState()` returns the same string and `Worksheet.importState(blob)` replaces
-it and reloads. If the storage adapter does not keep the new state (storage blocked or full),
-`importState` keeps the old state, does not reload, and returns `false`. `Worksheet.get(key)` and `Worksheet.set(key, value)` read and write one value.
+it and reloads, returning a Promise of `true`. If the storage adapter does not keep the new state
+(storage blocked or full), `importState` keeps the old state, does not reload, and the Promise gives
+`false`. It awaits the adapter's `save` and `load`, so adapters that return Promises work too. `Worksheet.get(key)` and `Worksheet.set(key, value)` read and write one value.
 The page dispatches `worksheet:ready` on `document` once components and fields are set up.
 
 ### Answer files

@@ -27,8 +27,8 @@
      adapter.save(blob)  stores the string
    Worksheet.exportState() and Worksheet.importState(blob) read and
    replace the whole state as the same string. importState reloads the
-   page to show the new state, and returns false without reloading if
-   the storage adapter did not keep it.
+   page to show the new state and returns a Promise of true, or of false
+   without reloading if the storage adapter did not keep it.
 
    Answer files: Save answers downloads the page's answers as JSON,
      { "worksheet": "<worksheet id>", "title": "...", "saved": "<ISO time>",
@@ -365,10 +365,12 @@
           !confirm(file.name + ' was saved from a different worksheet (' + from + '). Open it anyway?')) return;
       if (Object.keys(state).length &&
           !confirm('Replace the answers on this page with the ones in ' + file.name + '?')) return;
-      if (!Worksheet.importState(JSON.stringify(answers))) {
-        alert('This browser is not letting the page save, so ' + file.name + ' could not be opened. ' +
-          'Check that the browser allows this site to store data, or leave private browsing.');
-      }
+      Worksheet.importState(JSON.stringify(answers)).then(function (ok) {
+        if (!ok) {
+          alert('This browser is not letting the page save, so ' + file.name + ' could not be opened. ' +
+            'Check that the browser allows this site to store data, or leave private browsing.');
+        }
+      });
     };
     reader.readAsText(file);
   }
@@ -428,16 +430,25 @@
     exportState: function () { return JSON.stringify(state); },
     // The object Save answers downloads; Open answers reads the same shape.
     answersFile: answersFile,
-    // Replaces the state and reloads to show it. If the storage adapter did
-    // not keep the new state (storage blocked or full), the reload would lose
-    // it, so the old state stays, nothing reloads, and this returns false.
+    // Replaces the state and reloads to show it. Returns a Promise of true.
+    // If the storage adapter did not keep the new state (storage blocked or
+    // full), the reload would lose it, so the old state stays, nothing
+    // reloads, and the Promise gives false. The adapter's save and load may
+    // each return a Promise; both are awaited before the check.
     importState: function (blob) {
       var before = state;
       state = parse(blob);
-      persist();
-      if (adapter.load() !== JSON.stringify(state)) { state = before; persist(); return false; }
-      location.reload();
-      return true;
+      var wanted = JSON.stringify(state);
+      return Promise.resolve()
+        .then(function () { return adapter.save(wanted); })
+        .then(function () { return adapter.load(); })
+        .then(function (saved) { return saved === wanted; }, function () { return false; })
+        .then(function (ok) {
+          if (ok) { location.reload(); return true; }
+          state = before;
+          try { persist(); } catch (e) { /* the old state is still in memory */ }
+          return false;
+        });
     },
     get: ws.get,
     set: ws.set,
