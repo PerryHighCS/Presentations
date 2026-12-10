@@ -55,6 +55,19 @@
   var state = {};
   var adapter = null;
   var started = false;
+  // True while importState waits on the adapter. Edits, Clear, and another
+  // Open are held off until it finishes, so nothing can write between the
+  // save and the readback that checks it.
+  var importing = false;
+
+  function lockForImport(on) {
+    var main = document.querySelector('main');
+    if (main) main.inert = on;
+    ['clear-btn', 'open-answers-btn'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = on;
+    });
+  }
 
   function worksheetId() {
     var meta = document.querySelector('meta[name="worksheet-id"]');
@@ -85,6 +98,7 @@
   var ws = {
     get: function (key) { return Object.prototype.hasOwnProperty.call(state, key) ? state[key] : undefined; },
     set: function (key, value) {
+      if (importing) return;
       if (value === '' || value == null) delete state[key];
       else state[key] = String(value);
       persist();
@@ -290,6 +304,7 @@
     }
     var clearBtn = document.getElementById('clear-btn');
     if (clearBtn) clearBtn.addEventListener('click', function () {
+      if (importing) return;
       if (!confirm('Clear every answer on this page?')) return;
       state = {};
       persist();
@@ -397,7 +412,7 @@
     open.id = 'open-answers-btn';
     open.textContent = 'Open answers…';
     open.title = 'Load answers from a saved file';
-    open.addEventListener('click', function () { input.click(); });
+    open.addEventListener('click', function () { if (!importing) input.click(); });
     var clear = document.getElementById('clear-btn');
     var before = clear && clear.parentNode === actions ? clear : null;
     actions.insertBefore(save, before);
@@ -434,8 +449,13 @@
     // If the storage adapter did not keep the new state (storage blocked or
     // full), the reload would lose it, so the old state stays, nothing
     // reloads, and the Promise gives false. The adapter's save and load may
-    // each return a Promise; both are awaited before the check.
+    // each return a Promise; both are awaited before the check. While it
+    // waits, the page is locked (edits, Clear, and Open are held off), and a
+    // second importState gives false at once.
     importState: function (blob) {
+      if (importing) return Promise.resolve(false);
+      importing = true;
+      lockForImport(true);
       var before = state;
       state = parse(blob);
       var wanted = JSON.stringify(state);
@@ -447,6 +467,8 @@
           if (ok) { location.reload(); return true; }
           state = before;
           try { persist(); } catch (e) { /* the old state is still in memory */ }
+          importing = false;
+          lockForImport(false);
           return false;
         });
     },
