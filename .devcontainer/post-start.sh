@@ -18,3 +18,25 @@ done
 if ! git -C "$WORKSPACE_DIR" remote get-url syncdeck-agent-skills >/dev/null 2>&1; then
   git -C "$WORKSPACE_DIR" remote add syncdeck-agent-skills https://github.com/PerryHighCS/syncdeck-agent-skills
 fi
+
+# The answer keys live in the private PerryHighCS/Keys repo, cloned into
+# Keys/ and hidden from this repo through .git/info/exclude (see the Keys
+# README). Clone it if it is missing. Without access (a fork, or a Codespace
+# that was not granted the repo), print a note and carry on.
+KEYS_DIR="$WORKSPACE_DIR/Keys"
+EXCLUDE="$WORKSPACE_DIR/.git/info/exclude"
+mkdir -p "$(dirname "$EXCLUDE")"
+if ! grep -Fxq "/Keys/" "$EXCLUDE" 2>/dev/null; then
+  echo "/Keys/" >> "$EXCLUDE"
+fi
+if [ ! -d "$KEYS_DIR/.git" ]; then
+  if GIT_TERMINAL_PROMPT=0 git clone --quiet https://github.com/PerryHighCS/Keys.git "$KEYS_DIR" 2>/dev/null; then
+    echo "Cloned the answer keys into Keys/."
+  else
+    rm -rf "$KEYS_DIR"
+    echo "Note: could not clone PerryHighCS/Keys (no access?). Clone it into Keys/ by hand if you need the answer keys."
+  fi
+fi
+if [ -d "$KEYS_DIR/.git" ] && ! git config --global --get-all safe.directory | grep -Fxq "$KEYS_DIR"; then
+  git config --global --add safe.directory "$KEYS_DIR"
+fi
