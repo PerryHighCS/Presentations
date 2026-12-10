@@ -24,9 +24,16 @@ fi
 # README). Clone it if it is missing. Without access (a fork, or a Codespace
 # that was not granted the repo), print a note and carry on.
 KEYS_DIR="$WORKSPACE_DIR/Keys"
-EXCLUDE="$WORKSPACE_DIR/.git/info/exclude"
+# Ask git where the exclude file is: in a linked worktree or a checkout
+# made with --separate-git-dir, .git is a file, not a folder.
+EXCLUDE="$(git -C "$WORKSPACE_DIR" rev-parse --path-format=absolute --git-path info/exclude)"
 mkdir -p "$(dirname "$EXCLUDE")"
 if ! grep -Fxq "/Keys/" "$EXCLUDE" 2>/dev/null; then
+  # Start a new line first if the file does not end with one, so the rule
+  # is not glued onto the last pattern.
+  if [ -s "$EXCLUDE" ] && [ -n "$(tail -c 1 "$EXCLUDE")" ]; then
+    echo >> "$EXCLUDE"
+  fi
   echo "/Keys/" >> "$EXCLUDE"
 fi
 # Only clone when nothing is at Keys/: an existing folder (a clone, a
