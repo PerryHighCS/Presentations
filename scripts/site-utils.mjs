@@ -391,8 +391,12 @@ export async function collectSymlinkAliases(rootDir, manifestRules) {
         if (publicRelativePath.toLowerCase().endsWith('.md')) {
           publicRelativePath = publicRelativePath.replace(/\.md$/i, '.html');
         }
-        if (!publicRelativePath.toLowerCase().endsWith('.html')) {
-          // Only pages appear in indexes; other symlinked files are ignored.
+        if (
+          !publicRelativePath.toLowerCase().endsWith('.html') ||
+          !mapped.publicPath.toLowerCase().endsWith('.html')
+        ) {
+          // Only pages that link to pages appear in indexes; other symlinked
+          // files are ignored.
           continue;
         }
         aliases.push({ publicRelativePath, targetPublicPath: mapped.publicPath });

@@ -146,6 +146,15 @@ async function exclusionPathFor(repoRelative, absolutePath) {
   return repoRelative;
 }
 
+async function isSymlink(filePath) {
+  return Boolean((await fsPromises.lstat(filePath).catch(() => null))?.isSymbolicLink());
+}
+
+function notFoundSymlink(res, pathname) {
+  res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+  res.end(`Not found: ${pathname} is a symlink; open the page it points to.`);
+}
+
 async function exists(filePath) {
   try {
     await fsPromises.access(filePath);
@@ -354,7 +363,10 @@ async function main() {
         const sourcePath = await sourceForPublicPath(publicPath, mounts);
         return sourcePath ? isDocumentFile(sourcePath) : false;
       },
-      (await collectSymlinkAliases(rootDir, manifestRules)).aliases
+      // Only aliases of pages that are themselves indexed, as in the build.
+      (await collectSymlinkAliases(rootDir, manifestRules)).aliases.filter((alias) =>
+        htmlFiles.includes(alias.targetPublicPath)
+      )
     );
 
     const indexKey =
@@ -390,14 +402,6 @@ async function main() {
     if (isExcluded(await exclusionPathFor(sourceRepoRelative, sourcePath), pathname.endsWith('/'))) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
       res.end(`Not found: ${pathname}`);
-      return;
-    }
-
-    // A symlinked file is only an index entry that links to its target, and
-    // the build publishes nothing at its path, so it 404s here as well.
-    if ((await fsPromises.lstat(sourcePath).catch(() => null))?.isSymbolicLink()) {
-      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-      res.end(`Not found: ${pathname} is a symlink; open the page it points to.`);
       return;
     }
 
@@ -438,6 +442,14 @@ async function main() {
       res.end(`Not found: ${pathname}`);
       return;
     }
+    // A symlinked file is only an index entry that links to its target, and
+    // the build publishes nothing at its path, so it 404s here as well. This
+    // is checked on the file actually served: a directory's index.html here,
+    // and a document's Markdown source below.
+    if (await isSymlink(finalSourcePath)) {
+      notFoundSymlink(res, pathname);
+      return;
+    }
     const finalExt = path.extname(finalSourcePath).toLowerCase();
 
     // Documents: raw Markdown is not published, and `plan.html` is rendered
@@ -450,6 +462,10 @@ async function main() {
     const markdownPath = finalExt === '.html' && !(await exists(finalSourcePath))
       ? await markdownSourceFor(finalSourcePath)
       : null;
+    if (markdownPath && (await isSymlink(markdownPath))) {
+      notFoundSymlink(res, pathname);
+      return;
+    }
     if (markdownPath) {
       const markdownRepoRelative = path.posix.join(path.posix.dirname(finalRepoRelative), path.basename(markdownPath));
       if (!isExcluded(markdownRepoRelative, false)) {
