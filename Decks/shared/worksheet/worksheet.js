@@ -489,8 +489,10 @@
       item.classList.remove('primary');
       item.setAttribute('role', 'menuitem');
       item.tabIndex = -1;
-      // Close first, so Print's dialog or Open's file chooser takes focus.
-      item.addEventListener('click', function () { close(false); }, true);
+      // Close first and put focus back on File, before the action runs: the
+      // item is about to be hidden, Save leaves focus where it is, and Print's
+      // dialog returns focus to whatever had it when it opened.
+      item.addEventListener('click', function () { close(true); }, true);
       menu.appendChild(item);
     });
     wrap.appendChild(btn);
