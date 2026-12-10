@@ -32,8 +32,9 @@
      { "worksheet": "<worksheet id>", "title": "...", "saved": "<ISO time>",
        "answers": { "<key>": "<value>", ... } }
    and Open answers loads one, after asking before it replaces answers
-   on the page or loads a file saved from a different worksheet. A file
-   may also be a bare { key: value } object, and fields other than
+   on the page or loads a file saved from a different worksheet. An
+   "answers" property must be an object (empty is fine); without one, a
+   file may be a bare, non-empty { key: value } object. Fields other than
    "answers" are ignored, so an answer key's .answers.json opens too.
    Turn the buttons off with data-answer-files="off" on .ws-actions.
 
@@ -320,10 +321,19 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
+  function isPlainObject(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
   // The answers in a parsed file, as a flat object of strings, or null.
+  // A file with an "answers" property is a saved envelope: that property must
+  // be an object, and it may be empty (Save writes {} for a blank page). A file
+  // without one is a bare answers object and must hold at least one answer.
   function answersIn(data) {
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-    var source = data.answers && typeof data.answers === 'object' && !Array.isArray(data.answers) ? data.answers : data;
+    if (!isPlainObject(data)) return null;
+    var envelope = Object.prototype.hasOwnProperty.call(data, 'answers');
+    if (envelope && !isPlainObject(data.answers)) return null;
+    var source = envelope ? data.answers : data;
     var out = {};
     Object.keys(source).forEach(function (k) {
       var v = source[k];
@@ -331,6 +341,7 @@
         if (String(v) !== '') out[k] = String(v);
       }
     });
+    if (!envelope && !Object.keys(out).length) return null;
     return out;
   }
 
@@ -340,7 +351,7 @@
       var data;
       try { data = JSON.parse(reader.result); } catch (e) { data = null; }
       var answers = answersIn(data);
-      if (!answers || !Object.keys(answers).length) {
+      if (!answers) {
         alert(file.name + ' is not a worksheet answer file.');
         return;
       }
